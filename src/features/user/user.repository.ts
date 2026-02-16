@@ -2,13 +2,12 @@
 import prisma from '@/lib/prisma';
 
 /** ユーザー一覧取得（所属寺院名付き） */
-export async function findUsers(templeId: string) {
+export async function findUsers() {
   return prisma.user.findMany({
-    where: { templeId },
     include: {
       temple: { select: { id: true, name: true } },
     },
-    orderBy: [{ role: 'asc' }, { name: 'asc' }],
+    orderBy: { nameKana: 'asc' },
   });
 }
 

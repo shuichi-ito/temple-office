@@ -20,7 +20,7 @@ export async function GET() {
       return NextResponse.json({ error: '権限がありません' }, { status: 403 });
     }
 
-    const users = await getUsers(session.user.templeId);
+    const users = await getUsers();
     return NextResponse.json({ users });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';

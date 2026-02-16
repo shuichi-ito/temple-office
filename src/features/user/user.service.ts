@@ -33,8 +33,8 @@ export function canEditUsers(role: string): boolean {
 // ─── ユーザー CRUD ───
 
 /** ユーザー一覧取得 */
-export async function getUsers(templeId: string): Promise<UserListItem[]> {
-  const users = await findUsers(templeId);
+export async function getUsers(): Promise<UserListItem[]> {
+  const users = await findUsers();
   return users.map((u) => ({
     id: u.id,
     email: u.email,

@@ -70,7 +70,6 @@ export default function UserListPage() {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-4 py-2 font-medium">名前</th>
-                <th className="px-4 py-2 font-medium">メールアドレス</th>
                 <th className="px-4 py-2 font-medium">役割</th>
                 <th className="px-4 py-2 font-medium">所属寺院</th>
                 <th className="px-4 py-2 font-medium">状態</th>
@@ -85,7 +84,6 @@ export default function UserListPage() {
                     <div>{u.name}</div>
                     <div className="text-xs text-gray-400">{u.nameKana}</div>
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{u.email}</td>
                   <td className="px-4 py-3">
                     <span
                       className={`rounded px-2 py-0.5 text-xs ${

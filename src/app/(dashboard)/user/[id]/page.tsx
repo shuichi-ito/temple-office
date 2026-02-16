@@ -41,7 +41,6 @@ type Permission = {
 };
 
 const roleLabels: Record<string, string> = {
-  owner: 'オーナー',
   manager: '管理者',
   staff: 'スタッフ',
   viewer: '閲覧者',
@@ -233,17 +232,14 @@ export default function UserDetailPage() {
           >
             基本情報
           </button>
-          {/* オーナー以外のユーザーにのみ権限タブを表示（PRD 4.10.3） */}
-          {user.role !== 'owner' && (
-            <button
-              onClick={() => setTab('permission')}
-              className={`border-b-2 px-1 pb-2 text-sm font-medium ${
-                tab === 'permission' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              権限設定
-            </button>
-          )}
+          <button
+            onClick={() => setTab('permission')}
+            className={`border-b-2 px-1 pb-2 text-sm font-medium ${
+              tab === 'permission' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            権限設定
+          </button>
         </nav>
       </div>
 
@@ -266,13 +262,11 @@ export default function UserDetailPage() {
                 <dd>
                   <span
                     className={`rounded px-2 py-0.5 text-xs ${
-                      user.role === 'owner'
-                        ? 'bg-purple-100 text-purple-700'
-                        : user.role === 'manager'
-                          ? 'bg-blue-100 text-blue-700'
-                          : user.role === 'staff'
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-gray-100 text-gray-700'
+                      user.role === 'manager'
+                        ? 'bg-blue-100 text-blue-700'
+                        : user.role === 'staff'
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-gray-100 text-gray-700'
                     }`}
                   >
                     {roleLabels[user.role] || user.role}
@@ -322,7 +316,7 @@ export default function UserDetailPage() {
       )}
 
       {/* 権限設定タブ（PRD 4.10.3） */}
-      {tab === 'permission' && user.role !== 'owner' && editingPermission && (
+      {tab === 'permission' && editingPermission && (
         <div className="mt-6">
           {saveMessage && (
             <div

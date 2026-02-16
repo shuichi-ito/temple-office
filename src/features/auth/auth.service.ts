@@ -30,7 +30,7 @@ export async function performSetup(input: SetupInput): Promise<SetupResult> {
   // パスワードをハッシュ化
   const passwordHash = await bcrypt.hash(input.password, 10);
 
-  // 寺院 + オーナーを作成
+  // 寺院 + 管理者を作成
   const result = await createTempleAndOwner({
     temple: {
       name: input.templeName,

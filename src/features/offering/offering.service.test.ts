@@ -9,7 +9,6 @@ import {
 describe('offering.service 権限チェック', () => {
   describe('canViewOffering', () => {
     it('全ロールで閲覧可能', () => {
-      expect(canViewOffering('owner')).toBe(true);
       expect(canViewOffering('manager')).toBe(true);
       expect(canViewOffering('staff')).toBe(true);
       expect(canViewOffering('viewer')).toBe(true);
@@ -22,8 +21,7 @@ describe('offering.service 権限チェック', () => {
   });
 
   describe('canEditOffering', () => {
-    it('owner/manager/staff は編集可能', () => {
-      expect(canEditOffering('owner')).toBe(true);
+    it('manager/staff は編集可能', () => {
       expect(canEditOffering('manager')).toBe(true);
       expect(canEditOffering('staff')).toBe(true);
     });
@@ -38,8 +36,7 @@ describe('offering.service 権限チェック', () => {
   });
 
   describe('canManageOfferingType', () => {
-    it('owner/manager のみ種別管理可能', () => {
-      expect(canManageOfferingType('owner')).toBe(true);
+    it('manager のみ種別管理可能', () => {
       expect(canManageOfferingType('manager')).toBe(true);
     });
 

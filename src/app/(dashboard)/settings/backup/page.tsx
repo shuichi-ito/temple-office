@@ -54,7 +54,7 @@ export default function BackupPage() {
           <h2 className="text-lg font-semibold">自動バックアップ</h2>
           <p className="mt-2 text-sm text-gray-600">
             毎月1日 朝6:00（JST）に、全テーブルのデータをCSV形式でエクスポートし、
-            オーナーのメールアドレスにZIPファイルとして自動送信されます。
+            管理者のメールアドレスにZIPファイルとして自動送信されます。
           </p>
         </div>
 

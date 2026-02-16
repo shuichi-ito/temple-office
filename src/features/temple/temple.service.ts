@@ -8,9 +8,9 @@ import {
   softDeleteTemple,
 } from './temple.repository';
 
-/** 権限チェック: 寺院管理が許可されているか（PRD 4.2 — オーナー・管理者のみ） */
+/** 権限チェック: 寺院管理が許可されているか（PRD 4.2 — 管理者のみ） */
 export function canManageTemple(role: string): boolean {
-  return role === 'owner' || role === 'manager';
+  return role === 'manager';
 }
 
 /** 寺院一覧取得 */

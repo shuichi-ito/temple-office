@@ -9,7 +9,6 @@ import { updateUserSchema, type UpdateUserFormData } from '@/features/user';
 import { useToast } from '@/components/Toast';
 
 const roleLabels: Record<string, string> = {
-  owner: 'オーナー',
   manager: '管理者',
   staff: 'スタッフ',
   viewer: '閲覧者',
@@ -157,11 +156,6 @@ export default function UserEditPage() {
                   </option>
                 ))}
               </select>
-              {currentRole === 'owner' && (
-                <p className="mt-1 text-xs text-gray-500">
-                  オーナーの役割変更は制限されます
-                </p>
-              )}
             </div>
 
             <div>

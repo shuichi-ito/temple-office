@@ -4,7 +4,7 @@
 export type SetupInput = {
   // セットアップコード
   setupCode: string;
-  // オーナー情報
+  // 管理者情報
   email: string;
   password: string;
   passwordConfirm: string;

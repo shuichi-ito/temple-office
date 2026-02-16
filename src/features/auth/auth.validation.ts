@@ -5,7 +5,7 @@ import { z } from 'zod';
 export const setupSchema = z
   .object({
     setupCode: z.string().min(1, 'セットアップコードを入力してください'),
-    // オーナー情報
+    // 管理者情報
     email: z.string().email('有効なメールアドレスを入力してください'),
     password: z.string().min(8, 'パスワードは8文字以上で入力してください'),
     passwordConfirm: z.string().min(1, 'パスワード（確認）を入力してください'),

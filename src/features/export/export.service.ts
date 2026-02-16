@@ -9,9 +9,9 @@ import {
 
 // ─── 権限チェック ───
 
-/** バックアップ実行権限（PRD 6.2.2: owner / manager / staff） */
+/** バックアップ実行権限（PRD 6.2.2: 管理者 / スタッフ） */
 export function canExecuteBackup(role: string): boolean {
-  return ['owner', 'manager', 'staff'].includes(role);
+  return ['manager', 'staff'].includes(role);
 }
 
 // ─── CSV生成 ───
@@ -65,10 +65,10 @@ export async function generateBackupZip(templeId: string): Promise<Buffer> {
 // ─── メール送信 ───
 
 /**
- * バックアップZIPを生成してオーナーにメール送信（PRD 4.9.1）
+ * バックアップZIPを生成して管理者にメール送信（PRD 4.9.1）
  */
 export async function executeBackupAndSend(templeId: string): Promise<{ sentTo: string[] }> {
-  // オーナーのメールアドレス取得
+  // 管理者のメールアドレス取得
   const emails = await findOwnerEmails(templeId);
   if (emails.length === 0) {
     // フォールバック: 環境変数
@@ -92,7 +92,7 @@ export async function executeBackupAndSend(templeId: string): Promise<{ sentTo: 
   const dateStr = today.toISOString().split('T')[0].replace(/-/g, '');
   const filename = `backup_${dateStr}.zip`;
 
-  // 各オーナーに送信
+  // 各管理者に送信
   for (const email of emails) {
     await sendEmailWithAttachment({
       to: email,

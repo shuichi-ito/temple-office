@@ -30,12 +30,12 @@ import {
 
 /** スケジュール閲覧権限: 全ロール */
 export function canViewSchedule(role: string): boolean {
-  return ['owner', 'manager', 'staff', 'viewer'].includes(role);
+  return ['manager', 'staff', 'viewer'].includes(role);
 }
 
-/** スケジュール編集権限: owner / manager / staff */
+/** スケジュール編集権限: 管理者 / スタッフ */
 export function canEditSchedule(role: string): boolean {
-  return ['owner', 'manager', 'staff'].includes(role);
+  return ['manager', 'staff'].includes(role);
 }
 
 // ─── 日付ユーティリティ ───

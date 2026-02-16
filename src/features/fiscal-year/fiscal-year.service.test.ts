@@ -4,12 +4,8 @@ import { canCloseFiscalYear } from './fiscal-year.service';
 
 describe('fiscal-year.service 権限チェック', () => {
   describe('canCloseFiscalYear', () => {
-    it('owner のみ年度締め可能', () => {
-      expect(canCloseFiscalYear('owner')).toBe(true);
-    });
-
-    it('manager は年度締め不可', () => {
-      expect(canCloseFiscalYear('manager')).toBe(false);
+    it('manager のみ年度締め可能', () => {
+      expect(canCloseFiscalYear('manager')).toBe(true);
     });
 
     it('staff は年度締め不可', () => {

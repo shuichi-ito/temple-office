@@ -23,7 +23,7 @@ export async function updateLastLoginAt(userId: string) {
   });
 }
 
-/** 初期セットアップ: 寺院 + オーナーをトランザクションで作成 */
+/** 初期セットアップ: 寺院 + 管理者をトランザクションで作成 */
 export async function createTempleAndOwner(params: {
   temple: {
     name: string;
@@ -51,21 +51,21 @@ export async function createTempleAndOwner(params: {
       },
     });
 
-    // オーナーユーザーを作成
+    // 管理者ユーザーを作成
     const user = await tx.user.create({
       data: {
         email: params.user.email,
         passwordHash: params.user.passwordHash,
         name: params.user.name,
         nameKana: params.user.nameKana,
-        role: 'owner',
+        role: 'manager',
         templeId: temple.id,
         createdBy: 'system',
         updatedBy: 'system',
       },
     });
 
-    // オーナーは全権限のため UserPermission は作成しない（PRD 4.10.3）
+    // 初期セットアップの管理者は権限レコードなし＝全権限
 
     return { userId: user.id, templeId: temple.id };
   });

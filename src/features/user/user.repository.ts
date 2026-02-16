@@ -45,18 +45,16 @@ export async function createUser(data: {
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.create({ data });
 
-    // オーナー以外は権限レコードを作成（デフォルト値は role に応じて設定）
-    if (data.role !== 'owner') {
-      const defaults = getDefaultPermissions(data.role);
-      await tx.userPermission.create({
-        data: {
-          userId: user.id,
-          ...defaults,
-          createdBy: data.createdBy,
-          updatedBy: data.updatedBy,
-        },
-      });
-    }
+    // 権限レコードを作成（デフォルト値は role に応じて設定）
+    const defaults = getDefaultPermissions(data.role);
+    await tx.userPermission.create({
+      data: {
+        userId: user.id,
+        ...defaults,
+        createdBy: data.createdBy,
+        updatedBy: data.updatedBy,
+      },
+    });
 
     return user;
   });
@@ -128,9 +126,9 @@ function getDefaultPermissions(role: string): Record<string, boolean> {
         canViewDeceased: true, canEditDeceased: true,
         canViewSchedule: true, canEditSchedule: true, canCompleteSchedule: true,
         canViewOffering: true, canEditOffering: true, canExportOffering: true,
-        canCloseFiscalYear: false, canUnlockFiscalYear: false,
+        canCloseFiscalYear: true, canUnlockFiscalYear: true,
         canManageTemple: true, canManageOfferingType: true,
-        canViewUser: false, canEditUser: false, canDeleteUser: false,
+        canViewUser: true, canEditUser: true, canDeleteUser: true,
       };
     case 'staff':
       return {

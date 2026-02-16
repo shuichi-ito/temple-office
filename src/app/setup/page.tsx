@@ -117,9 +117,9 @@ export default function SetupPage() {
             )}
           </div>
 
-          {/* オーナーアカウント情報 */}
+          {/* 管理者アカウント情報 */}
           <fieldset className="space-y-4">
-            <legend className="text-lg font-semibold">オーナーアカウント情報</legend>
+            <legend className="text-lg font-semibold">管理者アカウント情報</legend>
 
             <div>
               <label className="mb-1 block text-sm font-medium">

@@ -10,12 +10,12 @@ import {
 
 /** 権限チェック: 門徒の閲覧が許可されているか（PRD 4.3.1 — 全ユーザー） */
 export function canViewParishioner(role: string): boolean {
-  return ['owner', 'manager', 'staff', 'viewer'].includes(role);
+  return ['manager', 'staff', 'viewer'].includes(role);
 }
 
-/** 権限チェック: 門徒の登録・編集・削除が許可されているか（PRD 4.3.1 — オーナー・管理者・スタッフ） */
+/** 権限チェック: 門徒の登録・編集・削除が許可されているか（PRD 4.3.1 — 管理者・スタッフ） */
 export function canEditParishioner(role: string): boolean {
-  return ['owner', 'manager', 'staff'].includes(role);
+  return ['manager', 'staff'].includes(role);
 }
 
 /** 門徒一覧取得 */

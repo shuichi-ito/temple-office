@@ -26,7 +26,7 @@ function formatDate(dateStr: string | null) {
   return new Date(dateStr).toLocaleDateString('ja-JP');
 }
 
-// 年度締め管理画面（PRD 4.7, 5.2.11）— オーナー専用
+// 年度締め管理画面（PRD 4.7, 5.2.11）— 管理者専用
 export default function FiscalYearPage() {
   const [closings, setClosings] = useState<ClosingItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,7 +44,7 @@ export default function FiscalYearPage() {
     try {
       const res = await fetch('/api/fiscal-year');
       if (res.status === 403) {
-        setError('この機能はオーナーのみ利用できます');
+        setError('この機能は管理者のみ利用できます');
         return;
       }
       if (!res.ok) throw new Error('取得に失敗しました');
@@ -117,7 +117,7 @@ export default function FiscalYearPage() {
   return (
     <>
       <h1 className="text-2xl font-bold">年度締め管理</h1>
-      <p className="mt-1 text-sm text-gray-500">オーナー専用</p>
+      <p className="mt-1 text-sm text-gray-500">管理者専用</p>
 
       {error && (
         <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">

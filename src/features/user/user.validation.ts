@@ -10,7 +10,7 @@ export const createUserSchema = z.object({
     .string()
     .min(1, 'ふりがなを入力してください')
     .regex(/^[\u3040-\u309F\u30FC\s]+$/, 'ふりがなはひらがなで入力してください'),
-  role: z.enum(['owner', 'manager', 'staff', 'viewer'], {
+  role: z.enum(['manager', 'staff', 'viewer'], {
     message: '役割を選択してください',
   }),
   templeId: z.string().uuid('寺院を選択してください'),
@@ -27,7 +27,7 @@ export const updateUserSchema = z.object({
     .min(1, 'ふりがなを入力してください')
     .regex(/^[\u3040-\u309F\u30FC\s]+$/, 'ふりがなはひらがなで入力してください')
     .optional(),
-  role: z.enum(['owner', 'manager', 'staff', 'viewer']).optional(),
+  role: z.enum(['manager', 'staff', 'viewer']).optional(),
   isActive: z.boolean().optional(),
   memo: z.string().optional(),
 });

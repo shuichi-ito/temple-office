@@ -20,14 +20,14 @@ import {
 
 // ─── 権限チェック ───
 
-/** ユーザー一覧閲覧権限: owner / manager（PRD 4.10.1） */
+/** ユーザー一覧閲覧権限: manager（PRD 4.10.1） */
 export function canViewUsers(role: string): boolean {
-  return role === 'owner' || role === 'manager';
+  return role === 'manager';
 }
 
-/** ユーザー編集権限: owner のみ（PRD 4.10.2） */
+/** ユーザー編集権限: manager（PRD 4.10.2） */
 export function canEditUsers(role: string): boolean {
-  return role === 'owner';
+  return role === 'manager';
 }
 
 // ─── ユーザー CRUD ───
@@ -148,11 +148,6 @@ export async function updateUserPermission(
   const user = await findUserByIdFromRepo(userId);
   if (!user) {
     throw new Error('ユーザーが見つかりません');
-  }
-
-  // オーナーの権限は変更不可
-  if (user.role === 'owner') {
-    throw new Error('オーナーの権限は変更できません');
   }
 
   return upsertPermission(userId, input as unknown as Record<string, boolean>, updatedBy);

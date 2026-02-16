@@ -15,7 +15,6 @@ type User = {
 };
 
 const roleLabels: Record<string, string> = {
-  owner: 'オーナー',
   manager: '管理者',
   staff: 'スタッフ',
   viewer: '閲覧者',
@@ -90,13 +89,11 @@ export default function UserListPage() {
                   <td className="px-4 py-3">
                     <span
                       className={`rounded px-2 py-0.5 text-xs ${
-                        u.role === 'owner'
-                          ? 'bg-purple-100 text-purple-700'
-                          : u.role === 'manager'
-                            ? 'bg-blue-100 text-blue-700'
-                            : u.role === 'staff'
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-gray-100 text-gray-700'
+                        u.role === 'manager'
+                          ? 'bg-blue-100 text-blue-700'
+                          : u.role === 'staff'
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-gray-100 text-gray-700'
                       }`}
                     >
                       {roleLabels[u.role] || u.role}

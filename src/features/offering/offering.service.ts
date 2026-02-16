@@ -34,17 +34,17 @@ import {
 
 /** 徴収閲覧権限: 全ロール */
 export function canViewOffering(role: string): boolean {
-  return ['owner', 'manager', 'staff', 'viewer'].includes(role);
+  return ['manager', 'staff', 'viewer'].includes(role);
 }
 
-/** 徴収編集権限: owner / manager / staff */
+/** 徴収編集権限: 管理者 / スタッフ */
 export function canEditOffering(role: string): boolean {
-  return ['owner', 'manager', 'staff'].includes(role);
+  return ['manager', 'staff'].includes(role);
 }
 
-/** 徴収種別管理権限: owner / manager（PRD 4.6.1） */
+/** 徴収種別管理権限: 管理者（PRD 4.6.1） */
 export function canManageOfferingType(role: string): boolean {
-  return role === 'owner' || role === 'manager';
+  return role === 'manager';
 }
 
 // ─── 徴収種別 ───

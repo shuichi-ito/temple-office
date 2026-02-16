@@ -80,13 +80,13 @@ export async function fetchAllTablesForExport(templeId: string) {
   };
 }
 
-/** 指定寺院のオーナーメールアドレス一覧を取得 */
+/** 指定寺院の管理者メールアドレス一覧を取得 */
 export async function findOwnerEmails(templeId: string): Promise<string[]> {
-  const owners = await prisma.user.findMany({
-    where: { templeId, role: 'owner', isActive: true },
+  const managers = await prisma.user.findMany({
+    where: { templeId, role: 'manager', isActive: true },
     select: { email: true },
   });
-  return owners.map((o) => o.email);
+  return managers.map((m) => m.email);
 }
 
 /** 全寺院IDを取得（cron用） */

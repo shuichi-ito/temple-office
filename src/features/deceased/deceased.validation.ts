@@ -15,23 +15,24 @@ const nenkaSettingSchema = z.object({
 
 /** 故人登録のバリデーションスキーマ */
 export const createDeceasedSchema = z.object({
-  secularName: z.string().min(1, '俗名を入力してください'),
+  secularName: z.string().trim().min(1, '俗名を入力してください'),
   secularNameKana: z
     .string()
+    .trim()
     .min(1, '俗名ふりがなを入力してください')
     .regex(hiraganaRegex, 'ふりがなはひらがなで入力してください'),
-  buddhistName: z.string().min(1, '法名を入力してください'),
-  deathDate: z.string().min(1, '命日を入力してください'),
+  buddhistName: z.string().trim().min(1, '法名を入力してください'),
+  deathDate: z.string().trim().min(1, '命日を入力してください'),
   gender: z.enum(['male', 'female', 'other'], {
     error: '性別を選択してください',
   }),
-  birthDate: z.string().optional(),
-  gravePostalCode: z.string().optional(),
-  graveAddress: z.string().optional(),
-  graveCemeteryName: z.string().optional(),
+  birthDate: z.string().trim().optional(),
+  gravePostalCode: z.string().trim().optional(),
+  graveAddress: z.string().trim().optional(),
+  graveCemeteryName: z.string().trim().optional(),
   performSevenDays: z.boolean().optional(),
   performHyakkaichi: z.boolean().optional(),
-  memo: z.string().optional(),
+  memo: z.string().trim().optional(),
   nenkaSettings: z.array(nenkaSettingSchema).optional(),
 });
 

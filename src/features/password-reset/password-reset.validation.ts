@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 /** リセット申請スキーマ */
 export const requestResetSchema = z.object({
-  email: z.string().email('有効なメールアドレスを入力してください'),
+  email: z.string().trim().email('有効なメールアドレスを入力してください'),
 });
 
 export type RequestResetFormData = z.infer<typeof requestResetSchema>;

@@ -8,9 +8,9 @@ export const createOfferingSchema = z
     deceasedId: z.string().uuid().optional(),
     offeringTypeId: z.string().uuid('徴収種別を選択してください'),
     amount: z.number().int().min(0, '金額は0以上で入力してください').nullable().optional(),
-    offeringDate: z.string().min(1, '日付を入力してください'),
+    offeringDate: z.string().trim().min(1, '日付を入力してください'),
     isCollected: z.boolean(),
-    memo: z.string().optional(),
+    memo: z.string().trim().optional(),
   })
   .refine(
     (data) => {
@@ -30,9 +30,9 @@ export const updateOfferingSchema = z
   .object({
     offeringTypeId: z.string().uuid().optional(),
     amount: z.number().int().min(0, '金額は0以上で入力してください').nullable().optional(),
-    offeringDate: z.string().optional(),
+    offeringDate: z.string().trim().optional(),
     isCollected: z.boolean().optional(),
-    memo: z.string().optional(),
+    memo: z.string().trim().optional(),
   })
   .refine(
     (data) => {
@@ -60,28 +60,30 @@ export type OfferingSearchFormData = z.infer<typeof offeringSearchSchema>;
 
 /** 徴収種別登録スキーマ（PRD 4.6.1） */
 export const createOfferingTypeSchema = z.object({
-  name: z.string().min(1, '種別名を入力してください'),
+  name: z.string().trim().min(1, '種別名を入力してください'),
   code: z
     .string()
+    .trim()
     .min(1, 'コードを入力してください')
     .regex(/^[a-z0-9_]+$/, 'コードは半角英数字とアンダースコアのみです'),
   displayOrder: z.number().int().min(0, '表示順は0以上で入力してください'),
-  memo: z.string().optional(),
+  memo: z.string().trim().optional(),
 });
 
 export type CreateOfferingTypeFormData = z.infer<typeof createOfferingTypeSchema>;
 
 /** 徴収種別更新スキーマ */
 export const updateOfferingTypeSchema = z.object({
-  name: z.string().min(1, '種別名を入力してください').optional(),
+  name: z.string().trim().min(1, '種別名を入力してください').optional(),
   code: z
     .string()
+    .trim()
     .min(1, 'コードを入力してください')
     .regex(/^[a-z0-9_]+$/, 'コードは半角英数字とアンダースコアのみです')
     .optional(),
   displayOrder: z.number().int().min(0).optional(),
   isActive: z.boolean().optional(),
-  memo: z.string().optional(),
+  memo: z.string().trim().optional(),
 });
 
 export type UpdateOfferingTypeFormData = z.infer<typeof updateOfferingTypeSchema>;

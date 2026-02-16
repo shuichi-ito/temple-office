@@ -18,8 +18,8 @@ export type ScheduleSearchFormData = z.infer<typeof scheduleSearchSchema>;
 
 /** スケジュール単一編集（日付変更） */
 export const scheduleEditSchema = z.object({
-  scheduledDate: z.string().min(1, '予定日を入力してください'),
-  memo: z.string().optional(),
+  scheduledDate: z.string().trim().min(1, '予定日を入力してください'),
+  memo: z.string().trim().optional(),
 });
 
 export type ScheduleEditFormData = z.infer<typeof scheduleEditSchema>;
@@ -29,7 +29,7 @@ export const scheduleCompleteSchema = z.object({
   offeringTypeId: z.string().uuid().optional(),
   amount: z.number().int().min(0, '金額は0以上で入力してください').nullable().optional(),
   isCollected: z.boolean(),
-  memo: z.string().optional(),
+  memo: z.string().trim().optional(),
 });
 
 export type ScheduleCompleteFormData = z.infer<typeof scheduleCompleteSchema>;

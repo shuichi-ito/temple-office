@@ -6,27 +6,26 @@ const hiraganaRegex = /^[\u3040-\u309F\u30FC\s]+$/;
 
 /** 門徒登録のバリデーションスキーマ */
 export const createParishionerSchema = z.object({
-  familyName: z.string().min(1, '姓を入力してください'),
+  familyName: z.string().trim().min(1, '姓を入力してください'),
   familyNameKana: z
     .string()
+    .trim()
     .min(1, '姓ふりがなを入力してください')
     .regex(hiraganaRegex, 'ふりがなはひらがなで入力してください'),
-  givenName: z.string().optional(),
+  givenName: z.string().trim().optional(),
   givenNameKana: z
     .string()
+    .trim()
     .regex(hiraganaRegex, 'ふりがなはひらがなで入力してください')
     .optional()
     .or(z.literal('')),
-  postalCode: z.string().optional(),
-  address: z.string().min(1, '住所を入力してください'),
-  phoneNumber: z.string().optional(),
-  monthlyMemorialDay: z
-    .number()
-    .int()
-    .min(1, '1〜31の範囲で入力してください')
-    .max(31, '1〜31の範囲で入力してください')
-    .optional()
-    .nullable(),
+  postalCode: z.string().trim().optional(),
+  address: z.string().trim().min(1, '住所を入力してください'),
+  phoneNumber: z.string().trim().optional(),
+  monthlyMemorialDay: z.preprocess(
+    (val) => (val == null || val === '' || val === 0 || Number.isNaN(val) ? null : Number(val)),
+    z.number().int().min(1, '1〜31の範囲で入力してください').max(31, '1〜31の範囲で入力してください').nullable().optional(),
+  ),
   monthlyVisitEnabled: z.boolean().optional(),
   isShared: z.boolean().optional(),
   memo: z.string().optional(),

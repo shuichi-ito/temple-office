@@ -1,0 +1,180 @@
+// 故人管理 - ビジネスロジック
+import type { CreateDeceasedInput, UpdateDeceasedInput } from './deceased.types';
+import {
+  findDeceasedByParishionerId,
+  findDeceasedById,
+  createDeceased,
+  updateDeceased,
+  softDeleteDeceased,
+} from './deceased.repository';
+import { findParishionerById, updateParishioner } from '@/features/parishioner/parishioner.repository';
+import {
+  generateAllSchedulesForDeceased,
+  regenerateNenkaSchedules,
+} from '@/features/schedule/schedule.service';
+
+/** 故人一覧取得（門徒に紐づく） */
+export async function getDeceasedByParishioner(parishionerId: string) {
+  return findDeceasedByParishionerId(parishionerId);
+}
+
+/** 故人詳細取得 */
+export async function getDeceasedById(id: string) {
+  const deceased = await findDeceasedById(id);
+  if (!deceased) {
+    throw new Error('故人が見つかりません');
+  }
+  return deceased;
+}
+
+/**
+ * 故人登録前に月参り日の状態を確認する
+ * 2人目以降の故人登録時、既存の monthlyMemorialDay をフロントに返す
+ */
+export async function checkMonthlyDayStatus(parishionerId: string) {
+  const parishioner = await findParishionerById(parishionerId);
+  if (!parishioner) throw new Error('門徒が見つかりません');
+
+  const existingDeceased = await findDeceasedByParishionerId(parishionerId);
+
+  return {
+    hasExistingDeceased: existingDeceased.length > 0,
+    currentMonthlyDay: parishioner.monthlyMemorialDay,
+    monthlyVisitEnabled: parishioner.monthlyVisitEnabled,
+  };
+}
+
+/**
+ * 故人登録（PRD 4.4.2, 4.5.5）
+ * - 門徒の最初の故人: monthlyMemorialDay を命日の日に自動設定 + スケジュール生成
+ * - 2人目以降: updateMonthlyDay=true の場合のみ月参り日を変更
+ * - 七日法要・百箇日・年回のスケジュールを自動生成
+ */
+export async function registerDeceased(
+  input: CreateDeceasedInput,
+  parishionerId: string,
+  templeId: string,
+  userId: string,
+  updateMonthlyDay?: boolean
+) {
+  const deathDate = new Date(input.deathDate);
+
+  const deceased = await createDeceased({
+    parishionerId,
+    secularName: input.secularName,
+    secularNameKana: input.secularNameKana,
+    buddhistName: input.buddhistName,
+    deathDate,
+    gender: input.gender,
+    birthDate: input.birthDate ? new Date(input.birthDate) : undefined,
+    gravePostalCode: input.gravePostalCode,
+    graveAddress: input.graveAddress,
+    graveCemeteryName: input.graveCemeteryName,
+    performSevenDays: input.performSevenDays,
+    performHyakkaichi: input.performHyakkaichi,
+    memo: input.memo,
+    nenkaSettings: input.nenkaSettings,
+    createdBy: userId,
+    updatedBy: userId,
+  });
+
+  // --- 月参り日の自動設定（PRD 4.5.5）---
+  const parishioner = await findParishionerById(parishionerId);
+  if (!parishioner) throw new Error('門徒が見つかりません');
+
+  const existingDeceased = await findDeceasedByParishionerId(parishionerId);
+  const newDay = deathDate.getDate();
+  let monthlyMemorialDay = parishioner.monthlyMemorialDay;
+  let monthlyVisitEnabled = parishioner.monthlyVisitEnabled;
+
+  if (existingDeceased.length === 1) {
+    // 最初の故人 → 命日の日を月忌日に自動設定
+    monthlyMemorialDay = newDay;
+    monthlyVisitEnabled = true;
+    await updateParishioner(parishionerId, {
+      monthlyMemorialDay: newDay,
+      monthlyVisitEnabled: true,
+      updatedBy: userId,
+    });
+  } else if (updateMonthlyDay) {
+    // 2人目以降 + ユーザーが月参り日変更を選択
+    monthlyMemorialDay = newDay;
+    await updateParishioner(parishionerId, {
+      monthlyMemorialDay: newDay,
+      updatedBy: userId,
+    });
+  }
+
+  // --- スケジュール自動生成 ---
+  await generateAllSchedulesForDeceased({
+    templeId,
+    parishionerId,
+    deceasedId: deceased.id,
+    deathDate,
+    performSevenDays: input.performSevenDays ?? false,
+    performHyakkaichi: input.performHyakkaichi ?? false,
+    nenkaSettings: input.nenkaSettings ?? [],
+    monthlyMemorialDay,
+    monthlyVisitEnabled,
+    userId,
+  });
+
+  return deceased;
+}
+
+/**
+ * 故人更新（PRD 4.4.3）
+ * regenerateSchedules=true かつ effectiveFrom が指定された場合、
+ * 年回設定変更に伴いスケジュールを再生成する
+ */
+export async function editDeceased(
+  id: string,
+  input: UpdateDeceasedInput,
+  userId: string,
+  options?: {
+    regenerateSchedules?: boolean;
+    effectiveFrom?: string;
+    templeId?: string;
+  }
+) {
+  const existing = await getDeceasedById(id);
+
+  const updated = await updateDeceased(id, {
+    secularName: input.secularName,
+    secularNameKana: input.secularNameKana,
+    buddhistName: input.buddhistName,
+    deathDate: input.deathDate ? new Date(input.deathDate) : undefined,
+    gender: input.gender,
+    birthDate: input.birthDate ? new Date(input.birthDate) : undefined,
+    gravePostalCode: input.gravePostalCode,
+    graveAddress: input.graveAddress,
+    graveCemeteryName: input.graveCemeteryName,
+    performSevenDays: input.performSevenDays,
+    performHyakkaichi: input.performHyakkaichi,
+    memo: input.memo,
+    nenkaSettings: input.nenkaSettings,
+    updatedBy: userId,
+  });
+
+  // 年回スケジュール再生成（PRD 4.4.3: 年回設定変更時の動作）
+  if (options?.regenerateSchedules && options.effectiveFrom && options.templeId && input.nenkaSettings) {
+    const deathDate = input.deathDate ? new Date(input.deathDate) : existing.deathDate;
+    await regenerateNenkaSchedules({
+      deceasedId: id,
+      templeId: options.templeId,
+      parishionerId: existing.parishionerId,
+      deathDate,
+      nenkaSettings: input.nenkaSettings,
+      effectiveFrom: new Date(options.effectiveFrom),
+      userId,
+    });
+  }
+
+  return updated;
+}
+
+/** 故人削除（論理削除 + NenkaSettings 連鎖削除） */
+export async function removeDeceased(id: string, userId: string) {
+  await getDeceasedById(id); // 存在確認
+  return softDeleteDeceased(id, userId);
+}

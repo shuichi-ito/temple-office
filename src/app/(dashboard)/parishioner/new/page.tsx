@@ -1,0 +1,255 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { toHiragana, isKatakana } from 'wanakana';
+import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
+import { useToast } from '@/components/Toast';
+
+// 門徒登録画面（PRD 4.3.2）
+export default function ParishionerNewPage() {
+  const router = useRouter();
+  const { showToast } = useToast();
+  const [serverError, setServerError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<CreateParishionerFormData>({
+    resolver: zodResolver(createParishionerSchema),
+    defaultValues: {
+      monthlyVisitEnabled: false,
+      isShared: false,
+    },
+  });
+
+  // カタカナ→ひらがな自動変換（姓ふりがな）
+  const familyNameKanaValue = watch('familyNameKana');
+  useEffect(() => {
+    if (familyNameKanaValue && isKatakana(familyNameKanaValue)) {
+      setValue('familyNameKana', toHiragana(familyNameKanaValue));
+    }
+  }, [familyNameKanaValue, setValue]);
+
+  // カタカナ→ひらがな自動変換（名ふりがな）
+  const givenNameKanaValue = watch('givenNameKana');
+  useEffect(() => {
+    if (givenNameKanaValue && isKatakana(givenNameKanaValue)) {
+      setValue('givenNameKana', toHiragana(givenNameKanaValue));
+    }
+  }, [givenNameKanaValue, setValue]);
+
+  const onSubmit = async (data: CreateParishionerFormData) => {
+    setIsSubmitting(true);
+    setServerError('');
+
+    // monthlyMemorialDay: 空文字列 → null に変換
+    const payload = {
+      ...data,
+      monthlyMemorialDay: data.monthlyMemorialDay || null,
+      givenNameKana: data.givenNameKana || undefined,
+    };
+
+    try {
+      const res = await fetch('/api/parishioner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        setServerError(errorData.error || '登録に失敗しました');
+        return;
+      }
+
+      showToast('門徒を登録しました');
+      router.push('/parishioner');
+    } catch {
+      setServerError('通信エラーが発生しました');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">門徒登録</h1>
+
+      <div className="mt-6 max-w-lg">
+        {serverError && (
+          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+            {serverError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">基本情報</legend>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  姓 <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  {...register('familyName')}
+                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                {errors.familyName && (
+                  <p className="mt-1 text-sm text-red-500">{errors.familyName.message}</p>
+                )}
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium">名</label>
+                <input
+                  type="text"
+                  {...register('givenName')}
+                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  姓ふりがな <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  {...register('familyNameKana')}
+                  placeholder="ひらがなで入力"
+                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                {errors.familyNameKana && (
+                  <p className="mt-1 text-sm text-red-500">{errors.familyNameKana.message}</p>
+                )}
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium">名ふりがな</label>
+                <input
+                  type="text"
+                  {...register('givenNameKana')}
+                  placeholder="ひらがなで入力"
+                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                {errors.givenNameKana && (
+                  <p className="mt-1 text-sm text-red-500">{errors.givenNameKana.message}</p>
+                )}
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">連絡先</legend>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">郵便番号</label>
+              <input
+                type="text"
+                {...register('postalCode')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                住所 <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                {...register('address')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+              {errors.address && (
+                <p className="mt-1 text-sm text-red-500">{errors.address.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">電話番号</label>
+              <input
+                type="text"
+                {...register('phoneNumber')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">月参り設定</legend>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">月忌日</label>
+              <select
+                {...register('monthlyMemorialDay', { valueAsNumber: true })}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              >
+                <option value="">なし</option>
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>
+                    毎月{d}日
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" {...register('monthlyVisitEnabled')} />
+                <span className="text-sm">月参り有効</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">その他</legend>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" {...register('isShared')} />
+                <span className="text-sm">他の寺院と共有する</span>
+              </label>
+              <p className="mt-1 text-xs text-gray-500">
+                有効にすると、他の寺院からもこの門徒を閲覧・編集できます
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">備考</label>
+              <textarea
+                {...register('memo')}
+                rows={3}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+          </fieldset>
+
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => router.push('/parishioner')}
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+            >
+              キャンセル
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {isSubmitting ? '登録中...' : '登録'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,319 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+
+type OfferingType = {
+  id: string;
+  name: string;
+  code: string;
+  displayOrder: number;
+  isActive: boolean;
+  memo: string | null;
+};
+
+type EditingType = {
+  id?: string; // undefined = 新規
+  name: string;
+  code: string;
+  displayOrder: number;
+  memo: string;
+};
+
+// 徴収種別管理画面（PRD 4.6.1）
+export default function OfferingTypeManagePage() {
+  const [types, setTypes] = useState<OfferingType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+
+  // 編集モード
+  const [editing, setEditing] = useState<EditingType | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const fetchTypes = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/api/offering-type');
+      if (!res.ok) throw new Error('徴収種別の取得に失敗しました');
+      const data = await res.json();
+      setTypes(data.offeringTypes);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '通信エラーが発生しました');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTypes();
+  }, []);
+
+  // 新規追加モード
+  const handleNew = () => {
+    const maxOrder = types.length > 0
+      ? Math.max(...types.map((t) => t.displayOrder))
+      : 0;
+    setEditing({
+      name: '',
+      code: '',
+      displayOrder: maxOrder + 10,
+      memo: '',
+    });
+    setSuccessMessage('');
+  };
+
+  // 編集モード
+  const handleEdit = (type: OfferingType) => {
+    setEditing({
+      id: type.id,
+      name: type.name,
+      code: type.code,
+      displayOrder: type.displayOrder,
+      memo: type.memo || '',
+    });
+    setSuccessMessage('');
+  };
+
+  // 保存
+  const handleSave = async () => {
+    if (!editing) return;
+    setSaving(true);
+    setError('');
+    setSuccessMessage('');
+
+    try {
+      const isNew = !editing.id;
+      const url = isNew ? '/api/offering-type' : `/api/offering-type/${editing.id}`;
+      const method = isNew ? 'POST' : 'PATCH';
+
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: editing.name,
+          code: editing.code,
+          displayOrder: editing.displayOrder,
+          memo: editing.memo || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '保存に失敗しました');
+      }
+
+      setSuccessMessage(isNew ? '徴収種別を登録しました' : '徴収種別を更新しました');
+      setEditing(null);
+      await fetchTypes();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '通信エラーが発生しました');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // 無効化
+  const handleDeactivate = async (type: OfferingType) => {
+    if (!confirm(`「${type.name}」を無効化しますか？`)) return;
+
+    try {
+      const res = await fetch(`/api/offering-type/${type.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '無効化に失敗しました');
+      }
+      setSuccessMessage(`「${type.name}」を無効化しました`);
+      await fetchTypes();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '通信エラーが発生しました');
+    }
+  };
+
+  // 有効化（再有効化）
+  const handleActivate = async (type: OfferingType) => {
+    try {
+      const res = await fetch(`/api/offering-type/${type.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: true }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '有効化に失敗しました');
+      }
+      setSuccessMessage(`「${type.name}」を有効化しました`);
+      await fetchTypes();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '通信エラーが発生しました');
+    }
+  };
+
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">徴収種別管理</h1>
+        {!editing && (
+          <button
+            onClick={handleNew}
+            className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+          >
+            新規追加
+          </button>
+        )}
+      </div>
+
+      {error && (
+        <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="mt-4 rounded border border-green-300 bg-green-50 p-3 text-sm text-green-700">
+          {successMessage}
+        </div>
+      )}
+
+      {/* 編集フォーム */}
+      {editing && (
+        <div className="mt-4 max-w-lg rounded border bg-white p-4 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold">
+            {editing.id ? '徴収種別を編集' : '徴収種別を追加'}
+          </h2>
+          <div className="space-y-4">
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                種別名 <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={editing.name}
+                onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                コード <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={editing.code}
+                onChange={(e) => setEditing({ ...editing, code: e.target.value })}
+                placeholder="半角英数字とアンダースコア"
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+              <p className="mt-1 text-xs text-gray-500">例: houji, gessanpo, sonota</p>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">表示順</label>
+              <input
+                type="number"
+                value={editing.displayOrder}
+                onChange={(e) => setEditing({ ...editing, displayOrder: parseInt(e.target.value) || 0 })}
+                className="w-32 rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm font-medium">備考</label>
+              <textarea
+                value={editing.memo}
+                onChange={(e) => setEditing({ ...editing, memo: e.target.value })}
+                rows={2}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setEditing(null)}
+                className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+              >
+                キャンセル
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={saving || !editing.name || !editing.code}
+                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {saving ? '保存中...' : '保存'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 種別一覧テーブル */}
+      {loading ? (
+        <p className="mt-6 text-gray-500">読み込み中...</p>
+      ) : types.length === 0 ? (
+        <p className="mt-6 text-gray-500">徴収種別が登録されていません</p>
+      ) : (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-2 font-medium">表示順</th>
+                <th className="px-4 py-2 font-medium">種別名</th>
+                <th className="px-4 py-2 font-medium">コード</th>
+                <th className="px-4 py-2 font-medium">状態</th>
+                <th className="px-4 py-2 font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {types.map((t) => (
+                <tr
+                  key={t.id}
+                  className={`border-b ${!t.isActive ? 'bg-gray-50 text-gray-400' : 'hover:bg-gray-50'}`}
+                >
+                  <td className="px-4 py-3">{t.displayOrder}</td>
+                  <td className="px-4 py-3 font-medium">{t.name}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-gray-500">{t.code}</td>
+                  <td className="px-4 py-3">
+                    {t.isActive ? (
+                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">有効</span>
+                    ) : (
+                      <span className="rounded bg-gray-200 px-2 py-0.5 text-xs text-gray-600">無効</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleEdit(t)}
+                        className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
+                      >
+                        編集
+                      </button>
+                      {t.isActive ? (
+                        <button
+                          onClick={() => handleDeactivate(t)}
+                          className="rounded border border-red-200 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
+                        >
+                          無効化
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleActivate(t)}
+                          className="rounded border border-green-200 px-3 py-1 text-xs text-green-600 hover:bg-green-50"
+                        >
+                          有効化
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="mt-8">
+        <Link href="/settings" className="text-sm text-blue-600 hover:underline">
+          設定に戻る
+        </Link>
+      </div>
+    </>
+  );
+}

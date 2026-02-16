@@ -1,0 +1,166 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useToast } from '@/components/Toast';
+
+type OfferingType = { id: string; name: string };
+
+// 徴収記録編集画面（PRD 4.6.4）
+export default function OfferingEditPage() {
+  const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
+  const { showToast } = useToast();
+
+  const [offeringTypes, setOfferingTypes] = useState<OfferingType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [serverError, setServerError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [offeringTypeId, setOfferingTypeId] = useState('');
+  const [amount, setAmount] = useState('');
+  const [offeringDate, setOfferingDate] = useState('');
+  const [isCollected, setIsCollected] = useState(false);
+  const [memo, setMemo] = useState('');
+
+  useEffect(() => {
+    Promise.all([
+      fetch(`/api/offering/${id}`).then((r) => r.json()),
+      fetch('/api/offering-type').then((r) => r.json()),
+    ])
+      .then(([offeringData, typesData]) => {
+        const o = offeringData.offering;
+        setOfferingTypeId(o.offeringType.id);
+        setAmount(o.amount !== null ? String(o.amount) : '');
+        setOfferingDate(o.offeringDate.split('T')[0]);
+        setIsCollected(o.isCollected);
+        setMemo(o.memo || '');
+        setOfferingTypes(typesData.offeringTypes ?? []);
+      })
+      .catch(() => setServerError('データの取得に失敗しました'))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setServerError('');
+
+    try {
+      const res = await fetch(`/api/offering/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          offeringTypeId,
+          amount: isCollected && amount ? Number(amount) : null,
+          offeringDate,
+          isCollected,
+          memo: memo || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setServerError(data.error || '更新に失敗しました');
+        return;
+      }
+
+      showToast('徴収記録を更新しました');
+      router.push(`/offering/${id}`);
+    } catch {
+      setServerError('通信エラーが発生しました');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (loading) return <p className="text-gray-500">読み込み中...</p>;
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">徴収記録編集</h1>
+
+      <div className="mt-6 max-w-lg">
+        {serverError && (
+          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+            {serverError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium">徴収種別</label>
+            <select
+              value={offeringTypeId}
+              onChange={(e) => setOfferingTypeId(e.target.value)}
+              className="w-full rounded border px-3 py-2 text-sm"
+            >
+              {offeringTypes.map((t) => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium">日付</label>
+            <input
+              type="date"
+              value={offeringDate}
+              onChange={(e) => setOfferingDate(e.target.value)}
+              className="w-full rounded border px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={isCollected}
+                onChange={(e) => setIsCollected(e.target.checked)}
+              />
+              徴収済み
+            </label>
+          </div>
+
+          {isCollected && (
+            <div>
+              <label className="mb-1 block text-sm font-medium">金額</label>
+              <input
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                min="0"
+                className="w-full rounded border px-3 py-2 text-sm"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1 block text-sm font-medium">備考</label>
+            <textarea
+              value={memo}
+              onChange={(e) => setMemo(e.target.value)}
+              rows={3}
+              className="w-full rounded border px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="flex gap-3">
+            <Link href={`/offering/${id}`} className="rounded border px-4 py-2 text-sm hover:bg-gray-50">
+              キャンセル
+            </Link>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {isSubmitting ? '更新中...' : '更新'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+}

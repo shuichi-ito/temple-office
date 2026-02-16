@@ -1,0 +1,496 @@
+// 浄土真宗寺院管理システム - データベーススキーマ
+// PRD 3.2 に基づく定義
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ========================================
+// 寺院（Temple）
+// ========================================
+model Temple {
+  id                   String    @id @default(uuid())
+
+  // 基本情報
+  name                 String    // 寺院名（例：「○○寺」or「個人事業 △△」）
+  nameKana             String    // 寺院名（ふりがな・ひらがな）
+  type                 String    // 寺院種別（"temple" / "personal"）
+
+  // 連絡先
+  postalCode           String?   // 郵便番号
+  address              String?   // 住所
+  phoneNumber          String?   // 電話番号
+
+  // 会計年度設定
+  fiscalYearStartMonth Int       // 会計年度開始月（1-12）
+
+  // その他
+  memo                 String?   // 備考欄
+
+  // リレーション
+  parishioners         Parishioner[]
+  users                User[]
+  scheduleTemplates    ScheduleTemplate[]
+  schedules            Schedule[]
+  offerings            Offering[]
+  fiscalYearClosings   FiscalYearClosing[]
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@map("temples")
+}
+
+// ========================================
+// 門徒（Parishioner）
+// ========================================
+model Parishioner {
+  id                   String    @id @default(uuid())
+  templeId             String    // 主所属寺院ID
+
+  // 基本情報
+  familyName           String    // 姓
+  familyNameKana       String    // 姓（ふりがな・ひらがな）
+  givenName            String?   // 名
+  givenNameKana        String?   // 名（ふりがな・ひらがな）
+
+  // 連絡先
+  postalCode           String?   // 郵便番号
+  address              String    // 住所
+  phoneNumber          String?   // 電話番号
+
+  // 月参り設定
+  monthlyMemorialDay   Int?      // 月忌日（1-31、NULLなら月参りなし）
+  monthlyVisitEnabled  Boolean   @default(false) // 月参り有効/無効
+
+  // データ共有設定
+  isShared             Boolean   @default(false) // 他の寺院と共有するか
+
+  // その他
+  memo                 String?   // 備考欄
+
+  // リレーション
+  temple               Temple    @relation(fields: [templeId], references: [id])
+  deceased             Deceased[]
+  scheduleTemplates    ScheduleTemplate[]
+  schedules            Schedule[]
+  offerings            Offering[]
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@map("parishioners")
+  @@index([templeId])
+  @@index([familyNameKana])
+}
+
+// ========================================
+// 故人（Deceased）
+// ========================================
+model Deceased {
+  id                   String    @id @default(uuid())
+  parishionerId        String    // 門徒ID
+
+  // 基本情報
+  secularName          String    // 俗名
+  secularNameKana      String    // 俗名（ふりがな・ひらがな）
+  buddhistName         String    // 法名
+  birthDate            DateTime? // 生年月日（享年計算用）
+  deathDate            DateTime  // 命日
+  gender               String    // 性別（"male" / "female" / "other"）
+
+  // 墓の情報
+  gravePostalCode      String?   // 墓の郵便番号
+  graveAddress         String?   // 墓の住所
+  graveCemeteryName    String?   // 霊園名
+
+  // 法要設定
+  performSevenDays     Boolean   @default(false) // 初七日〜四十九日を実施するか
+  performHyakkaichi    Boolean   @default(false) // 百箇日を実施するか
+
+  // その他
+  memo                 String?   // 備考欄
+
+  // リレーション
+  parishioner          Parishioner @relation(fields: [parishionerId], references: [id])
+  nenkaSettings        NenkaSettings[]
+  scheduleTemplates    ScheduleTemplate[]
+  schedules            Schedule[]
+  offerings            Offering[]
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@map("deceased")
+  @@index([parishionerId])
+  @@index([deathDate])
+}
+
+// ========================================
+// 年回設定（NenkaSettings）
+// ========================================
+model NenkaSettings {
+  id                   String    @id @default(uuid())
+  deceasedId           String    // 故人ID
+
+  nenkaType            String    // "1st", "3rd", "7th", "13th", "17th", "23rd", "27th", "33rd", "50th"
+  isEnabled            Boolean   // この年回を実施するか
+
+  // リレーション
+  deceased             Deceased  @relation(fields: [deceasedId], references: [id])
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@unique([deceasedId, nenkaType])
+  @@map("nenka_settings")
+}
+
+// ========================================
+// スケジュールマスタ（ScheduleTemplate）
+// 繰り返しルールを定義
+// ========================================
+model ScheduleTemplate {
+  id                   String    @id @default(uuid())
+  templeId             String    // 寺院ID
+  parishionerId        String?   // 門徒ID（月参りの場合）
+  deceasedId           String?   // 故人ID（年回・七日法要の場合）
+
+  // スケジュール種別
+  scheduleType         String    // "monthly" / "nenka" / "sevendays" / "hyakkaichi"
+
+  // 繰り返しルール
+  repeatPattern        String?   // "monthly" / "yearly" / null（単発）
+  repeatDay            Int?      // 月参りの場合：日（1-31）
+
+  // 年回法要の場合
+  nenkaType            String?   // "1st" / "3rd" / "7th"...（年回種別）
+
+  // 七日法要の場合
+  sevenDaysType        String?   // "shonichi"(初七日) / "ninichi"(二七日)...
+
+  // 有効期間
+  effectiveFrom        DateTime  // この日から有効
+  effectiveUntil       DateTime? // この日まで有効（NULLなら無期限）
+  isActive             Boolean   @default(true) // 有効/無効
+
+  // その他
+  memo                 String?   // 備考
+
+  // リレーション
+  temple               Temple       @relation(fields: [templeId], references: [id])
+  parishioner          Parishioner? @relation(fields: [parishionerId], references: [id])
+  deceased             Deceased?    @relation(fields: [deceasedId], references: [id])
+  schedules            Schedule[]
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@map("schedule_templates")
+  @@index([templeId])
+  @@index([parishionerId])
+  @@index([deceasedId])
+}
+
+// ========================================
+// スケジュール実体（Schedule）
+// 実際の個別予定
+// ========================================
+model Schedule {
+  id                   String    @id @default(uuid())
+  templateId           String?   // スケジュールマスタID（単発の場合はNULL）
+  templeId             String    // 主管理寺院ID
+  parishionerId        String?   // 門徒ID
+  deceasedId           String?   // 故人ID
+
+  // スケジュール情報
+  scheduleType         String    // "monthly" / "nenka" / "sevendays" / "hyakkaichi" / "custom"
+  scheduledDate        DateTime  // 予定日（JST、時刻を含む）
+
+  // 表示用ラベル
+  label                String    // 表示名（例：「初七」「二七」「月忌」「3回忌」）
+
+  // ステータス
+  isActive             Boolean   @default(true)  // キャンセル可能
+  isCompleted          Boolean   @default(false) // 実施済みかどうか
+  completedAt          DateTime? // 実施日時
+  isModified           Boolean   @default(false) // テンプレートから修正されたか（例外）
+
+  // 徴収情報（紐づけ）
+  offeringId           String?   @unique // 徴収記録ID（1対1）
+
+  // その他
+  memo                 String?   // 備考
+
+  // リレーション
+  template             ScheduleTemplate? @relation(fields: [templateId], references: [id])
+  temple               Temple            @relation(fields: [templeId], references: [id])
+  parishioner          Parishioner?      @relation(fields: [parishionerId], references: [id])
+  deceased             Deceased?         @relation(fields: [deceasedId], references: [id])
+  offering             Offering?         @relation(fields: [offeringId], references: [id])
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@map("schedules")
+  @@index([templeId, scheduledDate])
+  @@index([parishionerId, scheduledDate])
+  @@index([isActive, isCompleted, scheduledDate])
+}
+
+// ========================================
+// 徴収金額種別マスタ（OfferingType）
+// ========================================
+model OfferingType {
+  id                   String    @id @default(uuid())
+
+  // 基本情報
+  name                 String    // 種別名（例：「法事」「月参り」「葬儀」）
+  code                 String    @unique // コード（例：「houji」「gessanpo」）
+
+  // 表示順
+  displayOrder         Int       @default(0)
+
+  // 有効/無効
+  isActive             Boolean   @default(true)
+
+  memo                 String?
+
+  // リレーション
+  offerings            Offering[]
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@map("offering_types")
+}
+
+// ========================================
+// 徴収記録（Offering）
+// ========================================
+model Offering {
+  id                   String    @id @default(uuid())
+
+  // 関連情報
+  templeId             String    // 寺院ID（どの寺院での徴収か）
+  parishionerId        String    // 門徒ID
+  deceasedId           String?   // 故人ID（法事の場合）
+
+  // 徴収情報
+  offeringTypeId       String    // 徴収金額種別ID
+  amount               Int?      // 金額（NULLなら未徴収）
+  offeringDate         DateTime  // 徴収日（予定日）
+
+  // 徴収ステータス
+  isCollected          Boolean   @default(false) // 徴収済みフラグ
+  collectedAt          DateTime? // 実際の徴収日時
+
+  // 会計年度（締め管理用）
+  fiscalYear           Int       // 会計年度
+
+  // メモ・備考
+  memo                 String?
+
+  // リレーション
+  temple               Temple       @relation(fields: [templeId], references: [id])
+  parishioner          Parishioner  @relation(fields: [parishionerId], references: [id])
+  deceased             Deceased?    @relation(fields: [deceasedId], references: [id])
+  offeringType         OfferingType @relation(fields: [offeringTypeId], references: [id])
+  schedule             Schedule?    // Schedule側のofferingIdで1対1紐づけ
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@map("offerings")
+  @@index([templeId, fiscalYear, offeringDate])
+  @@index([parishionerId, offeringDate])
+  @@index([isCollected, offeringDate])
+}
+
+// ========================================
+// 年度締め（FiscalYearClosing）
+// ========================================
+model FiscalYearClosing {
+  id                   String    @id @default(uuid())
+
+  templeId             String    // 寺院ID
+  fiscalYear           Int       // 会計年度（例：2025）
+
+  // 締め状態
+  isClosed             Boolean   @default(false) // 締め済みかどうか
+  closedAt             DateTime? // 締め日時
+  closedBy             String?   // 締め実行者
+
+  // 集計情報（参考値）
+  totalAmount          Int?      // 年度合計金額
+  offeringCount        Int?      // 徴収件数
+
+  memo                 String?
+
+  // リレーション
+  temple               Temple    @relation(fields: [templeId], references: [id])
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+
+  @@unique([templeId, fiscalYear])
+  @@map("fiscal_year_closings")
+}
+
+// ========================================
+// ユーザー（User）
+// ========================================
+model User {
+  id                   String    @id @default(uuid())
+
+  // 認証情報
+  email                String    @unique
+  passwordHash         String    // bcryptでハッシュ化
+
+  // 基本情報
+  name                 String    // 名前
+  nameKana             String    // ふりがな（ひらがな）
+
+  // 役割・権限
+  role                 String    // "owner" / "manager" / "staff" / "viewer"
+
+  // 所属寺院（1ユーザー = 1寺院）
+  templeId             String    // 所属寺院ID
+
+  // アカウント状態
+  isActive             Boolean   @default(true)
+  lastLoginAt          DateTime?
+
+  memo                 String?
+
+  // リレーション
+  temple               Temple          @relation(fields: [templeId], references: [id])
+  permission           UserPermission?
+  passwordResetTokens  PasswordResetToken[]
+
+  // 共通カラム
+  createdAt            DateTime  @default(now())
+  createdBy            String
+  updatedAt            DateTime  @updatedAt
+  updatedBy            String
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@map("users")
+  @@index([email])
+  @@index([templeId])
+}
+
+// ========================================
+// ユーザー権限（UserPermission）
+// owner以外のユーザーに適用されるカスタム権限
+// ========================================
+model UserPermission {
+  id                    String    @id @default(uuid())
+  userId                String
+
+  // 各機能の権限
+  canViewParishioner    Boolean   @default(true)
+  canEditParishioner    Boolean   @default(false)
+
+  canViewDeceased       Boolean   @default(true)
+  canEditDeceased       Boolean   @default(false)
+
+  canViewSchedule       Boolean   @default(true)
+  canEditSchedule       Boolean   @default(false)
+  canCompleteSchedule   Boolean   @default(false)
+
+  canViewOffering       Boolean   @default(true)
+  canEditOffering       Boolean   @default(false)
+  canExportOffering     Boolean   @default(false)
+
+  canCloseFiscalYear    Boolean   @default(false)
+  canUnlockFiscalYear   Boolean   @default(false)
+
+  canManageTemple       Boolean   @default(false)
+  canManageOfferingType Boolean   @default(false)
+
+  canViewUser           Boolean   @default(false)
+  canEditUser           Boolean   @default(false)
+  canDeleteUser         Boolean   @default(false)
+
+  // リレーション
+  user                  User      @relation(fields: [userId], references: [id])
+
+  // 共通カラム
+  createdAt             DateTime  @default(now())
+  createdBy             String
+  updatedAt             DateTime  @updatedAt
+  updatedBy             String
+
+  @@unique([userId])
+  @@map("user_permissions")
+}
+
+// ========================================
+// パスワードリセットトークン（PasswordResetToken）
+// ========================================
+model PasswordResetToken {
+  id                   String    @id @default(uuid())
+  userId               String
+  token                String    @unique  // ランダムトークン
+  expiresAt            DateTime  // 有効期限（1時間後）
+  isUsed               Boolean   @default(false)
+
+  // リレーション
+  user                 User      @relation(fields: [userId], references: [id])
+
+  createdAt            DateTime  @default(now())
+
+  @@map("password_reset_tokens")
+  @@index([token])
+  @@index([userId])
+}

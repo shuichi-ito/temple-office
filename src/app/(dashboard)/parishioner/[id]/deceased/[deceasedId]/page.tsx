@@ -1,0 +1,292 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useToast } from '@/components/Toast';
+
+type NenkaSetting = {
+  id: string;
+  nenkaType: string;
+  isEnabled: boolean;
+};
+
+type DeceasedDetail = {
+  id: string;
+  parishionerId: string;
+  secularName: string;
+  secularNameKana: string;
+  buddhistName: string;
+  deathDate: string;
+  birthDate: string | null;
+  gender: string;
+  gravePostalCode: string | null;
+  graveAddress: string | null;
+  graveCemeteryName: string | null;
+  performSevenDays: boolean;
+  performHyakkaichi: boolean;
+  memo: string | null;
+  nenkaSettings: NenkaSetting[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** 年回種別の表示ラベル */
+const nenkaLabels: Record<string, string> = {
+  '1st': '1周忌',
+  '3rd': '3回忌',
+  '7th': '7回忌',
+  '13th': '13回忌',
+  '17th': '17回忌',
+  '23rd': '23回忌',
+  '27th': '27回忌',
+  '33rd': '33回忌',
+  '50th': '50回忌',
+};
+
+/** 性別の表示ラベル */
+const genderLabels: Record<string, string> = {
+  male: '男性',
+  female: '女性',
+  other: 'その他',
+};
+
+/** 享年計算 */
+function calculateAge(birthDate: string, deathDate: string): number {
+  const birth = new Date(birthDate);
+  const death = new Date(deathDate);
+  let age = death.getFullYear() - birth.getFullYear();
+  const monthDiff = death.getMonth() - birth.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && death.getDate() < birth.getDate())) {
+    age--;
+  }
+  return age;
+}
+
+/** 墓のGoogleマップURL生成 */
+function getGraveMapUrl(deceased: DeceasedDetail): string | null {
+  if (deceased.graveAddress) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deceased.graveAddress)}`;
+  }
+  if (deceased.graveCemeteryName) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deceased.graveCemeteryName)}`;
+  }
+  return null;
+}
+
+// 故人詳細画面（PRD 4.4.3）
+export default function DeceasedDetailPage() {
+  const router = useRouter();
+  const params = useParams();
+  const parishionerId = params.id as string;
+  const deceasedId = params.deceasedId as string;
+  const { showToast } = useToast();
+
+  const [deceased, setDeceased] = useState<DeceasedDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetch(`/api/deceased/${deceasedId}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('故人の取得に失敗しました');
+        return res.json();
+      })
+      .then((data) => {
+        setDeceased(data.deceased);
+        setLoading(false);
+      })
+      .catch((e) => {
+        setError(e.message);
+        setLoading(false);
+      });
+  }, [deceasedId]);
+
+  const handleDelete = async () => {
+    if (!deceased) return;
+    if (!confirm(`「${deceased.secularName}」を削除しますか？`)) return;
+
+    try {
+      const res = await fetch(`/api/deceased/${deceasedId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '削除に失敗しました');
+      }
+      showToast('故人情報を削除しました');
+      router.push(`/parishioner/${parishionerId}`);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラーが発生しました', 'error');
+    }
+  };
+
+  if (loading) {
+    return <p className="text-gray-500">読み込み中...</p>;
+  }
+
+  if (error || !deceased) {
+    return (
+      <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+        {error || '故人が見つかりません'}
+      </div>
+    );
+  }
+
+  const deathDateStr = new Date(deceased.deathDate).toLocaleDateString('ja-JP');
+  const birthDateStr = deceased.birthDate
+    ? new Date(deceased.birthDate).toLocaleDateString('ja-JP')
+    : null;
+  const age = deceased.birthDate
+    ? calculateAge(deceased.birthDate, deceased.deathDate)
+    : null;
+  const mapUrl = getGraveMapUrl(deceased);
+
+  const enabledNenka = deceased.nenkaSettings.filter((ns) => ns.isEnabled);
+
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">故人詳細: {deceased.secularName}</h1>
+        <div className="flex gap-2">
+          <Link
+            href={`/parishioner/${parishionerId}/deceased/${deceasedId}/edit`}
+            className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+          >
+            編集
+          </Link>
+          <button
+            onClick={handleDelete}
+            className="rounded border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+          >
+            削除
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-6 space-y-8">
+        {/* 基本情報 */}
+        <section>
+          <h2 className="mb-3 border-b pb-1 text-lg font-semibold">基本情報</h2>
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-medium text-gray-500">俗名</dt>
+              <dd>{deceased.secularName}（{deceased.secularNameKana}）</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">法名</dt>
+              <dd>{deceased.buddhistName}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">命日</dt>
+              <dd>{deathDateStr}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">性別</dt>
+              <dd>{genderLabels[deceased.gender] || deceased.gender}</dd>
+            </div>
+            {birthDateStr && (
+              <div>
+                <dt className="font-medium text-gray-500">生年月日</dt>
+                <dd>
+                  {birthDateStr}
+                  {age !== null && `（享年${age}歳）`}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
+        {/* 墓の情報 */}
+        <section>
+          <h2 className="mb-3 border-b pb-1 text-lg font-semibold">墓の情報</h2>
+          {deceased.graveAddress || deceased.graveCemeteryName ? (
+            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+              {deceased.graveCemeteryName && (
+                <div>
+                  <dt className="font-medium text-gray-500">霊園名</dt>
+                  <dd>{deceased.graveCemeteryName}</dd>
+                </div>
+              )}
+              {deceased.graveAddress && (
+                <div>
+                  <dt className="font-medium text-gray-500">墓の住所</dt>
+                  <dd>
+                    {deceased.gravePostalCode && <span>〒{deceased.gravePostalCode} </span>}
+                    {deceased.graveAddress}
+                  </dd>
+                </div>
+              )}
+              {mapUrl && (
+                <div>
+                  <dt className="font-medium text-gray-500">地図</dt>
+                  <dd>
+                    <a
+                      href={mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline"
+                    >
+                      Googleマップで開く
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          ) : (
+            <p className="text-sm text-gray-400">墓の情報が登録されていません</p>
+          )}
+        </section>
+
+        {/* 法要設定 */}
+        <section>
+          <h2 className="mb-3 border-b pb-1 text-lg font-semibold">法要設定</h2>
+          <dl className="space-y-2 text-sm">
+            <div className="flex gap-4">
+              <dt className="font-medium text-gray-500">初七日〜四十九日</dt>
+              <dd>{deceased.performSevenDays ? '実施する' : '実施しない'}</dd>
+            </div>
+            <div className="flex gap-4">
+              <dt className="font-medium text-gray-500">百箇日</dt>
+              <dd>{deceased.performHyakkaichi ? '実施する' : '実施しない'}</dd>
+            </div>
+            <div>
+              <dt className="mb-1 font-medium text-gray-500">年回設定</dt>
+              <dd>
+                {enabledNenka.length > 0 ? (
+                  <div className="flex flex-wrap gap-2">
+                    {enabledNenka.map((ns) => (
+                      <span
+                        key={ns.id}
+                        className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
+                      >
+                        {nenkaLabels[ns.nenkaType] || ns.nenkaType}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="text-gray-400">設定なし</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        {/* 備考 */}
+        {deceased.memo && (
+          <section>
+            <h2 className="mb-3 border-b pb-1 text-lg font-semibold">備考</h2>
+            <p className="whitespace-pre-wrap text-sm">{deceased.memo}</p>
+          </section>
+        )}
+      </div>
+
+      <div className="mt-8">
+        <Link
+          href={`/parishioner/${parishionerId}`}
+          className="text-sm text-blue-600 hover:underline"
+        >
+          門徒詳細に戻る
+        </Link>
+      </div>
+    </>
+  );
+}

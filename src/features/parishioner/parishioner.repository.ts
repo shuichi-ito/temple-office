@@ -1,0 +1,94 @@
+// 門徒管理 - DB操作（Prismaクエリのみ）
+import prisma from '@/lib/prisma';
+import type { ParishionerSearchParams } from './parishioner.types';
+
+/**
+ * 門徒一覧取得
+ * - 自寺院の門徒 + isShared=true の門徒を取得
+ * - 名前検索: ひらがな→kanaフィールド / 漢字→nameフィールド で部分一致
+ * - 五十音順（familyNameKana）でソート
+ */
+export async function findParishioners(params: ParishionerSearchParams) {
+  // templeId一致 または isShared=true
+  const templeCondition = {
+    OR: [{ templeId: params.templeId }, { isShared: true }],
+  };
+
+  // 検索条件: ひらがな（kanaフィールド）または漢字（nameフィールド）
+  const searchCondition = params.search
+    ? {
+        OR: [
+          { familyNameKana: { contains: params.search } },
+          { givenNameKana: { contains: params.search } },
+          { familyName: { contains: params.search } },
+          { givenName: { contains: params.search } },
+        ],
+      }
+    : undefined;
+
+  return prisma.parishioner.findMany({
+    where: {
+      AND: [templeCondition, ...(searchCondition ? [searchCondition] : [])],
+    },
+    orderBy: { familyNameKana: 'asc' },
+  });
+}
+
+/** 門徒をIDで取得 */
+export async function findParishionerById(id: string) {
+  return prisma.parishioner.findUnique({
+    where: { id },
+  });
+}
+
+/** 門徒を作成 */
+export async function createParishioner(data: {
+  templeId: string;
+  familyName: string;
+  familyNameKana: string;
+  givenName?: string;
+  givenNameKana?: string;
+  postalCode?: string;
+  address: string;
+  phoneNumber?: string;
+  monthlyMemorialDay?: number | null;
+  monthlyVisitEnabled?: boolean;
+  isShared?: boolean;
+  memo?: string;
+  createdBy: string;
+  updatedBy: string;
+}) {
+  return prisma.parishioner.create({ data });
+}
+
+/** 門徒を更新 */
+export async function updateParishioner(
+  id: string,
+  data: {
+    familyName?: string;
+    familyNameKana?: string;
+    givenName?: string;
+    givenNameKana?: string;
+    postalCode?: string;
+    address?: string;
+    phoneNumber?: string;
+    monthlyMemorialDay?: number | null;
+    monthlyVisitEnabled?: boolean;
+    isShared?: boolean;
+    memo?: string;
+    updatedBy: string;
+  }
+) {
+  return prisma.parishioner.update({
+    where: { id },
+    data,
+  });
+}
+
+/** 門徒を論理削除（紐づくデータは連鎖削除しない: PRD 4.3.4） */
+export async function softDeleteParishioner(id: string, deletedBy: string) {
+  return prisma.parishioner.update({
+    where: { id },
+    data: { deletedAt: new Date(), deletedBy },
+  });
+}

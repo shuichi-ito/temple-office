@@ -1,0 +1,402 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter, useParams } from 'next/navigation';
+import { toHiragana, isKatakana } from 'wanakana';
+import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
+import { useToast } from '@/components/Toast';
+
+// 門徒編集画面（PRD 4.3.3）
+// 月忌日変更時は「指定日以降すべて変更」or「今回のみ変更」を選択可能
+export default function ParishionerEditPage() {
+  const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
+  const { showToast } = useToast();
+
+  const [serverError, setServerError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // 月忌日変更検出用: 初期ロード時の月忌日を保持
+  const originalMemorialDayRef = useRef<number | null>(null);
+
+  // 月忌日変更確認ダイアログ
+  const [showRescheduleDialog, setShowRescheduleDialog] = useState(false);
+  const [rescheduleFrom, setRescheduleFrom] = useState('');
+  const pendingSubmitData = useRef<CreateParishionerFormData | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<CreateParishionerFormData>({
+    resolver: zodResolver(createParishionerSchema),
+  });
+
+  // 既存データを取得してフォームにセット
+  useEffect(() => {
+    fetch(`/api/parishioner/${id}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('門徒の取得に失敗しました');
+        return res.json();
+      })
+      .then((data) => {
+        const p = data.parishioner;
+        originalMemorialDayRef.current = p.monthlyMemorialDay;
+        reset({
+          familyName: p.familyName,
+          familyNameKana: p.familyNameKana,
+          givenName: p.givenName || '',
+          givenNameKana: p.givenNameKana || '',
+          postalCode: p.postalCode || '',
+          address: p.address,
+          phoneNumber: p.phoneNumber || '',
+          monthlyMemorialDay: p.monthlyMemorialDay ?? undefined,
+          monthlyVisitEnabled: p.monthlyVisitEnabled,
+          isShared: p.isShared,
+          memo: p.memo || '',
+        });
+        setLoading(false);
+      })
+      .catch((e) => {
+        setServerError(e.message);
+        setLoading(false);
+      });
+  }, [id, reset]);
+
+  // カタカナ→ひらがな自動変換（姓ふりがな）
+  const familyNameKanaValue = watch('familyNameKana');
+  useEffect(() => {
+    if (familyNameKanaValue && isKatakana(familyNameKanaValue)) {
+      setValue('familyNameKana', toHiragana(familyNameKanaValue));
+    }
+  }, [familyNameKanaValue, setValue]);
+
+  // カタカナ→ひらがな自動変換（名ふりがな）
+  const givenNameKanaValue = watch('givenNameKana');
+  useEffect(() => {
+    if (givenNameKanaValue && isKatakana(givenNameKanaValue)) {
+      setValue('givenNameKana', toHiragana(givenNameKanaValue));
+    }
+  }, [givenNameKanaValue, setValue]);
+
+  /** 月忌日が変更されたかどうか判定 */
+  function isMemorialDayChanged(data: CreateParishionerFormData): boolean {
+    const newDay = data.monthlyMemorialDay || null;
+    return newDay !== originalMemorialDayRef.current;
+  }
+
+  /** API 呼び出し（月忌日変更時のスケジュール再生成オプション付き） */
+  async function submitToApi(data: CreateParishionerFormData, rescheduleFromDate?: string) {
+    setIsSubmitting(true);
+    setServerError('');
+
+    const payload: Record<string, unknown> = {
+      ...data,
+      monthlyMemorialDay: data.monthlyMemorialDay || null,
+      givenNameKana: data.givenNameKana || undefined,
+    };
+
+    // 「指定日以降すべて変更」の場合、運用開始日を送信
+    if (rescheduleFromDate) {
+      payload.rescheduleFrom = rescheduleFromDate;
+    }
+
+    try {
+      const res = await fetch(`/api/parishioner/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        setServerError(errorData.error || '更新に失敗しました');
+        return;
+      }
+
+      showToast('門徒情報を更新しました');
+      router.push(`/parishioner/${id}`);
+    } catch {
+      setServerError('通信エラーが発生しました');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const onSubmit = async (data: CreateParishionerFormData) => {
+    // 月忌日が変更され、かつ月参りが有効な場合 → 確認ダイアログ表示
+    if (isMemorialDayChanged(data) && data.monthlyMemorialDay && data.monthlyVisitEnabled) {
+      pendingSubmitData.current = data;
+      // デフォルトの運用開始日は今日
+      setRescheduleFrom(new Date().toISOString().split('T')[0]);
+      setShowRescheduleDialog(true);
+      return;
+    }
+
+    // 月忌日変更なし or 月参り無効 → そのまま更新
+    await submitToApi(data);
+  };
+
+  /** ダイアログ: 今回のみ変更（スケジュール再生成なし） */
+  const handleNoReschedule = async () => {
+    setShowRescheduleDialog(false);
+    if (pendingSubmitData.current) {
+      await submitToApi(pendingSubmitData.current);
+    }
+  };
+
+  /** ダイアログ: 指定日以降すべて変更 */
+  const handleReschedule = async () => {
+    setShowRescheduleDialog(false);
+    if (pendingSubmitData.current && rescheduleFrom) {
+      await submitToApi(pendingSubmitData.current, rescheduleFrom);
+    }
+  };
+
+  if (loading) {
+    return <p className="text-gray-500">読み込み中...</p>;
+  }
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">門徒編集</h1>
+
+      <div className="mt-6 max-w-lg">
+        {serverError && (
+          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+            {serverError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">基本情報</legend>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  姓 <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  {...register('familyName')}
+                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                {errors.familyName && (
+                  <p className="mt-1 text-sm text-red-500">{errors.familyName.message}</p>
+                )}
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium">名</label>
+                <input
+                  type="text"
+                  {...register('givenName')}
+                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  姓ふりがな <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  {...register('familyNameKana')}
+                  placeholder="ひらがなで入力"
+                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                {errors.familyNameKana && (
+                  <p className="mt-1 text-sm text-red-500">{errors.familyNameKana.message}</p>
+                )}
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium">名ふりがな</label>
+                <input
+                  type="text"
+                  {...register('givenNameKana')}
+                  placeholder="ひらがなで入力"
+                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                {errors.givenNameKana && (
+                  <p className="mt-1 text-sm text-red-500">{errors.givenNameKana.message}</p>
+                )}
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">連絡先</legend>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">郵便番号</label>
+              <input
+                type="text"
+                {...register('postalCode')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                住所 <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                {...register('address')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+              {errors.address && (
+                <p className="mt-1 text-sm text-red-500">{errors.address.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">電話番号</label>
+              <input
+                type="text"
+                {...register('phoneNumber')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">月参り設定</legend>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">月忌日</label>
+              <select
+                {...register('monthlyMemorialDay', { valueAsNumber: true })}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              >
+                <option value="">なし</option>
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>
+                    毎月{d}日
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" {...register('monthlyVisitEnabled')} />
+                <span className="text-sm">月参り有効</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">その他</legend>
+
+            <div>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" {...register('isShared')} />
+                <span className="text-sm">他の寺院と共有する</span>
+              </label>
+              <p className="mt-1 text-xs text-gray-500">
+                有効にすると、他の寺院からもこの門徒を閲覧・編集できます
+              </p>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">備考</label>
+              <textarea
+                {...register('memo')}
+                rows={3}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+          </fieldset>
+
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => router.push(`/parishioner/${id}`)}
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+            >
+              キャンセル
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {isSubmitting ? '更新中...' : '更新'}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* 月忌日変更確認ダイアログ（PRD 4.3.3, 4.5.5） */}
+      {showRescheduleDialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+            <h2 className="text-lg font-bold">月参り日の変更</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              月忌日が変更されました。スケジュールをどのように更新しますか？
+            </p>
+
+            <div className="mt-4 space-y-3">
+              <div className="rounded border p-3">
+                <p className="text-sm font-medium">指定日以降すべて変更</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  運用開始日以降の未完了スケジュールを新しい日付で再生成します
+                </p>
+                <div className="mt-2">
+                  <label className="block text-xs font-medium text-gray-700">運用開始日</label>
+                  <input
+                    type="date"
+                    value={rescheduleFrom}
+                    onChange={(e) => setRescheduleFrom(e.target.value)}
+                    className="mt-1 w-full rounded border px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleReschedule}
+                  disabled={!rescheduleFrom || isSubmitting}
+                  className="mt-2 w-full rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {isSubmitting ? '更新中...' : '指定日以降を再生成して更新'}
+                </button>
+              </div>
+
+              <div className="rounded border p-3">
+                <p className="text-sm font-medium">今回のみ変更</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  月忌日の値のみ更新し、既存スケジュールは変更しません
+                </p>
+                <button
+                  type="button"
+                  onClick={handleNoReschedule}
+                  disabled={isSubmitting}
+                  className="mt-2 w-full rounded border px-3 py-2 text-sm hover:bg-gray-50 disabled:opacity-50"
+                >
+                  {isSubmitting ? '更新中...' : 'スケジュールは変更せず更新'}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowRescheduleDialog(false)}
+              className="mt-3 w-full text-center text-sm text-gray-500 hover:text-gray-700"
+            >
+              戻る
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

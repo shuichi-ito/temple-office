@@ -1,0 +1,112 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { logout } from '@/app/(dashboard)/actions';
+
+type DashboardHeaderProps = {
+  userName: string;
+};
+
+const navItems = [
+  { href: '/parishioner', label: '門徒' },
+  { href: '/schedule', label: 'スケジュール' },
+  { href: '/offering', label: '徴収' },
+  { href: '/fiscal-year', label: '年度締め' },
+  { href: '/settings', label: '設定' },
+];
+
+export function DashboardHeader({ userName }: DashboardHeaderProps) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <header className="border-b bg-white px-4 py-4 md:px-6">
+      <nav className="flex items-center justify-between">
+        <Link href="/" className="text-lg font-bold">
+          寺院管理システム
+        </Link>
+
+        {/* PC: ナビリンク + ユーザー情報 */}
+        <div className="hidden items-center gap-6 md:flex">
+          <div className="flex items-center gap-4 text-sm">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`hover:text-blue-600 ${
+                  pathname.startsWith(item.href) ? 'font-semibold text-blue-600' : 'text-gray-600'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <div className="flex items-center gap-3 border-l pl-4 text-sm">
+            <span className="text-gray-600">{userName} さん</span>
+            <LogoutButton />
+          </div>
+        </div>
+
+        {/* モバイル: ハンバーガーボタン */}
+        <button
+          type="button"
+          className="md:hidden p-2 text-gray-600 hover:text-gray-900"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="メニュー"
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? (
+            // 閉じるアイコン（×）
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          ) : (
+            // ハンバーガーアイコン（≡）
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          )}
+        </button>
+      </nav>
+
+      {/* モバイル: 展開メニュー */}
+      {menuOpen && (
+        <div className="mt-4 border-t pt-4 md:hidden">
+          <div className="flex flex-col gap-3 text-sm">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className={`rounded px-3 py-2 hover:bg-gray-100 ${
+                  pathname.startsWith(item.href) ? 'font-semibold text-blue-600' : 'text-gray-600'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <div className="mt-3 flex items-center justify-between border-t pt-3 text-sm">
+            <span className="text-gray-600">{userName} さん</span>
+            <LogoutButton />
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function LogoutButton() {
+  return (
+    <form action={logout}>
+      <button
+        type="submit"
+        className="rounded border px-3 py-1 text-sm text-gray-600 hover:bg-gray-100"
+      >
+        ログアウト
+      </button>
+    </form>
+  );
+}

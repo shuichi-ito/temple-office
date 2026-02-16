@@ -1,0 +1,423 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useRouter, useParams } from 'next/navigation';
+import Link from 'next/link';
+import { useToast } from '@/components/Toast';
+
+type ScheduleDetail = {
+  id: string;
+  templateId: string | null;
+  scheduledDate: string;
+  label: string;
+  scheduleType: string;
+  isActive: boolean;
+  isCompleted: boolean;
+  completedAt: string | null;
+  isModified: boolean;
+  offeringId: string | null;
+  memo: string | null;
+  parishioner: {
+    id: string; familyName: string; givenName: string | null;
+    address: string; phoneNumber: string | null;
+  } | null;
+  deceased: {
+    id: string; secularName: string; buddhistName: string;
+    deathDate: string; graveAddress: string | null; graveCemeteryName: string | null;
+  } | null;
+};
+
+type OfferingType = { id: string; name: string; code: string };
+
+const scheduleTypeLabels: Record<string, string> = {
+  monthly: '月参り', nenka: '年回法要', sevendays: '七日法要',
+  hyakkaichi: '百箇日', custom: 'その他',
+};
+
+// スケジュール詳細画面（PRD 4.5.2, 5.2.8）
+export default function ScheduleDetailPage() {
+  const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
+  const { showToast } = useToast();
+
+  const [schedule, setSchedule] = useState<ScheduleDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // 完了モーダル
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [offeringTypes, setOfferingTypes] = useState<OfferingType[]>([]);
+  const [selectedTypeId, setSelectedTypeId] = useState('');
+  const [amount, setAmount] = useState('');
+  const [isCollected, setIsCollected] = useState(true);
+  const [completeMemo, setCompleteMemo] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  // 日付編集
+  const [editingDate, setEditingDate] = useState(false);
+  const [newDate, setNewDate] = useState('');
+
+  useEffect(() => {
+    fetch(`/api/schedule/${id}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('取得に失敗しました');
+        return res.json();
+      })
+      .then((data) => setSchedule(data.schedule))
+      .catch((e) => setError(e instanceof Error ? e.message : '通信エラー'))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const openCompleteModal = async () => {
+    // 徴収種別一覧を取得
+    try {
+      const res = await fetch('/api/offering-type');
+      if (res.ok) {
+        const data = await res.json();
+        setOfferingTypes(data.offeringTypes);
+      }
+    } catch { /* ignore */ }
+    setShowCompleteModal(true);
+  };
+
+  const handleComplete = async () => {
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/schedule/${id}/complete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          offeringTypeId: selectedTypeId || undefined,
+          amount: isCollected && amount ? Number(amount) : null,
+          isCollected,
+          memo: completeMemo || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '完了処理に失敗しました');
+      }
+      router.refresh();
+      setShowCompleteModal(false);
+      showToast('スケジュールを完了しました');
+      window.location.reload();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラー', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!confirm('このスケジュールをキャンセルしますか？')) return;
+    try {
+      const res = await fetch(`/api/schedule/${id}/cancel`, { method: 'PATCH' });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'キャンセルに失敗しました');
+      }
+      showToast('スケジュールをキャンセルしました');
+      window.location.reload();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラー', 'error');
+    }
+  };
+
+  const handleDateEdit = async () => {
+    if (!newDate) return;
+    try {
+      const res = await fetch(`/api/schedule/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scheduledDate: newDate }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '更新に失敗しました');
+      }
+      setEditingDate(false);
+      showToast('日付を変更しました');
+      window.location.reload();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラー', 'error');
+    }
+  };
+
+  if (loading) return <p className="text-gray-500">読み込み中...</p>;
+  if (error || !schedule) {
+    return (
+      <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+        {error || 'スケジュールが見つかりません'}
+      </div>
+    );
+  }
+
+  const dateStr = new Date(schedule.scheduledDate).toLocaleDateString('ja-JP', {
+    year: 'numeric', month: 'long', day: 'numeric',
+  });
+
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">スケジュール詳細</h1>
+        <div className="flex gap-2">
+          {schedule.isActive && !schedule.isCompleted && (
+            <>
+              <button
+                onClick={openCompleteModal}
+                className="rounded bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700"
+              >
+                完了
+              </button>
+              <button
+                onClick={handleCancel}
+                className="rounded border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+              >
+                キャンセル
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-6 space-y-6">
+        {/* スケジュール情報 */}
+        <section>
+          <h2 className="mb-3 border-b pb-1 text-lg font-semibold">スケジュール情報</h2>
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-medium text-gray-500">予定日</dt>
+              <dd className="flex items-center gap-2">
+                {dateStr}
+                {schedule.isActive && !schedule.isCompleted && !editingDate && (
+                  <button
+                    onClick={() => {
+                      setNewDate(schedule.scheduledDate.split('T')[0]);
+                      setEditingDate(true);
+                    }}
+                    className="text-xs text-blue-600 hover:underline"
+                  >
+                    変更
+                  </button>
+                )}
+              </dd>
+              {editingDate && (
+                <div className="mt-1 flex gap-2">
+                  <input
+                    type="date"
+                    value={newDate}
+                    onChange={(e) => setNewDate(e.target.value)}
+                    className="rounded border px-2 py-1 text-sm"
+                  />
+                  <button onClick={handleDateEdit} className="rounded bg-blue-600 px-2 py-1 text-xs text-white">
+                    保存
+                  </button>
+                  <button onClick={() => setEditingDate(false)} className="text-xs text-gray-500">
+                    取消
+                  </button>
+                </div>
+              )}
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">種別</dt>
+              <dd>{scheduleTypeLabels[schedule.scheduleType] || schedule.scheduleType}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">ラベル</dt>
+              <dd>{schedule.label}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">状態</dt>
+              <dd>
+                {!schedule.isActive ? 'キャンセル済み'
+                  : schedule.isCompleted ? `完了（${schedule.completedAt ? new Date(schedule.completedAt).toLocaleDateString('ja-JP') : ''}）`
+                  : '予定'}
+                {schedule.isModified && ' （変更済み）'}
+              </dd>
+            </div>
+            {schedule.memo && (
+              <div className="sm:col-span-2">
+                <dt className="font-medium text-gray-500">備考</dt>
+                <dd className="whitespace-pre-wrap">{schedule.memo}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
+        {/* 門徒情報 */}
+        {schedule.parishioner && (
+          <section>
+            <h2 className="mb-3 border-b pb-1 text-lg font-semibold">門徒情報</h2>
+            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="font-medium text-gray-500">姓名</dt>
+                <dd>
+                  <Link href={`/parishioner/${schedule.parishioner.id}`} className="text-blue-600 hover:underline">
+                    {schedule.parishioner.familyName}
+                    {schedule.parishioner.givenName ? ` ${schedule.parishioner.givenName}` : ''}
+                  </Link>
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium text-gray-500">住所</dt>
+                <dd>
+                  {schedule.parishioner.address}
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(schedule.parishioner.address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ml-2 text-xs text-green-600 hover:underline"
+                  >
+                    地図
+                  </a>
+                </dd>
+              </div>
+              {schedule.parishioner.phoneNumber && (
+                <div>
+                  <dt className="font-medium text-gray-500">電話番号</dt>
+                  <dd>{schedule.parishioner.phoneNumber}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+        )}
+
+        {/* 故人情報 */}
+        {schedule.deceased && (
+          <section>
+            <h2 className="mb-3 border-b pb-1 text-lg font-semibold">故人情報</h2>
+            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="font-medium text-gray-500">俗名</dt>
+                <dd>{schedule.deceased.secularName}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-gray-500">法名</dt>
+                <dd>{schedule.deceased.buddhistName}</dd>
+              </div>
+              <div>
+                <dt className="font-medium text-gray-500">命日</dt>
+                <dd>{new Date(schedule.deceased.deathDate).toLocaleDateString('ja-JP')}</dd>
+              </div>
+              {(schedule.deceased.graveAddress || schedule.deceased.graveCemeteryName) && (
+                <div>
+                  <dt className="font-medium text-gray-500">墓</dt>
+                  <dd>
+                    {schedule.deceased.graveCemeteryName || schedule.deceased.graveAddress}
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(schedule.deceased.graveAddress || schedule.deceased.graveCemeteryName || '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-2 text-xs text-green-600 hover:underline"
+                    >
+                      地図
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </section>
+        )}
+
+        {/* 紐づく徴収記録 */}
+        {schedule.offeringId && (
+          <section>
+            <h2 className="mb-3 border-b pb-1 text-lg font-semibold">徴収記録</h2>
+            <Link
+              href={`/offering/${schedule.offeringId}`}
+              className="text-sm text-blue-600 hover:underline"
+            >
+              徴収記録を表示
+            </Link>
+          </section>
+        )}
+      </div>
+
+      {/* 完了モーダル（PRD 4.5.3） */}
+      {showCompleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="w-full max-w-md rounded bg-white p-6 shadow-lg">
+            <h3 className="text-lg font-semibold">スケジュール完了</h3>
+            <p className="mt-1 text-sm text-gray-500">
+              {schedule.label} — {dateStr}
+            </p>
+
+            <div className="mt-4 space-y-4">
+              <div>
+                <label className="mb-1 block text-sm font-medium">徴収種別</label>
+                <select
+                  value={selectedTypeId}
+                  onChange={(e) => setSelectedTypeId(e.target.value)}
+                  className="w-full rounded border px-3 py-2 text-sm"
+                >
+                  <option value="">自動推定</option>
+                  {offeringTypes.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={isCollected}
+                    onChange={(e) => setIsCollected(e.target.checked)}
+                  />
+                  徴収済み
+                </label>
+              </div>
+
+              {isCollected && (
+                <div>
+                  <label className="mb-1 block text-sm font-medium">金額</label>
+                  <input
+                    type="number"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    min="0"
+                    className="w-full rounded border px-3 py-2 text-sm"
+                    placeholder="金額を入力"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1 block text-sm font-medium">備考</label>
+                <textarea
+                  value={completeMemo}
+                  onChange={(e) => setCompleteMemo(e.target.value)}
+                  rows={2}
+                  className="w-full rounded border px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                onClick={() => setShowCompleteModal(false)}
+                className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+              >
+                キャンセル
+              </button>
+              <button
+                onClick={handleComplete}
+                disabled={submitting || (isCollected && !amount)}
+                className="rounded bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700 disabled:opacity-50"
+              >
+                {submitting ? '処理中...' : '完了する'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-8">
+        <Link href="/schedule" className="text-sm text-blue-600 hover:underline">
+          スケジュール一覧に戻る
+        </Link>
+      </div>
+    </>
+  );
+}

@@ -233,7 +233,7 @@ export default function ParishionerDetailPage() {
         {/* 紐づく故人セクション */}
         <section>
           <div className="mb-3 flex items-center justify-between border-b pb-1">
-            <h2 className="text-lg font-semibold">紐づく故人</h2>
+            <h2 className="text-lg font-semibold">故人</h2>
             <Link
               href={`/parishioner/${id}/deceased/new`}
               className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700"

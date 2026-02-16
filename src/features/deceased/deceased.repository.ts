@@ -12,7 +12,7 @@ export async function findDeceasedByParishionerId(parishionerId: string) {
 
 /** 故人をIDで取得（年回設定を含む） */
 export async function findDeceasedById(id: string) {
-  return prisma.deceased.findUnique({
+  return prisma.deceased.findFirst({
     where: { id },
     include: {
       nenkaSettings: {
@@ -122,7 +122,7 @@ export async function updateDeceased(
   }
 
   // 更新後のデータを返す
-  return prisma.deceased.findUnique({
+  return prisma.deceased.findFirst({
     where: { id },
     include: {
       nenkaSettings: {

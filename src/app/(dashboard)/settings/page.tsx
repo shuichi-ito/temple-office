@@ -19,11 +19,11 @@ export default function SettingsPage() {
         </Link>
 
         <Link
-          href="/settings/backup"
+          href="/user"
           className="rounded-lg border bg-white p-6 shadow-sm hover:shadow-md"
         >
-          <h2 className="text-lg font-semibold">バックアップ</h2>
-          <p className="mt-1 text-sm text-gray-500">データのエクスポート・バックアップ送信</p>
+          <h2 className="text-lg font-semibold">ユーザー管理</h2>
+          <p className="mt-1 text-sm text-gray-500">ユーザーの登録・編集・権限設定</p>
         </Link>
 
         <Link
@@ -35,11 +35,11 @@ export default function SettingsPage() {
         </Link>
 
         <Link
-          href="/user"
+          href="/settings/backup"
           className="rounded-lg border bg-white p-6 shadow-sm hover:shadow-md"
         >
-          <h2 className="text-lg font-semibold">ユーザー管理</h2>
-          <p className="mt-1 text-sm text-gray-500">ユーザーの登録・編集・権限設定</p>
+          <h2 className="text-lg font-semibold">バックアップ</h2>
+          <p className="mt-1 text-sm text-gray-500">データのエクスポート・バックアップ送信</p>
         </Link>
 
         <Link

@@ -149,7 +149,7 @@ export default function RestorePage() {
       </Link>
       <h1 className="mt-2 text-2xl font-bold">データ復元</h1>
       <p className="mt-2 text-sm text-gray-600">
-        バックアップZIPファイルからデータを復元します。既存データは上書きされます。
+        バックアップZIPファイルからデータを復元します。選択したテーブルの現在のデータはすべて削除され、バックアップファイルの内容に置き換わります。
       </p>
 
       {error && (

@@ -64,7 +64,7 @@ export default function BackupPage() {
             <button
               onClick={handleSendBackup}
               disabled={sending}
-              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
             >
               {sending ? '送信中...' : 'メールで送信'}
             </button>

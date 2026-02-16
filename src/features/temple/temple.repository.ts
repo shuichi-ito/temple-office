@@ -60,6 +60,20 @@ export async function updateTemple(
   });
 }
 
+/** 寺院に紐づく有効な門徒数をカウント（削除制約用） */
+export async function countActiveParishionersByTemple(templeId: string) {
+  return prisma.parishioner.count({
+    where: { templeId },
+  });
+}
+
+/** 寺院に紐づく有効なユーザー数をカウント（削除制約用） */
+export async function countActiveUsersByTemple(templeId: string) {
+  return prisma.user.count({
+    where: { templeId, isActive: true },
+  });
+}
+
 /** 寺院を論理削除 */
 export async function softDeleteTemple(id: string, deletedBy: string) {
   return prisma.temple.update({

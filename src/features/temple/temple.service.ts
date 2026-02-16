@@ -6,6 +6,8 @@ import {
   createTemple,
   updateTemple,
   softDeleteTemple,
+  countActiveParishionersByTemple,
+  countActiveUsersByTemple,
 } from './temple.repository';
 
 /** 権限チェック: 寺院管理が許可されているか（PRD 4.2 — 管理者のみ） */
@@ -48,5 +50,17 @@ export async function editTemple(id: string, input: UpdateTempleInput, userId: s
 /** 寺院削除（論理削除） */
 export async function removeTemple(id: string, userId: string) {
   await getTempleById(id); // 存在確認
+
+  // 紐づくデータがある場合は削除不可
+  const userCount = await countActiveUsersByTemple(id);
+  if (userCount > 0) {
+    throw new Error(`この寺院にはユーザーが${userCount}件登録されています。先にユーザーを削除してください`);
+  }
+
+  const parishionerCount = await countActiveParishionersByTemple(id);
+  if (parishionerCount > 0) {
+    throw new Error(`この寺院には門徒が${parishionerCount}件登録されています。先に門徒を削除してください`);
+  }
+
   return softDeleteTemple(id, userId);
 }

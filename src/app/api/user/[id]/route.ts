@@ -79,7 +79,8 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ message: 'ユーザーを削除しました' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message.includes('見つかりません') ? 404 : message.includes('削除できません') ? 403 : 500;
+    const status = message.includes('見つかりません') ? 404
+      : message.includes('削除できません') ? 409 : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }

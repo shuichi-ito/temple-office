@@ -85,6 +85,20 @@ export async function updateParishioner(
   });
 }
 
+/** 門徒に紐づく未完了スケジュール数をカウント（削除制約用） */
+export async function countActiveSchedulesByParishioner(parishionerId: string) {
+  return prisma.schedule.count({
+    where: { parishionerId, isCompleted: false, isActive: true },
+  });
+}
+
+/** 門徒に紐づく未徴収記録数をカウント（削除制約用） */
+export async function countUncollectedOfferingsByParishioner(parishionerId: string) {
+  return prisma.offering.count({
+    where: { parishionerId, isCollected: false },
+  });
+}
+
 /** 門徒を論理削除（紐づくデータは連鎖削除しない: PRD 4.3.4） */
 export async function softDeleteParishioner(id: string, deletedBy: string) {
   return prisma.parishioner.update({

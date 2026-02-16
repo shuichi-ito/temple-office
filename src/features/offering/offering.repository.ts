@@ -61,6 +61,13 @@ export async function softDeleteOfferingType(id: string, deletedBy: string) {
   });
 }
 
+/** 徴収種別に紐づく未徴収記録数をカウント（無効化制約用） */
+export async function countUncollectedOfferingsByType(offeringTypeId: string) {
+  return prisma.offering.count({
+    where: { offeringTypeId, isCollected: false },
+  });
+}
+
 /** コードの重複チェック（自分以外） */
 export async function findOfferingTypeByCodeExcluding(code: string, excludeId?: string) {
   return prisma.offeringType.findFirst({

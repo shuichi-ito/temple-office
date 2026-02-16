@@ -19,6 +19,7 @@ import {
   createOfferingType as createOfferingTypeInRepo,
   updateOfferingType as updateOfferingTypeInRepo,
   softDeleteOfferingType,
+  countUncollectedOfferingsByType,
   findOfferingById as findOfferingByIdFromRepo,
   findOfferings,
   createOffering,
@@ -107,6 +108,12 @@ export async function removeOfferingType(id: string, userId: string) {
   const type = await findOfferingTypeById(id);
   if (!type) {
     throw new Error('徴収種別が見つかりません');
+  }
+
+  // 未徴収の記録がある場合は無効化不可
+  const uncollectedCount = await countUncollectedOfferingsByType(id);
+  if (uncollectedCount > 0) {
+    throw new Error(`未徴収の記録が${uncollectedCount}件あります。先に徴収処理を完了してください`);
   }
 
   return softDeleteOfferingType(id, userId);

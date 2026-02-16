@@ -56,7 +56,8 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ message: '徴収種別を無効化しました' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message.includes('見つかりません') ? 404 : 500;
+    const status = message.includes('見つかりません') ? 404
+      : message.includes('してください') ? 409 : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }

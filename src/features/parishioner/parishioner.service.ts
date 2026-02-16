@@ -6,6 +6,8 @@ import {
   createParishioner,
   updateParishioner,
   softDeleteParishioner,
+  countActiveSchedulesByParishioner,
+  countUncollectedOfferingsByParishioner,
 } from './parishioner.repository';
 
 /** 権限チェック: 門徒の閲覧が許可されているか（PRD 4.3.1 — 全ユーザー） */
@@ -62,5 +64,18 @@ export async function editParishioner(
 /** 門徒削除（論理削除） */
 export async function removeParishioner(id: string, userId: string) {
   await getParishionerById(id); // 存在確認
+
+  // 未完了のスケジュールがある場合は削除不可
+  const scheduleCount = await countActiveSchedulesByParishioner(id);
+  if (scheduleCount > 0) {
+    throw new Error(`未完了のスケジュールが${scheduleCount}件あります。先に完了またはキャンセルしてください`);
+  }
+
+  // 未徴収の記録がある場合は削除不可
+  const offeringCount = await countUncollectedOfferingsByParishioner(id);
+  if (offeringCount > 0) {
+    throw new Error(`未徴収の記録が${offeringCount}件あります。先に徴収処理を完了してください`);
+  }
+
   return softDeleteParishioner(id, userId);
 }

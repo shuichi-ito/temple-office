@@ -16,6 +16,7 @@ import {
   softDeleteUser,
   upsertPermission,
   findPermission,
+  countActiveManagersByTemple,
 } from './user.repository';
 
 // ─── 権限チェック ───
@@ -127,6 +128,14 @@ export async function removeUser(
   const user = await findUserByIdFromRepo(id);
   if (!user) {
     throw new Error('ユーザーが見つかりません');
+  }
+
+  // 最後の管理者は削除不可
+  if (user.role === 'manager') {
+    const managerCount = await countActiveManagersByTemple(user.templeId);
+    if (managerCount <= 1) {
+      throw new Error('最後の管理者は削除できません');
+    }
   }
 
   return softDeleteUser(id, currentUserId);

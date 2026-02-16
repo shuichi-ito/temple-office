@@ -114,6 +114,13 @@ export async function findPermission(userId: string) {
   });
 }
 
+/** 同一寺院の有効な管理者数をカウント（削除制約用） */
+export async function countActiveManagersByTemple(templeId: string) {
+  return prisma.user.count({
+    where: { templeId, role: 'manager', isActive: true },
+  });
+}
+
 // ─── デフォルト権限（PRD 4.10.3） ───
 
 /** 役割ごとのデフォルト権限 */

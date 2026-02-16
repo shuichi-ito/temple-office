@@ -41,7 +41,13 @@
       "Bash(echo:*)",
       "Bash(npx tsc:*)",
       "Bash(npx vitest run:*)",
-      "mcp__ide__getDiagnostics"
+      "mcp__ide__getDiagnostics",
+      "Bash(test:*)",
+      "Bash(npm run dev:*)",
+      "Bash(netstat:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
     ]
   }
 }

@@ -99,8 +99,8 @@ export default function BackupPage() {
             <li>年回設定</li>
             <li>スケジュールテンプレート</li>
             <li>スケジュール</li>
-            <li>徴収種別マスタ</li>
-            <li>徴収記録</li>
+            <li>お布施種別マスタ</li>
+            <li>お布施記録</li>
             <li>年度締め</li>
             <li>ユーザー（パスワードを除く）</li>
           </ul>

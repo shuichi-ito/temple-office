@@ -67,11 +67,11 @@ const permissionGroups = [
     items: [
       { key: 'canViewSchedule' as const, label: '閲覧' },
       { key: 'canEditSchedule' as const, label: '登録・編集・削除' },
-      { key: 'canCompleteSchedule' as const, label: '完了（徴収記録作成）' },
+      { key: 'canCompleteSchedule' as const, label: '完了（お布施記録作成）' },
     ],
   },
   {
-    label: '徴収管理',
+    label: 'お布施管理',
     items: [
       { key: 'canViewOffering' as const, label: '閲覧' },
       { key: 'canEditOffering' as const, label: '登録・編集・削除' },
@@ -89,7 +89,7 @@ const permissionGroups = [
     label: 'マスタ管理',
     items: [
       { key: 'canManageTemple' as const, label: '寺院マスタ' },
-      { key: 'canManageOfferingType' as const, label: '徴収種別マスタ' },
+      { key: 'canManageOfferingType' as const, label: 'お布施種別マスタ' },
     ],
   },
   {

@@ -7,7 +7,7 @@ import { useToast } from '@/components/Toast';
 
 type OfferingType = { id: string; name: string };
 
-// 徴収記録編集画面（PRD 4.6.4）
+// お布施記録編集画面（PRD 4.6.4）
 export default function OfferingEditPage() {
   const router = useRouter();
   const params = useParams();
@@ -67,7 +67,7 @@ export default function OfferingEditPage() {
         return;
       }
 
-      showToast('徴収記録を更新しました');
+      showToast('お布施記録を更新しました');
       router.push(`/offering/${id}`);
     } catch {
       setServerError('通信エラーが発生しました');
@@ -81,9 +81,9 @@ export default function OfferingEditPage() {
   return (
     <>
       <Link href={`/offering/${id}`} className="text-sm text-blue-600 hover:underline">
-        ← 徴収記録詳細に戻る
+        ← お布施記録詳細に戻る
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">徴収記録編集</h1>
+      <h1 className="mt-2 text-2xl font-bold">お布施記録編集</h1>
 
       <div className="mt-6 max-w-lg">
         {serverError && (
@@ -94,7 +94,7 @@ export default function OfferingEditPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">徴収種別</label>
+            <label className="mb-1 block text-sm font-medium">お布施種別</label>
             <select
               value={offeringTypeId}
               onChange={(e) => setOfferingTypeId(e.target.value)}
@@ -123,7 +123,7 @@ export default function OfferingEditPage() {
                 checked={isCollected}
                 onChange={(e) => setIsCollected(e.target.checked)}
               />
-              徴収済み
+              受領済み
             </label>
           </div>
 

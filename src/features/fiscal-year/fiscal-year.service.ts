@@ -60,7 +60,7 @@ export async function getFiscalYearClosings(templeId: string): Promise<FiscalYea
 /**
  * 年度締めを実行（PRD 4.7.1）
  * 1. 既に締め済みでないか確認
- * 2. 該当年度の徴収記録を集計
+ * 2. 該当年度のお布施記録を集計
  * 3. FiscalYearClosing レコードを作成/更新
  */
 export async function closeFiscalYear(
@@ -74,7 +74,7 @@ export async function closeFiscalYear(
     throw new Error(`${fiscalYear}年度は既に締め済みです`);
   }
 
-  // 該当年度の徴収集計
+  // 該当年度のお布施集計
   const { totalAmount, count } = await aggregateOfferingsByFiscalYear(templeId, fiscalYear);
 
   // FiscalYearClosing を作成/更新

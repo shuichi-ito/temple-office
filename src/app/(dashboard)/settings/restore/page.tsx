@@ -16,8 +16,8 @@ const tableLabels: Record<string, string> = {
   nenka_settings: '年回設定',
   schedule_templates: 'スケジュールテンプレート',
   schedules: 'スケジュール',
-  offering_types: '徴収種別',
-  offerings: '徴収',
+  offering_types: 'お布施種別',
+  offerings: 'お布施',
   fiscal_year_closings: '年度締め',
   users: 'ユーザー',
 };

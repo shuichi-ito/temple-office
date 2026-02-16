@@ -1,4 +1,4 @@
-// 徴収管理 Service 層テスト
+// お布施管理 Service 層テスト
 import { describe, it, expect } from 'vitest';
 import {
   canViewOffering,

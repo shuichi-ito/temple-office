@@ -46,7 +46,7 @@ function formatMonth(month: string) {
   return `${y}年${Number(m)}月`;
 }
 
-// 徴収集計ページ（PRD 4.6.5, 5.2.10）
+// お布施集計ページ（PRD 4.6.5, 5.2.10）
 export default function OfferingStatsPage() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -96,9 +96,9 @@ export default function OfferingStatsPage() {
   return (
     <>
       <Link href="/offering" className="text-sm text-blue-600 hover:underline">
-        ← 徴収記録一覧に戻る
+        ← お布施記録一覧に戻る
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">徴収集計</h1>
+      <h1 className="mt-2 text-2xl font-bold">お布施集計</h1>
 
       {/* 期間選択 */}
       <div className="mt-4 flex flex-wrap items-end gap-3 text-sm">

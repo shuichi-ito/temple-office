@@ -472,10 +472,10 @@ export async function generateAllSchedulesForDeceased(params: {
   }
 }
 
-// ─── スケジュール完了 + 徴収記録作成（トランザクション） ───
+// ─── スケジュール完了 + お布施記録作成（トランザクション） ───
 
 /**
- * スケジュールを完了し、徴収記録を作成する（PRD 4.5.3）
+ * スケジュールを完了し、お布施記録を作成する（PRD 4.5.3）
  *
  * トランザクション内で:
  * 1. 会計年度を計算（scheduledDate + temple の fiscalYearStartMonth）
@@ -519,7 +519,7 @@ export async function completeSchedule(params: {
     throw new Error(`会計年度 ${fiscalYear} は締め済みのため完了できません`);
   }
 
-  // 徴収種別の自動推定（指定がない場合）
+  // お布施種別の自動推定（指定がない場合）
   let resolvedOfferingTypeId = offeringTypeId;
   if (!resolvedOfferingTypeId) {
     const code = SCHEDULE_TO_OFFERING_TYPE_CODE[schedule.scheduleType];
@@ -531,7 +531,7 @@ export async function completeSchedule(params: {
     }
   }
   if (!resolvedOfferingTypeId) {
-    throw new Error('徴収種別を指定してください');
+    throw new Error('お布施種別を指定してください');
   }
 
   // トランザクション: Offering 作成 + Schedule 更新

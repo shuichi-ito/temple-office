@@ -1,10 +1,10 @@
-// 徴収管理 - DB操作（Prismaクエリのみ）
+// お布施管理 - DB操作（Prismaクエリのみ）
 import prisma from '@/lib/prisma';
 import type { OfferingSearchParams, OfferingStatsParams } from './offering.types';
 
 // ─── OfferingType ───
 
-/** 徴収種別一覧取得（表示順ソート） */
+/** お布施種別一覧取得（表示順ソート） */
 export async function findOfferingTypes(activeOnly: boolean = true) {
   return prisma.offeringType.findMany({
     where: activeOnly ? { isActive: true } : undefined,
@@ -12,17 +12,17 @@ export async function findOfferingTypes(activeOnly: boolean = true) {
   });
 }
 
-/** 徴収種別をコードで取得 */
+/** お布施種別をコードで取得 */
 export async function findOfferingTypeByCode(code: string) {
   return prisma.offeringType.findUnique({ where: { code } });
 }
 
-/** 徴収種別をIDで取得 */
+/** お布施種別をIDで取得 */
 export async function findOfferingTypeById(id: string) {
   return prisma.offeringType.findUnique({ where: { id } });
 }
 
-/** 徴収種別を作成（PRD 4.6.1） */
+/** お布施種別を作成（PRD 4.6.1） */
 export async function createOfferingType(data: {
   name: string;
   code: string;
@@ -34,7 +34,7 @@ export async function createOfferingType(data: {
   return prisma.offeringType.create({ data });
 }
 
-/** 徴収種別を更新 */
+/** お布施種別を更新 */
 export async function updateOfferingType(
   id: string,
   data: {
@@ -49,7 +49,7 @@ export async function updateOfferingType(
   return prisma.offeringType.update({ where: { id }, data });
 }
 
-/** 徴収種別を論理削除（無効化） */
+/** お布施種別を論理削除（無効化） */
 export async function softDeleteOfferingType(id: string, deletedBy: string) {
   return prisma.offeringType.update({
     where: { id },
@@ -61,7 +61,7 @@ export async function softDeleteOfferingType(id: string, deletedBy: string) {
   });
 }
 
-/** 徴収種別に紐づく未徴収記録数をカウント（無効化制約用） */
+/** お布施種別に紐づく未お布施記録数をカウント（無効化制約用） */
 export async function countUncollectedOfferingsByType(offeringTypeId: string) {
   return prisma.offering.count({
     where: { offeringTypeId, isCollected: false },
@@ -80,7 +80,7 @@ export async function findOfferingTypeByCodeExcluding(code: string, excludeId?: 
 
 // ─── Offering ───
 
-/** 徴収記録一覧取得（フィルタ付き） */
+/** お布施記録一覧取得（フィルタ付き） */
 export async function findOfferings(params: OfferingSearchParams) {
   const where: Record<string, unknown> = {
     templeId: params.templeId,
@@ -114,7 +114,7 @@ export async function findOfferings(params: OfferingSearchParams) {
   });
 }
 
-/** 徴収記録をIDで取得（詳細表示用） */
+/** お布施記録をIDで取得（詳細表示用） */
 export async function findOfferingById(id: string) {
   return prisma.offering.findUnique({
     where: { id },
@@ -132,7 +132,7 @@ export async function findOfferingById(id: string) {
   });
 }
 
-/** 徴収記録を作成 */
+/** お布施記録を作成 */
 export async function createOffering(data: {
   templeId: string;
   parishionerId: string;
@@ -150,7 +150,7 @@ export async function createOffering(data: {
   return prisma.offering.create({ data });
 }
 
-/** 徴収記録を更新 */
+/** お布施記録を更新 */
 export async function updateOffering(
   id: string,
   data: {
@@ -166,7 +166,7 @@ export async function updateOffering(
   return prisma.offering.update({ where: { id }, data });
 }
 
-/** 徴収記録を論理削除 */
+/** お布施記録を論理削除 */
 export async function softDeleteOffering(id: string, deletedBy: string) {
   return prisma.offering.update({
     where: { id },
@@ -176,7 +176,7 @@ export async function softDeleteOffering(id: string, deletedBy: string) {
 
 // ─── 集計 ───
 
-/** 種別別徴収集計（Prisma groupBy） */
+/** 種別別お布施集計（Prisma groupBy） */
 export async function aggregateOfferings(params: OfferingStatsParams) {
   const where: Record<string, unknown> = {
     templeId: params.templeId,
@@ -221,7 +221,7 @@ export async function aggregateOfferings(params: OfferingStatsParams) {
 }
 
 /**
- * 門徒別徴収集計（PRD 4.6.5）
+ * 門徒別お布施集計（PRD 4.6.5）
  * parishionerId で groupBy し、門徒名も返す
  */
 export async function aggregateOfferingsByParishioner(params: OfferingStatsParams) {
@@ -269,7 +269,7 @@ export async function aggregateOfferingsByParishioner(params: OfferingStatsParam
 }
 
 /**
- * 月別徴収集計（PRD 4.6.5）
+ * 月別お布施集計（PRD 4.6.5）
  * Prisma の groupBy は日付の月単位グルーピングをサポートしないため、
  * 全レコードを取得してJS側で集計する
  */

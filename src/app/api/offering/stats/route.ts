@@ -1,4 +1,4 @@
-// 徴収集計 API（PRD 4.6.5）
+// お布施集計 API（PRD 4.6.5）
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { offeringStatsSchema } from '@/features/offering';
@@ -7,7 +7,7 @@ import {
   getOfferingMultiStats,
 } from '@/features/offering/offering.service';
 
-/** GET /api/offering/stats — 種別別徴収集計 */
+/** GET /api/offering/stats — 種別別お布施集計 */
 export async function GET(request: NextRequest) {
   try {
     const session = await auth();

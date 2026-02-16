@@ -1,12 +1,12 @@
-// 徴収管理 - Zodバリデーション
+// お布施管理 - Zodバリデーション
 import { z } from 'zod';
 
-/** 徴収登録のバリデーションスキーマ */
+/** お布施登録のバリデーションスキーマ */
 export const createOfferingSchema = z
   .object({
     parishionerId: z.string().uuid('門徒を選択してください'),
     deceasedId: z.string().uuid().optional(),
-    offeringTypeId: z.string().uuid('徴収種別を選択してください'),
+    offeringTypeId: z.string().uuid('お布施種別を選択してください'),
     amount: z.number().int().min(0, '金額は0以上で入力してください').nullable().optional(),
     offeringDate: z.string().trim().min(1, '日付を入力してください'),
     isCollected: z.boolean(),
@@ -14,18 +14,18 @@ export const createOfferingSchema = z
   })
   .refine(
     (data) => {
-      // 徴収済みの場合は金額必須
+      // 受領済みの場合は金額必須
       if (data.isCollected && (data.amount === null || data.amount === undefined)) {
         return false;
       }
       return true;
     },
-    { message: '徴収済みの場合は金額を入力してください', path: ['amount'] }
+    { message: '受領済みの場合は金額を入力してください', path: ['amount'] }
   );
 
 export type CreateOfferingFormData = z.infer<typeof createOfferingSchema>;
 
-/** 徴収更新のバリデーションスキーマ */
+/** お布施更新のバリデーションスキーマ */
 export const updateOfferingSchema = z
   .object({
     offeringTypeId: z.string().uuid().optional(),
@@ -41,12 +41,12 @@ export const updateOfferingSchema = z
       }
       return true;
     },
-    { message: '徴収済みの場合は金額を入力してください', path: ['amount'] }
+    { message: '受領済みの場合は金額を入力してください', path: ['amount'] }
   );
 
 export type UpdateOfferingFormData = z.infer<typeof updateOfferingSchema>;
 
-/** 徴収検索パラメータのバリデーション */
+/** お布施検索パラメータのバリデーション */
 export const offeringSearchSchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
@@ -58,7 +58,7 @@ export const offeringSearchSchema = z.object({
 
 export type OfferingSearchFormData = z.infer<typeof offeringSearchSchema>;
 
-/** 徴収種別登録スキーマ（PRD 4.6.1） */
+/** お布施種別登録スキーマ（PRD 4.6.1） */
 export const createOfferingTypeSchema = z.object({
   name: z.string().trim().min(1, '種別名を入力してください'),
   code: z
@@ -72,7 +72,7 @@ export const createOfferingTypeSchema = z.object({
 
 export type CreateOfferingTypeFormData = z.infer<typeof createOfferingTypeSchema>;
 
-/** 徴収種別更新スキーマ */
+/** お布施種別更新スキーマ */
 export const updateOfferingTypeSchema = z.object({
   name: z.string().trim().min(1, '種別名を入力してください').optional(),
   code: z
@@ -88,7 +88,7 @@ export const updateOfferingTypeSchema = z.object({
 
 export type UpdateOfferingTypeFormData = z.infer<typeof updateOfferingTypeSchema>;
 
-/** 徴収集計パラメータのバリデーション */
+/** お布施集計パラメータのバリデーション */
 export const offeringStatsSchema = z.object({
   from: z.string().min(1, '開始日は必須です'),
   to: z.string().min(1, '終了日は必須です'),

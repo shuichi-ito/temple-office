@@ -118,7 +118,7 @@ export default function DashboardPage() {
             className="rounded border bg-white p-4 text-center text-sm hover:border-blue-300 hover:bg-blue-50"
           >
             <span className="block text-2xl">&#165;</span>
-            <span className="mt-1 block text-gray-700">徴収登録</span>
+            <span className="mt-1 block text-gray-700">お布施登録</span>
           </Link>
           <Link
             href="/settings"
@@ -140,12 +140,12 @@ export default function DashboardPage() {
             <StatCard label="門徒数" value={String(data.parishionerCount)} />
             <StatCard label="故人数" value={String(data.deceasedCount)} />
             <StatCard
-              label="今月の徴収額"
+              label="今月のお布施額"
               value={`${data.offeringStats.collectedAmount.toLocaleString('ja-JP')}円`}
               sub={`${data.offeringStats.collectedCount}件`}
             />
             <StatCard
-              label="未徴収"
+              label="未受領"
               value={`${data.offeringStats.uncollectedCount}件`}
               variant={data.offeringStats.uncollectedCount > 0 ? 'warning' : 'default'}
             />

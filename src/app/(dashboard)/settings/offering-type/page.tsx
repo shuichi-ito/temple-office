@@ -20,7 +20,7 @@ type EditingType = {
   memo: string;
 };
 
-// 徴収種別管理画面（PRD 4.6.1）
+// お布施種別管理画面（PRD 4.6.1）
 export default function OfferingTypeManagePage() {
   const [types, setTypes] = useState<OfferingType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +38,7 @@ export default function OfferingTypeManagePage() {
       const res = await fetch('/api/offering-type');
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || '徴収種別の取得に失敗しました');
+        throw new Error(data.error || 'お布施種別の取得に失敗しました');
       }
       const data = await res.json();
       setTypes(data.offeringTypes);
@@ -107,7 +107,7 @@ export default function OfferingTypeManagePage() {
         throw new Error(data.error || '保存に失敗しました');
       }
 
-      setSuccessMessage(isNew ? '徴収種別を登録しました' : '徴収種別を更新しました');
+      setSuccessMessage(isNew ? 'お布施種別を登録しました' : 'お布施種別を更新しました');
       setEditing(null);
       await fetchTypes();
     } catch (e) {
@@ -159,7 +159,7 @@ export default function OfferingTypeManagePage() {
         ← 設定に戻る
       </Link>
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">徴収種別管理</h1>
+        <h1 className="text-2xl font-bold">お布施種別管理</h1>
         {!editing && !error && (
           <button
             onClick={handleNew}
@@ -186,7 +186,7 @@ export default function OfferingTypeManagePage() {
       {editing && (
         <div className="mt-4 max-w-lg rounded border bg-white p-4 shadow-sm">
           <h2 className="mb-4 text-lg font-semibold">
-            {editing.id ? '徴収種別を編集' : '徴収種別を追加'}
+            {editing.id ? 'お布施種別を編集' : 'お布施種別を追加'}
           </h2>
           <div className="space-y-4">
             <div>
@@ -254,7 +254,7 @@ export default function OfferingTypeManagePage() {
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
       ) : error ? null : types.length === 0 ? (
-        <p className="mt-6 text-gray-500">徴収種別が登録されていません</p>
+        <p className="mt-6 text-gray-500">お布施種別が登録されていません</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">

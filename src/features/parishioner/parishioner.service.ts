@@ -71,10 +71,10 @@ export async function removeParishioner(id: string, userId: string) {
     throw new Error(`未完了のスケジュールが${scheduleCount}件あります。先に完了またはキャンセルしてください`);
   }
 
-  // 未徴収の記録がある場合は削除不可
+  // 未受領の記録がある場合は削除不可
   const offeringCount = await countUncollectedOfferingsByParishioner(id);
   if (offeringCount > 0) {
-    throw new Error(`未徴収の記録が${offeringCount}件あります。先に徴収処理を完了してください`);
+    throw new Error(`未受領の記録が${offeringCount}件あります。先に受領処理を完了してください`);
   }
 
   return softDeleteParishioner(id, userId);

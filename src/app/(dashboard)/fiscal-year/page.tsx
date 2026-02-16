@@ -131,7 +131,7 @@ export default function FiscalYearPage() {
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
       ) : error ? null : closings.length === 0 ? (
-        <p className="mt-6 text-gray-500">徴収記録がまだありません</p>
+        <p className="mt-6 text-gray-500">お布施記録がまだありません</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">

@@ -1,4 +1,4 @@
-// 徴収集計 CSV出力 API（PRD 4.6.5）
+// お布施集計 CSV出力 API（PRD 4.6.5）
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { offeringStatsSchema } from '@/features/offering';
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
 
     const csv = BOM + [header, ...rows].join('\r\n') + '\r\n';
 
-    const filename = `徴収集計_${parsed.data.from}_${parsed.data.to}.csv`;
+    const filename = `お布施集計_${parsed.data.from}_${parsed.data.to}.csv`;
 
     return new NextResponse(csv, {
       status: 200,

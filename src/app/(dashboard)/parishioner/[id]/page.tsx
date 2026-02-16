@@ -336,11 +336,11 @@ export default function ParishionerDetailPage() {
           )}
         </section>
 
-        {/* 徴収履歴 */}
+        {/* お布施履歴 */}
         <section>
-          <h2 className="mb-3 border-b pb-1 text-lg font-semibold">徴収履歴</h2>
+          <h2 className="mb-3 border-b pb-1 text-lg font-semibold">お布施履歴</h2>
           {offerings.length === 0 ? (
-            <p className="text-sm text-gray-400">徴収記録はありません</p>
+            <p className="text-sm text-gray-400">お布施記録はありません</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -363,9 +363,9 @@ export default function ParishionerDetailPage() {
                       </td>
                       <td className="px-3 py-2">
                         {o.isCollected ? (
-                          <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">徴収済み</span>
+                          <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">受領済み</span>
                         ) : (
-                          <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未徴収</span>
+                          <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未受領</span>
                         )}
                       </td>
                       <td className="px-3 py-2">
@@ -382,7 +382,7 @@ export default function ParishionerDetailPage() {
                   href={`/offering?parishionerId=${id}`}
                   className="mt-2 block text-sm text-blue-600 hover:underline"
                 >
-                  すべての徴収記録を表示（{offerings.length}件）
+                  すべてのお布施記録を表示（{offerings.length}件）
                 </Link>
               )}
             </div>

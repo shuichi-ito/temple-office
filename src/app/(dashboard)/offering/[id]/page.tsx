@@ -18,7 +18,7 @@ type OfferingDetail = {
   deceased: { id: string; secularName: string; buddhistName: string } | null;
 };
 
-// 徴収記録詳細画面（PRD 4.6.4）
+// お布施記録詳細画面（PRD 4.6.4）
 export default function OfferingDetailPage() {
   const router = useRouter();
   const params = useParams();
@@ -44,14 +44,14 @@ export default function OfferingDetailPage() {
   }, [id]);
 
   const handleDelete = async () => {
-    if (!confirm('この徴収記録を削除しますか？')) return;
+    if (!confirm('このお布施記録を削除しますか？')) return;
     try {
       const res = await fetch(`/api/offering/${id}`, { method: 'DELETE' });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || '削除に失敗しました');
       }
-      showToast('徴収記録を削除しました');
+      showToast('お布施記録を削除しました');
       router.push('/offering');
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
@@ -62,7 +62,7 @@ export default function OfferingDetailPage() {
   if (error || !offering) {
     return (
       <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-        {error || '徴収記録が見つかりません'}
+        {error || 'お布施記録が見つかりません'}
       </div>
     );
   }
@@ -70,10 +70,10 @@ export default function OfferingDetailPage() {
   return (
     <>
       <Link href="/offering" className="text-sm text-blue-600 hover:underline">
-        ← 徴収記録一覧に戻る
+        ← お布施記録一覧に戻る
       </Link>
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">徴収記録詳細</h1>
+        <h1 className="text-2xl font-bold">お布施記録詳細</h1>
         <div className="flex gap-2">
           <Link
             href={`/offering/${id}/edit`}
@@ -124,11 +124,11 @@ export default function OfferingDetailPage() {
             <dd>
               {offering.isCollected ? (
                 <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">
-                  徴収済み
+                  受領済み
                   {offering.collectedAt && `（${new Date(offering.collectedAt).toLocaleDateString('ja-JP')}）`}
                 </span>
               ) : (
-                <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未徴収</span>
+                <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未受領</span>
               )}
             </dd>
           </div>

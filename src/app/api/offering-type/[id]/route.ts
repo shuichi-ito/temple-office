@@ -1,4 +1,4 @@
-// 徴収種別 更新・削除 API（PRD 4.6.1）
+// お布施種別 更新・削除 API（PRD 4.6.1）
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { updateOfferingTypeSchema } from '@/features/offering';
@@ -10,7 +10,7 @@ import {
 
 type RouteParams = { params: Promise<{ id: string }> };
 
-/** PATCH /api/offering-type/[id] — 徴収種別更新 */
+/** PATCH /api/offering-type/[id] — お布施種別更新 */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
@@ -32,7 +32,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
 
     await editOfferingType(id, parsed.data, session.user.id);
-    return NextResponse.json({ message: '徴収種別を更新しました' });
+    return NextResponse.json({ message: 'お布施種別を更新しました' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
     const status = message.includes('見つかりません') ? 404 : message.includes('既に使用') ? 409 : 500;
@@ -40,7 +40,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   }
 }
 
-/** DELETE /api/offering-type/[id] — 徴収種別無効化（論理削除） */
+/** DELETE /api/offering-type/[id] — お布施種別無効化（論理削除） */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
@@ -53,7 +53,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     await removeOfferingType(id, session.user.id);
-    return NextResponse.json({ message: '徴収種別を無効化しました' });
+    return NextResponse.json({ message: 'お布施種別を無効化しました' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
     const status = message.includes('見つかりません') ? 404

@@ -1,4 +1,4 @@
-// スケジュール完了 API（PRD 4.5.3 — 徴収記録作成トランザクション）
+// スケジュール完了 API（PRD 4.5.3 — お布施記録作成トランザクション）
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { scheduleCompleteSchema } from '@/features/schedule';
@@ -9,7 +9,7 @@ import {
 
 type RouteParams = { params: Promise<{ id: string }> };
 
-/** POST /api/schedule/[id]/complete — スケジュール完了 + 徴収記録作成 */
+/** POST /api/schedule/[id]/complete — スケジュール完了 + お布施記録作成 */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     });
 
     return NextResponse.json({
-      message: 'スケジュールを完了し、徴収記録を作成しました',
+      message: 'スケジュールを完了し、お布施記録を作成しました',
       schedule: result.schedule,
       offering: result.offering,
     });

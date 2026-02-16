@@ -1,4 +1,4 @@
-// 徴収管理 バリデーションテスト
+// お布施管理 バリデーションテスト
 import { describe, it, expect } from 'vitest';
 import {
   createOfferingSchema,
@@ -29,7 +29,7 @@ describe('createOfferingSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('徴収済みで金額nullはエラー', () => {
+  it('受領済みで金額nullはエラー', () => {
     const result = createOfferingSchema.safeParse({
       ...validData,
       isCollected: true,
@@ -38,7 +38,7 @@ describe('createOfferingSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('未徴収で金額nullはOK', () => {
+  it('未受領で金額nullはOK', () => {
     const result = createOfferingSchema.safeParse({
       ...validData,
       isCollected: false,

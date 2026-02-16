@@ -1,4 +1,4 @@
-// 徴収管理 - ビジネスロジック
+// お布施管理 - ビジネスロジック
 
 import { getFiscalYear } from '@/lib/fiscal-year';
 import type {
@@ -33,34 +33,34 @@ import {
 
 // ─── 権限チェック ───
 
-/** 徴収閲覧権限: 全ロール */
+/** お布施閲覧権限: 全ロール */
 export function canViewOffering(role: string): boolean {
   return ['manager', 'staff', 'viewer'].includes(role);
 }
 
-/** 徴収編集権限: 管理者 / スタッフ */
+/** お布施編集権限: 管理者 / スタッフ */
 export function canEditOffering(role: string): boolean {
   return ['manager', 'staff'].includes(role);
 }
 
-/** 徴収種別管理権限: 管理者（PRD 4.6.1） */
+/** お布施種別管理権限: 管理者（PRD 4.6.1） */
 export function canManageOfferingType(role: string): boolean {
   return role === 'manager';
 }
 
-// ─── 徴収種別 ───
+// ─── お布施種別 ───
 
-/** 徴収種別一覧取得 */
+/** お布施種別一覧取得 */
 export async function getOfferingTypes(activeOnly: boolean = true) {
   return findOfferingTypes(activeOnly);
 }
 
-/** コードから徴収種別を取得 */
+/** コードからお布施種別を取得 */
 export async function getOfferingTypeByCode(code: string) {
   return findOfferingTypeByCode(code);
 }
 
-/** 徴収種別を登録（PRD 4.6.1） */
+/** お布施種別を登録（PRD 4.6.1） */
 export async function registerOfferingType(
   input: { name: string; code: string; displayOrder: number; memo?: string },
   userId: string
@@ -78,7 +78,7 @@ export async function registerOfferingType(
   });
 }
 
-/** 徴収種別を更新 */
+/** お布施種別を更新 */
 export async function editOfferingType(
   id: string,
   input: { name?: string; code?: string; displayOrder?: number; isActive?: boolean; memo?: string },
@@ -86,7 +86,7 @@ export async function editOfferingType(
 ) {
   const type = await findOfferingTypeById(id);
   if (!type) {
-    throw new Error('徴収種別が見つかりません');
+    throw new Error('お布施種別が見つかりません');
   }
 
   // コード変更時は重複チェック
@@ -103,17 +103,17 @@ export async function editOfferingType(
   });
 }
 
-/** 徴収種別を無効化（論理削除） */
+/** お布施種別を無効化（論理削除） */
 export async function removeOfferingType(id: string, userId: string) {
   const type = await findOfferingTypeById(id);
   if (!type) {
-    throw new Error('徴収種別が見つかりません');
+    throw new Error('お布施種別が見つかりません');
   }
 
-  // 未徴収の記録がある場合は無効化不可
+  // 未受領の記録がある場合は無効化不可
   const uncollectedCount = await countUncollectedOfferingsByType(id);
   if (uncollectedCount > 0) {
-    throw new Error(`未徴収の記録が${uncollectedCount}件あります。先に徴収処理を完了してください`);
+    throw new Error(`未受領の記録が${uncollectedCount}件あります。先に受領処理を完了してください`);
   }
 
   return softDeleteOfferingType(id, userId);
@@ -134,7 +134,7 @@ async function ensureFiscalYearNotClosed(templeId: string, fiscalYear: number) {
 
 // ─── 集計 ───
 
-/** 徴収集計（種別別・合計）— PRD 4.6.5 */
+/** お布施集計（種別別・合計）— PRD 4.6.5 */
 export async function getOfferingStats(params: OfferingStatsParams): Promise<OfferingStatsResponse> {
   const byType = await aggregateOfferings(params);
 
@@ -158,7 +158,7 @@ export async function getOfferingStats(params: OfferingStatsParams): Promise<Off
 }
 
 /**
- * 多軸徴収集計（種別別・月別・門徒別）— PRD 4.6.5
+ * 多軸お布施集計（種別別・月別・門徒別）— PRD 4.6.5
  * 1回の API 呼び出しで全軸のデータを返す
  */
 export async function getOfferingMultiStats(params: OfferingStatsParams): Promise<OfferingMultiStatsResponse> {
@@ -196,9 +196,9 @@ export async function getOfferingMultiStats(params: OfferingStatsParams): Promis
   };
 }
 
-// ─── 徴収記録 CRUD ───
+// ─── お布施記録 CRUD ───
 
-/** 徴収記録一覧取得 */
+/** お布施記録一覧取得 */
 export async function getOfferings(params: OfferingSearchParams): Promise<OfferingListItem[]> {
   const offerings = await findOfferings(params);
   return offerings.map((o) => ({
@@ -224,11 +224,11 @@ export async function getOfferings(params: OfferingSearchParams): Promise<Offeri
   }));
 }
 
-/** 徴収記録詳細取得 */
+/** お布施記録詳細取得 */
 export async function getOfferingById(id: string): Promise<OfferingDetail> {
   const offering = await findOfferingByIdFromRepo(id);
   if (!offering) {
-    throw new Error('徴収記録が見つかりません');
+    throw new Error('お布施記録が見つかりません');
   }
 
   return {
@@ -263,7 +263,7 @@ export async function getOfferingById(id: string): Promise<OfferingDetail> {
 }
 
 /**
- * 徴収記録を手動登録（PRD 4.6.3）
+ * お布施記録を手動登録（PRD 4.6.3）
  * スケジュールに紐づかない寄付等に使用
  */
 export async function registerOffering(
@@ -294,7 +294,7 @@ export async function registerOffering(
   });
 }
 
-/** 徴収記録を更新（締め済み年度は不可） */
+/** お布施記録を更新（締め済み年度は不可） */
 export async function editOffering(
   id: string,
   input: UpdateOfferingInput,
@@ -303,7 +303,7 @@ export async function editOffering(
 ) {
   const offering = await findOfferingByIdFromRepo(id);
   if (!offering) {
-    throw new Error('徴収記録が見つかりません');
+    throw new Error('お布施記録が見つかりません');
   }
 
   // 締め済みチェック
@@ -322,7 +322,7 @@ export async function editOffering(
   });
 }
 
-/** 徴収記録を論理削除（締め済み年度は不可） */
+/** お布施記録を論理削除（締め済み年度は不可） */
 export async function removeOffering(
   id: string,
   templeId: string,
@@ -330,7 +330,7 @@ export async function removeOffering(
 ) {
   const offering = await findOfferingByIdFromRepo(id);
   if (!offering) {
-    throw new Error('徴収記録が見つかりません');
+    throw new Error('お布施記録が見つかりません');
   }
 
   await ensureFiscalYearNotClosed(templeId, offering.fiscalYear);

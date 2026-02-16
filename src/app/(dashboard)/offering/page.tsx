@@ -26,7 +26,7 @@ function formatAmount(amount: number | null) {
   return `${amount.toLocaleString('ja-JP')}円`;
 }
 
-// 徴収記録一覧画面（PRD 4.6.2, 5.2.9）
+// お布施記録一覧画面（PRD 4.6.2, 5.2.9）
 export default function OfferingListPage() {
   const [offerings, setOfferings] = useState<OfferingItem[]>([]);
   const [offeringTypes, setOfferingTypes] = useState<OfferingType[]>([]);
@@ -86,7 +86,7 @@ export default function OfferingListPage() {
         ← ダッシュボードに戻る
       </Link>
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">徴収記録</h1>
+        <h1 className="text-2xl font-bold">お布施記録</h1>
         {!error && (
           <div className="flex gap-2">
             <Link
@@ -139,15 +139,15 @@ export default function OfferingListPage() {
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs text-gray-500">徴収状態</label>
+          <label className="mb-1 block text-xs text-gray-500">受領状態</label>
           <select
             value={collectedFilter}
             onChange={(e) => setCollectedFilter(e.target.value)}
             className="rounded border px-2 py-1"
           >
             <option value="">すべて</option>
-            <option value="true">徴収済み</option>
-            <option value="false">未徴収</option>
+            <option value="true">受領済み</option>
+            <option value="false">未受領</option>
           </select>
         </div>
       </div>
@@ -164,7 +164,7 @@ export default function OfferingListPage() {
           <span className="text-gray-600">合計: <strong>{formatAmount(totalAmount)}</strong></span>
           <span className="text-gray-600">件数: <strong>{offerings.length}件</strong></span>
           {uncollectedCount > 0 && (
-            <span className="text-orange-600">未徴収: <strong>{uncollectedCount}件</strong></span>
+            <span className="text-orange-600">未受領: <strong>{uncollectedCount}件</strong></span>
           )}
         </div>
       )}
@@ -172,7 +172,7 @@ export default function OfferingListPage() {
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
       ) : error ? null : offerings.length === 0 ? (
-        <p className="mt-6 text-gray-500">徴収記録がありません</p>
+        <p className="mt-6 text-gray-500">お布施記録がありません</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -203,9 +203,9 @@ export default function OfferingListPage() {
                   <td className="px-4 py-3">{formatAmount(o.amount)}</td>
                   <td className="px-4 py-3">
                     {o.isCollected ? (
-                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">徴収済み</span>
+                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">受領済み</span>
                     ) : (
-                      <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未徴収</span>
+                      <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未受領</span>
                     )}
                   </td>
                   <td className="px-4 py-3">

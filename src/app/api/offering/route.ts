@@ -1,4 +1,4 @@
-// 徴収記録一覧・手動登録 API（PRD 4.6.2, 4.6.3）
+// お布施記録一覧・手動登録 API（PRD 4.6.2, 4.6.3）
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { createOfferingSchema, offeringSearchSchema } from '@/features/offering';
@@ -10,7 +10,7 @@ import {
 } from '@/features/offering/offering.service';
 import { getTempleById } from '@/features/temple/temple.service';
 
-/** GET /api/offering — 徴収記録一覧 */
+/** GET /api/offering — お布施記録一覧 */
 export async function GET(request: NextRequest) {
   try {
     const session = await auth();
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** POST /api/offering — 手動徴収記録登録 */
+/** POST /api/offering — 手動お布施記録登録 */
 export async function POST(request: NextRequest) {
   try {
     const session = await auth();
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json(
-      { message: '徴収記録を登録しました', offering },
+      { message: 'お布施記録を登録しました', offering },
       { status: 201 }
     );
   } catch (error) {

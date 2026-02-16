@@ -30,8 +30,8 @@ export default function SettingsPage() {
           href="/settings/offering-type"
           className="rounded-lg border bg-white p-6 shadow-sm hover:shadow-md"
         >
-          <h2 className="text-lg font-semibold">徴収種別管理</h2>
-          <p className="mt-1 text-sm text-gray-500">徴収種別の追加・編集・表示順変更</p>
+          <h2 className="text-lg font-semibold">お布施種別管理</h2>
+          <p className="mt-1 text-sm text-gray-500">お布施種別の追加・編集・表示順変更</p>
         </Link>
 
         <Link

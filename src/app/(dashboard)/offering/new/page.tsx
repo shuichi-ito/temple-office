@@ -8,7 +8,7 @@ import { useToast } from '@/components/Toast';
 type OfferingType = { id: string; name: string };
 type ParishionerOption = { id: string; familyName: string; givenName: string | null };
 
-// 手動徴収登録画面（PRD 4.6.3）
+// 手動お布施登録画面（PRD 4.6.3）
 export default function OfferingNewPage() {
   const router = useRouter();
   const { showToast } = useToast();
@@ -63,7 +63,7 @@ export default function OfferingNewPage() {
         return;
       }
 
-      showToast('徴収記録を登録しました');
+      showToast('お布施記録を登録しました');
       router.push('/offering');
     } catch {
       setServerError('通信エラーが発生しました');
@@ -75,9 +75,9 @@ export default function OfferingNewPage() {
   return (
     <>
       <Link href="/offering" className="text-sm text-blue-600 hover:underline">
-        ← 徴収記録一覧に戻る
+        ← お布施記録一覧に戻る
       </Link>
-      <h1 className="mt-2 text-2xl font-bold">徴収記録 手動登録</h1>
+      <h1 className="mt-2 text-2xl font-bold">お布施記録 手動登録</h1>
 
       <div className="mt-6 max-w-lg">
         {serverError && (
@@ -108,7 +108,7 @@ export default function OfferingNewPage() {
 
           <div>
             <label className="mb-1 block text-sm font-medium">
-              徴収種別 <span className="text-red-500">*</span>
+              お布施種別 <span className="text-red-500">*</span>
             </label>
             <select
               value={offeringTypeId}
@@ -143,7 +143,7 @@ export default function OfferingNewPage() {
                 checked={isCollected}
                 onChange={(e) => setIsCollected(e.target.checked)}
               />
-              徴収済み
+              受領済み
             </label>
           </div>
 

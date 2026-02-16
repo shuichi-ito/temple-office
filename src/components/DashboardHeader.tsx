@@ -12,7 +12,7 @@ type DashboardHeaderProps = {
 const navItems = [
   { href: '/parishioner', label: '門徒' },
   { href: '/schedule', label: 'スケジュール' },
-  { href: '/offering', label: '徴収' },
+  { href: '/offering', label: 'お布施' },
   { href: '/fiscal-year', label: '年度締め' },
   { href: '/settings', label: '設定' },
 ];

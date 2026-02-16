@@ -1,4 +1,4 @@
-// 徴収種別一覧・登録 API（PRD 4.6.1）
+// お布施種別一覧・登録 API（PRD 4.6.1）
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { createOfferingTypeSchema } from '@/features/offering';
@@ -9,7 +9,7 @@ import {
   registerOfferingType,
 } from '@/features/offering/offering.service';
 
-/** GET /api/offering-type — 徴収種別一覧 */
+/** GET /api/offering-type — お布施種別一覧 */
 export async function GET() {
   try {
     const session = await auth();
@@ -31,7 +31,7 @@ export async function GET() {
   }
 }
 
-/** POST /api/offering-type — 徴収種別登録 */
+/** POST /api/offering-type — お布施種別登録 */
 export async function POST(request: NextRequest) {
   try {
     const session = await auth();
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     const type = await registerOfferingType(parsed.data, session.user.id);
 
     return NextResponse.json(
-      { message: '徴収種別を登録しました', offeringType: { id: type.id } },
+      { message: 'お布施種別を登録しました', offeringType: { id: type.id } },
       { status: 201 }
     );
   } catch (error) {

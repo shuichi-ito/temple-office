@@ -24,7 +24,7 @@ export const scheduleEditSchema = z.object({
 
 export type ScheduleEditFormData = z.infer<typeof scheduleEditSchema>;
 
-/** スケジュール完了（徴収記録作成） */
+/** スケジュール完了（お布施記録作成） */
 export const scheduleCompleteSchema = z.object({
   offeringTypeId: z.string().uuid().optional(),
   amount: z.number().int().min(0, '金額は0以上で入力してください').nullable().optional(),

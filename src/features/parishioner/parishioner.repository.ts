@@ -92,7 +92,7 @@ export async function countActiveSchedulesByParishioner(parishionerId: string) {
   });
 }
 
-/** 門徒に紐づく未徴収記録数をカウント（削除制約用） */
+/** 門徒に紐づく未受領記録数をカウント（削除制約用） */
 export async function countUncollectedOfferingsByParishioner(parishionerId: string) {
   return prisma.offering.count({
     where: { parishionerId, isCollected: false },

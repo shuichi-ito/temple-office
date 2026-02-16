@@ -18,7 +18,7 @@ export async function GET() {
     const dayAfterTomorrow = new Date(todayStart);
     dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 2);
 
-    // 今月の範囲（徴収統計用）
+    // 今月の範囲（お布施統計用）
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
@@ -45,7 +45,7 @@ export async function GET() {
         orderBy: { scheduledDate: 'asc' },
         take: 20,
       }),
-      // 今月の徴収済み統計
+      // 今月の受領済み統計
       prisma.offering.aggregate({
         where: {
           templeId,
@@ -55,7 +55,7 @@ export async function GET() {
         _count: true,
         _sum: { amount: true },
       }),
-      // 今月の未徴収件数
+      // 今月の未受領件数
       prisma.offering.count({
         where: {
           templeId,

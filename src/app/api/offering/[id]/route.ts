@@ -1,4 +1,4 @@
-// 徴収記録詳細・更新・削除 API（PRD 4.6.4）
+// お布施記録詳細・更新・削除 API（PRD 4.6.4）
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { updateOfferingSchema } from '@/features/offering';
@@ -12,7 +12,7 @@ import {
 
 type RouteParams = { params: Promise<{ id: string }> };
 
-/** GET /api/offering/[id] — 徴収記録詳細 */
+/** GET /api/offering/[id] — お布施記録詳細 */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
@@ -29,12 +29,12 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ offering });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '徴収記録が見つかりません' ? 404 : 500;
+    const status = message === 'お布施記録が見つかりません' ? 404 : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }
 
-/** PATCH /api/offering/[id] — 徴収記録更新 */
+/** PATCH /api/offering/[id] — お布施記録更新 */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
@@ -57,17 +57,17 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     const offering = await editOffering(id, parsed.data, session.user.templeId, session.user.id);
 
-    return NextResponse.json({ message: '徴収記録を更新しました', offering });
+    return NextResponse.json({ message: 'お布施記録を更新しました', offering });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '徴収記録が見つかりません' ? 404
+    const status = message === 'お布施記録が見つかりません' ? 404
       : message.includes('締め済み') ? 403
       : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }
 
-/** DELETE /api/offering/[id] — 徴収記録論理削除 */
+/** DELETE /api/offering/[id] — お布施記録論理削除 */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
@@ -81,10 +81,10 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const { id } = await params;
     await removeOffering(id, session.user.templeId, session.user.id);
 
-    return NextResponse.json({ message: '徴収記録を削除しました' });
+    return NextResponse.json({ message: 'お布施記録を削除しました' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '徴収記録が見つかりません' ? 404
+    const status = message === 'お布施記録が見つかりません' ? 404
       : message.includes('締め済み') ? 403
       : 500;
     return NextResponse.json({ error: message }, { status });

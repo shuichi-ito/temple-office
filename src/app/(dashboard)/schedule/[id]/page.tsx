@@ -73,7 +73,7 @@ export default function ScheduleDetailPage() {
   }, [id]);
 
   const openCompleteModal = async () => {
-    // 徴収種別一覧を取得
+    // お布施種別一覧を取得
     try {
       const res = await fetch('/api/offering-type');
       if (res.ok) {
@@ -326,15 +326,15 @@ export default function ScheduleDetailPage() {
           </section>
         )}
 
-        {/* 紐づく徴収記録 */}
+        {/* 紐づくお布施記録 */}
         {schedule.offeringId && (
           <section>
-            <h2 className="mb-3 border-b pb-1 text-lg font-semibold">徴収記録</h2>
+            <h2 className="mb-3 border-b pb-1 text-lg font-semibold">お布施記録</h2>
             <Link
               href={`/offering/${schedule.offeringId}`}
               className="text-sm text-blue-600 hover:underline"
             >
-              徴収記録を表示
+              お布施記録を表示
             </Link>
           </section>
         )}
@@ -351,7 +351,7 @@ export default function ScheduleDetailPage() {
 
             <div className="mt-4 space-y-4">
               <div>
-                <label className="mb-1 block text-sm font-medium">徴収種別</label>
+                <label className="mb-1 block text-sm font-medium">お布施種別</label>
                 <select
                   value={selectedTypeId}
                   onChange={(e) => setSelectedTypeId(e.target.value)}
@@ -371,7 +371,7 @@ export default function ScheduleDetailPage() {
                     checked={isCollected}
                     onChange={(e) => setIsCollected(e.target.checked)}
                   />
-                  徴収済み
+                  受領済み
                 </label>
               </div>
 

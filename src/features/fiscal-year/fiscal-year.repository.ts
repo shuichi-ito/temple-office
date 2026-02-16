@@ -57,7 +57,7 @@ export async function findDistinctFiscalYears(templeId: string): Promise<number[
   return result.map((r) => r.fiscalYear);
 }
 
-/** 指定年度の徴収集計（徴収済みのみ） */
+/** 指定年度のお布施集計（受領済みのみ） */
 export async function aggregateOfferingsByFiscalYear(
   templeId: string,
   fiscalYear: number

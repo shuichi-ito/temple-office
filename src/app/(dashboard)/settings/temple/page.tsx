@@ -52,7 +52,9 @@ export default function TempleListPage() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchTemples(search);
+    const trimmed = search.trim();
+    setSearch(trimmed);
+    fetchTemples(trimmed);
   };
 
   const handleDelete = async (id: string, name: string) => {
@@ -110,7 +112,9 @@ export default function TempleListPage() {
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
       ) : temples.length === 0 ? (
-        <p className="mt-6 text-gray-500">寺院が登録されていません</p>
+        <p className="mt-6 text-gray-500">
+          {search ? '該当する寺院が見つかりません' : '寺院が登録されていません'}
+        </p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">

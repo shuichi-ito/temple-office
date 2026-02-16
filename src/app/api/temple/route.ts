@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
-    const search = searchParams.get('search') || undefined;
+    const search = searchParams.get('search')?.trim() || undefined;
 
     const temples = await getTemples({ search });
     return NextResponse.json({ temples });

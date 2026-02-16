@@ -113,7 +113,10 @@ export default function ScheduleListPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link href="/" className="text-sm text-blue-600 hover:underline">
+        ← ダッシュボードに戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">スケジュール</h1>
         {!error && (
           <div className="flex gap-2">

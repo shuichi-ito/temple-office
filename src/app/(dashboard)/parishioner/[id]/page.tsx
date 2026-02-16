@@ -168,7 +168,10 @@ export default function ParishionerDetailPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link href="/parishioner" className="text-sm text-blue-600 hover:underline">
+        ← 門徒一覧に戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">門徒詳細: {fullName} 様</h1>
         <div className="flex gap-2">
           <Link
@@ -395,11 +398,6 @@ export default function ParishionerDetailPage() {
         )}
       </div>
 
-      <div className="mt-8">
-        <Link href="/parishioner" className="text-sm text-blue-600 hover:underline">
-          門徒一覧に戻る
-        </Link>
-      </div>
     </>
   );
 }

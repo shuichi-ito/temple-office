@@ -80,7 +80,10 @@ export default function OfferingEditPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">徴収記録編集</h1>
+      <Link href={`/offering/${id}`} className="text-sm text-blue-600 hover:underline">
+        ← 徴収記録詳細に戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">徴収記録編集</h1>
 
       <div className="mt-6 max-w-lg">
         {serverError && (

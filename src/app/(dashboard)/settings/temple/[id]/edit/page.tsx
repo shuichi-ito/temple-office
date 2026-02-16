@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
 import { createTempleSchema, type CreateTempleFormData } from '@/features/temple';
@@ -97,7 +98,10 @@ export default function TempleEditPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">寺院編集</h1>
+      <Link href="/settings/temple" className="text-sm text-blue-600 hover:underline">
+        ← 寺院一覧に戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">寺院編集</h1>
 
       <div className="mt-6 max-w-lg">
         {serverError && (

@@ -77,7 +77,10 @@ export default function TempleListPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
+        ← 設定に戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">寺院一覧</h1>
         {!error && (
           <Link

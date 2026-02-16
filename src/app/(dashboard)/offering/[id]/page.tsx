@@ -69,7 +69,10 @@ export default function OfferingDetailPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link href="/offering" className="text-sm text-blue-600 hover:underline">
+        ← 徴収記録一覧に戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">徴収記録詳細</h1>
         <div className="flex gap-2">
           <Link
@@ -142,11 +145,6 @@ export default function OfferingDetailPage() {
         </dl>
       </div>
 
-      <div className="mt-8">
-        <Link href="/offering" className="text-sm text-blue-600 hover:underline">
-          徴収記録一覧に戻る
-        </Link>
-      </div>
     </>
   );
 }

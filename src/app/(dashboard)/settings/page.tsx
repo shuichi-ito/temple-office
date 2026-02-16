@@ -4,7 +4,10 @@ import Link from 'next/link';
 export default function SettingsPage() {
   return (
     <>
-      <h1 className="text-2xl font-bold">設定</h1>
+      <Link href="/" className="text-sm text-blue-600 hover:underline">
+        ← ダッシュボードに戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">設定</h1>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Link

@@ -95,15 +95,10 @@ export default function OfferingStatsPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">徴収集計</h1>
-        <Link
-          href="/offering"
-          className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
-        >
-          一覧に戻る
-        </Link>
-      </div>
+      <Link href="/offering" className="text-sm text-blue-600 hover:underline">
+        ← 徴収記録一覧に戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">徴収集計</h1>
 
       {/* 期間選択 */}
       <div className="mt-4 flex flex-wrap items-end gap-3 text-sm">

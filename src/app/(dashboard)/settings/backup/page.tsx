@@ -38,15 +38,10 @@ export default function BackupPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">バックアップ</h1>
-        <Link
-          href="/settings"
-          className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
-        >
-          設定に戻る
-        </Link>
-      </div>
+      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
+        ← 設定に戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">バックアップ</h1>
 
       <div className="mt-6 space-y-6">
         {/* 自動バックアップ情報 */}

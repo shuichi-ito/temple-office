@@ -144,7 +144,10 @@ export default function RestorePage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">データ復元</h1>
+      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
+        ← 設定に戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">データ復元</h1>
       <p className="mt-2 text-sm text-gray-600">
         バックアップZIPファイルからデータを復元します。既存データは上書きされます。
       </p>
@@ -331,11 +334,6 @@ export default function RestorePage() {
         </div>
       )}
 
-      <div className="mt-8">
-        <Link href="/settings" className="text-sm text-blue-600 hover:underline">
-          設定に戻る
-        </Link>
-      </div>
     </>
   );
 }

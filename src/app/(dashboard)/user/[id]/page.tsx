@@ -206,7 +206,10 @@ export default function UserDetailPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link href="/user" className="text-sm text-blue-600 hover:underline">
+        ← ユーザー一覧に戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">ユーザー詳細: {user.name}</h1>
         <div className="flex gap-2">
           <Link
@@ -371,11 +374,6 @@ export default function UserDetailPage() {
         </div>
       )}
 
-      <div className="mt-8">
-        <Link href="/user" className="text-sm text-blue-600 hover:underline">
-          ユーザー一覧に戻る
-        </Link>
-      </div>
     </>
   );
 }

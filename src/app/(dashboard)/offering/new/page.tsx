@@ -74,7 +74,10 @@ export default function OfferingNewPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">徴収記録 手動登録</h1>
+      <Link href="/offering" className="text-sm text-blue-600 hover:underline">
+        ← 徴収記録一覧に戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">徴収記録 手動登録</h1>
 
       <div className="mt-6 max-w-lg">
         {serverError && (

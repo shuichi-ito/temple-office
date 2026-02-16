@@ -162,7 +162,10 @@ export default function ScheduleDetailPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link href="/schedule" className="text-sm text-blue-600 hover:underline">
+        ← スケジュール一覧に戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">スケジュール詳細</h1>
         <div className="flex gap-2">
           {schedule.isActive && !schedule.isCompleted && (
@@ -416,11 +419,6 @@ export default function ScheduleDetailPage() {
         </div>
       )}
 
-      <div className="mt-8">
-        <Link href="/schedule" className="text-sm text-blue-600 hover:underline">
-          スケジュール一覧に戻る
-        </Link>
-      </div>
     </>
   );
 }

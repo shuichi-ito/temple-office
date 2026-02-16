@@ -144,7 +144,13 @@ export default function DeceasedDetailPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link
+        href={`/parishioner/${parishionerId}`}
+        className="text-sm text-blue-600 hover:underline"
+      >
+        ← 門徒詳細に戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">故人詳細: {deceased.secularName}</h1>
         <div className="flex gap-2">
           <Link
@@ -279,14 +285,6 @@ export default function DeceasedDetailPage() {
         )}
       </div>
 
-      <div className="mt-8">
-        <Link
-          href={`/parishioner/${parishionerId}`}
-          className="text-sm text-blue-600 hover:underline"
-        >
-          門徒詳細に戻る
-        </Link>
-      </div>
     </>
   );
 }

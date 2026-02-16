@@ -106,7 +106,10 @@ export default function ParishionerListPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link href="/" className="text-sm text-blue-600 hover:underline">
+        ← ダッシュボードに戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">門徒一覧</h1>
         {!error && (
           <Link

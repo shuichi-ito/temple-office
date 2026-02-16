@@ -222,15 +222,10 @@ export default function SchedulePrintPage() {
   // 選択モード
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">ハガキ印刷</h1>
-        <Link
-          href="/schedule"
-          className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
-        >
-          スケジュールに戻る
-        </Link>
-      </div>
+      <Link href="/schedule" className="text-sm text-blue-600 hover:underline">
+        ← スケジュール一覧に戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">ハガキ印刷</h1>
       <p className="mt-1 text-sm text-gray-500">年回法要のスケジュールを選択して、法要案内ハガキを印刷します</p>
 
       {/* 月ナビゲーション */}

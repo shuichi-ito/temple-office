@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 
 type ClosingItem = {
   fiscalYear: number;
@@ -115,7 +116,10 @@ export default function FiscalYearPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">年度締め管理</h1>
+      <Link href="/" className="text-sm text-blue-600 hover:underline">
+        ← ダッシュボードに戻る
+      </Link>
+      <h1 className="mt-2 text-2xl font-bold">年度締め管理</h1>
       <p className="mt-1 text-sm text-gray-500">管理者専用</p>
 
       {error && (

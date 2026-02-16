@@ -155,7 +155,10 @@ export default function OfferingTypeManagePage() {
 
   return (
     <>
-      <div className="flex items-center justify-between">
+      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
+        ← 設定に戻る
+      </Link>
+      <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">徴収種別管理</h1>
         {!editing && !error && (
           <button
@@ -312,11 +315,6 @@ export default function OfferingTypeManagePage() {
         </div>
       )}
 
-      <div className="mt-8">
-        <Link href="/settings" className="text-sm text-blue-600 hover:underline">
-          設定に戻る
-        </Link>
-      </div>
     </>
   );
 }

@@ -219,7 +219,7 @@ export default function ParishionerDetailPage() {
               <dt className="font-medium text-gray-500">月忌日</dt>
               <dd>
                 {parishioner.monthlyMemorialDay
-                  ? `毎月${parishioner.monthlyMemorialDay}日（${parishioner.monthlyVisitEnabled ? '有効' : '無効'}）`
+                  ? `毎月${parishioner.monthlyMemorialDay}日${parishioner.monthlyVisitEnabled ? '' : '（無効）'}`
                   : 'なし'}
               </dd>
             </div>

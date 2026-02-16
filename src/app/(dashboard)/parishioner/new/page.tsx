@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
@@ -14,6 +14,8 @@ export default function ParishionerNewPage() {
   const { showToast } = useToast();
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showVisitOffConfirm, setShowVisitOffConfirm] = useState(false);
+  const pendingSubmitData = useRef<CreateParishionerFormData | null>(null);
 
   const {
     register,
@@ -24,7 +26,7 @@ export default function ParishionerNewPage() {
   } = useForm<CreateParishionerFormData>({
     resolver: zodResolver(createParishionerSchema),
     defaultValues: {
-      monthlyVisitEnabled: false,
+      monthlyVisitEnabled: true,
       isShared: false,
     },
   });
@@ -45,11 +47,11 @@ export default function ParishionerNewPage() {
     }
   }, [givenNameKanaValue, setValue]);
 
-  const onSubmit = async (data: CreateParishionerFormData) => {
+  /** API 送信 */
+  async function submitToApi(data: CreateParishionerFormData) {
     setIsSubmitting(true);
     setServerError('');
 
-    // monthlyMemorialDay: 空文字列 → null に変換
     const payload = {
       ...data,
       monthlyMemorialDay: data.monthlyMemorialDay || null,
@@ -76,6 +78,16 @@ export default function ParishionerNewPage() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  const onSubmit = async (data: CreateParishionerFormData) => {
+    // 月参りOFFの場合は確認ダイアログを表示
+    if (!data.monthlyVisitEnabled) {
+      pendingSubmitData.current = data;
+      setShowVisitOffConfirm(true);
+      return;
+    }
+    await submitToApi(data);
   };
 
   return (
@@ -250,6 +262,40 @@ export default function ParishionerNewPage() {
           </div>
         </form>
       </div>
+
+      {/* 月参りOFF確認ダイアログ */}
+      {showVisitOffConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-lg">
+            <h2 className="text-lg font-bold">月参りが無効です</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              月参りが無効の状態で登録すると、この門徒の月参りスケジュールが生成されません。本当によろしいですか？
+            </p>
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowVisitOffConfirm(false)}
+                className="flex-1 rounded border px-3 py-2 text-sm hover:bg-gray-50"
+              >
+                戻る
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setShowVisitOffConfirm(false);
+                  if (pendingSubmitData.current) {
+                    await submitToApi(pendingSubmitData.current);
+                  }
+                }}
+                disabled={isSubmitting}
+                className="flex-1 rounded bg-orange-600 px-3 py-2 text-sm text-white hover:bg-orange-700 disabled:opacity-50"
+              >
+                {isSubmitting ? '登録中...' : '無効のまま登録'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

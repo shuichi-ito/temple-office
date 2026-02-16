@@ -28,8 +28,11 @@ export default function UserListPage() {
 
   useEffect(() => {
     fetch('/api/user')
-      .then((res) => {
-        if (!res.ok) throw new Error('ユーザー一覧の取得に失敗しました');
+      .then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || '取得に失敗しました');
+        }
         return res.json();
       })
       .then((data) => {
@@ -46,12 +49,14 @@ export default function UserListPage() {
     <>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">ユーザー管理</h1>
-        <Link
-          href="/user/new"
-          className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-        >
-          新規登録
-        </Link>
+        {!error && (
+          <Link
+            href="/user/new"
+            className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+          >
+            新規登録
+          </Link>
+        )}
       </div>
 
       {error && (
@@ -62,7 +67,7 @@ export default function UserListPage() {
 
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : users.length === 0 ? (
+      ) : error ? null : users.length === 0 ? (
         <p className="mt-6 text-gray-500">ユーザーが登録されていません</p>
       ) : (
         <div className="mt-4 overflow-x-auto">

@@ -26,7 +26,6 @@ export default function DeceasedNewPage() {
   const parishionerId = params.id as string;
 
   const { showToast } = useToast();
-  const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [monthlyDayStatus, setMonthlyDayStatus] = useState<MonthlyDayStatus | null>(null);
   const [showMonthlyDayConfirm, setShowMonthlyDayConfirm] = useState(false);
@@ -72,7 +71,6 @@ export default function DeceasedNewPage() {
 
   const submitDeceased = useCallback(async (data: CreateDeceasedFormData, updateMonthlyDay: boolean) => {
     setIsSubmitting(true);
-    setServerError('');
 
     try {
       const res = await fetch(`/api/parishioner/${parishionerId}/deceased`, {
@@ -83,14 +81,14 @@ export default function DeceasedNewPage() {
 
       if (!res.ok) {
         const errorData = await res.json();
-        setServerError(errorData.error || '登録に失敗しました');
+        showToast(errorData.error || '登録に失敗しました', 'error');
         return;
       }
 
       showToast('故人を登録しました');
       router.push(`/parishioner/${parishionerId}`);
     } catch {
-      setServerError('通信エラーが発生しました');
+      showToast('通信エラーが発生しました', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -133,41 +131,6 @@ export default function DeceasedNewPage() {
       <h1 className="mt-2 text-2xl font-bold">故人登録</h1>
 
       <div className="mt-6 max-w-lg">
-        {serverError && (
-          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
-
-        {/* 月参り日変更確認ダイアログ（PRD 4.5.5: 2人目以降の故人） */}
-        {showMonthlyDayConfirm && monthlyDayStatus && (
-          <div className="mb-4 rounded border border-blue-300 bg-blue-50 p-4">
-            <p className="text-sm font-medium text-blue-800">月参り日の確認</p>
-            <p className="mt-1 text-sm text-blue-700">
-              現在の月参り日は毎月{monthlyDayStatus.currentMonthlyDay}日です。
-              新しい故人の命日（{newDeathDay}日）に変更しますか？
-            </p>
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                onClick={() => handleMonthlyDayConfirm(true)}
-                disabled={isSubmitting}
-                className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-              >
-                {newDeathDay}日に変更する
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMonthlyDayConfirm(false)}
-                disabled={isSubmitting}
-                className="rounded border px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
-              >
-                変更しない（{monthlyDayStatus.currentMonthlyDay}日のまま）
-              </button>
-            </div>
-          </div>
-        )}
-
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
@@ -362,6 +325,37 @@ export default function DeceasedNewPage() {
           </div>
         </form>
       </div>
+
+      {/* 月参り日変更確認モーダル（PRD 4.5.5: 2人目以降の故人） */}
+      {showMonthlyDayConfirm && monthlyDayStatus && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+            <p className="text-lg font-semibold text-gray-900">月参り日の確認</p>
+            <p className="mt-2 text-sm text-gray-700">
+              現在の月参り日は毎月{monthlyDayStatus.currentMonthlyDay}日です。
+              新しい故人の命日（{newDeathDay}日）に変更しますか？
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => handleMonthlyDayConfirm(false)}
+                disabled={isSubmitting}
+                className="rounded border px-4 py-2 text-sm hover:bg-gray-50 disabled:opacity-50"
+              >
+                変更しない（{monthlyDayStatus.currentMonthlyDay}日のまま）
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMonthlyDayConfirm(true)}
+                disabled={isSubmitting}
+                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {newDeathDay}日に変更する
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

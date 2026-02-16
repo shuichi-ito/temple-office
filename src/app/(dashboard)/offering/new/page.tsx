@@ -15,7 +15,6 @@ export default function OfferingNewPage() {
 
   const [offeringTypes, setOfferingTypes] = useState<OfferingType[]>([]);
   const [parishioners, setParishioners] = useState<ParishionerOption[]>([]);
-  const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // フォーム
@@ -41,7 +40,6 @@ export default function OfferingNewPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setServerError('');
 
     try {
       const res = await fetch('/api/offering', {
@@ -59,14 +57,14 @@ export default function OfferingNewPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        setServerError(data.error || data.errors?.[0]?.message || '登録に失敗しました');
+        showToast(data.error || data.errors?.[0]?.message || '登録に失敗しました', 'error');
         return;
       }
 
       showToast('お布施記録を登録しました');
       router.push('/offering');
     } catch {
-      setServerError('通信エラーが発生しました');
+      showToast('通信エラーが発生しました', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -80,12 +78,6 @@ export default function OfferingNewPage() {
       <h1 className="mt-2 text-2xl font-bold">お布施記録 手動登録</h1>
 
       <div className="mt-6 max-w-lg">
-        {serverError && (
-          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium">

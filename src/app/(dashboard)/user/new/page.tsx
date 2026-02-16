@@ -15,7 +15,6 @@ type Temple = { id: string; name: string };
 export default function UserNewPage() {
   const router = useRouter();
   const { showToast } = useToast();
-  const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [temples, setTemples] = useState<Temple[]>([]);
 
@@ -52,7 +51,6 @@ export default function UserNewPage() {
 
   const onSubmit = async (data: CreateUserFormData) => {
     setIsSubmitting(true);
-    setServerError('');
 
     try {
       const res = await fetch('/api/user', {
@@ -63,14 +61,14 @@ export default function UserNewPage() {
 
       if (!res.ok) {
         const errorData = await res.json();
-        setServerError(errorData.error || '登録に失敗しました');
+        showToast(errorData.error || '登録に失敗しました', 'error');
         return;
       }
 
       showToast('ユーザーを登録しました');
       router.push('/user');
     } catch {
-      setServerError('通信エラーが発生しました');
+      showToast('通信エラーが発生しました', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -84,12 +82,6 @@ export default function UserNewPage() {
       <h1 className="mt-2 text-2xl font-bold">ユーザー登録</h1>
 
       <div className="mt-6 max-w-lg">
-        {serverError && (
-          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">アカウント情報</legend>

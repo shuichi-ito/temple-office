@@ -16,7 +16,6 @@ export default function OfferingEditPage() {
 
   const [offeringTypes, setOfferingTypes] = useState<OfferingType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [offeringTypeId, setOfferingTypeId] = useState('');
@@ -39,14 +38,13 @@ export default function OfferingEditPage() {
         setMemo(o.memo || '');
         setOfferingTypes(typesData.offeringTypes ?? []);
       })
-      .catch(() => setServerError('データの取得に失敗しました'))
+      .catch(() => showToast('データの取得に失敗しました', 'error'))
       .finally(() => setLoading(false));
   }, [id]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setServerError('');
 
     try {
       const res = await fetch(`/api/offering/${id}`, {
@@ -63,14 +61,14 @@ export default function OfferingEditPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        setServerError(data.error || '更新に失敗しました');
+        showToast(data.error || '更新に失敗しました', 'error');
         return;
       }
 
       showToast('お布施記録を更新しました');
       router.push(`/offering/${id}`);
     } catch {
-      setServerError('通信エラーが発生しました');
+      showToast('通信エラーが発生しました', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -86,12 +84,6 @@ export default function OfferingEditPage() {
       <h1 className="mt-2 text-2xl font-bold">お布施記録編集</h1>
 
       <div className="mt-6 max-w-lg">
-        {serverError && (
-          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium">お布施種別</label>

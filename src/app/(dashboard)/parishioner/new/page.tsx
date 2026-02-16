@@ -13,7 +13,6 @@ import { useToast } from '@/components/Toast';
 export default function ParishionerNewPage() {
   const router = useRouter();
   const { showToast } = useToast();
-  const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showVisitOffConfirm, setShowVisitOffConfirm] = useState(false);
   const pendingSubmitData = useRef<CreateParishionerFormData | null>(null);
@@ -51,7 +50,6 @@ export default function ParishionerNewPage() {
   /** API 送信 */
   async function submitToApi(data: CreateParishionerFormData) {
     setIsSubmitting(true);
-    setServerError('');
 
     const payload = {
       ...data,
@@ -68,14 +66,14 @@ export default function ParishionerNewPage() {
 
       if (!res.ok) {
         const errorData = await res.json();
-        setServerError(errorData.error || '登録に失敗しました');
+        showToast(errorData.error || '登録に失敗しました', 'error');
         return;
       }
 
       showToast('門徒を登録しました');
       router.push('/parishioner');
     } catch {
-      setServerError('通信エラーが発生しました');
+      showToast('通信エラーが発生しました', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -99,12 +97,6 @@ export default function ParishionerNewPage() {
       <h1 className="mt-2 text-2xl font-bold">門徒登録</h1>
 
       <div className="mt-6 max-w-lg">
-        {serverError && (
-          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>

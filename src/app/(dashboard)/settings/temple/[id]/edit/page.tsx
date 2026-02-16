@@ -17,7 +17,6 @@ export default function TempleEditPage() {
   const id = params.id as string;
   const { showToast } = useToast();
 
-  const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -53,7 +52,7 @@ export default function TempleEditPage() {
         setLoading(false);
       })
       .catch((e) => {
-        setServerError(e.message);
+        showToast(e.message, 'error');
         setLoading(false);
       });
   }, [id, reset]);
@@ -68,7 +67,6 @@ export default function TempleEditPage() {
 
   const onSubmit = async (data: CreateTempleFormData) => {
     setIsSubmitting(true);
-    setServerError('');
 
     try {
       const res = await fetch(`/api/temple/${id}`, {
@@ -79,14 +77,14 @@ export default function TempleEditPage() {
 
       if (!res.ok) {
         const errorData = await res.json();
-        setServerError(errorData.error || '更新に失敗しました');
+        showToast(errorData.error || '更新に失敗しました', 'error');
         return;
       }
 
       showToast('寺院情報を更新しました');
       router.push('/settings/temple');
     } catch {
-      setServerError('通信エラーが発生しました');
+      showToast('通信エラーが発生しました', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -104,12 +102,6 @@ export default function TempleEditPage() {
       <h1 className="mt-2 text-2xl font-bold">寺院編集</h1>
 
       <div className="mt-6 max-w-lg">
-        {serverError && (
-          <div className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
-
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>

@@ -30,13 +30,15 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
 
         {/* PC: ナビリンク + ユーザー情報 */}
         <div className="hidden items-center gap-6 md:flex">
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-2 text-sm">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`hover:text-blue-600 ${
-                  pathname.startsWith(item.href) ? 'font-semibold text-blue-600' : 'text-gray-600'
+                className={`rounded-md px-3 py-1.5 transition-colors ${
+                  pathname.startsWith(item.href)
+                    ? 'bg-blue-600 font-semibold text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
                 {item.label}

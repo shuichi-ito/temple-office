@@ -24,8 +24,8 @@ export const createParishionerSchema = z.object({
   phoneNumber: z.string().trim().optional(),
   monthlyMemorialDay: z.preprocess(
     (val) => (val == null || val === '' || val === 0 || Number.isNaN(val) ? null : Number(val)),
-    z.number().int().min(1, '1〜31の範囲で入力してください').max(31, '1〜31の範囲で入力してください').nullable().optional(),
-  ),
+    z.number().int().min(1, '1〜31の範囲で入力してください').max(31, '1〜31の範囲で入力してください').nullable(),
+  ).optional(),
   monthlyVisitEnabled: z.boolean().optional(),
   isShared: z.boolean().optional(),
   memo: z.string().optional(),

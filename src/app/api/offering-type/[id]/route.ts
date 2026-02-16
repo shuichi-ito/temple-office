@@ -40,7 +40,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   }
 }
 
-/** DELETE /api/offering-type/[id] — お布施種別無効化（論理削除） */
+/** DELETE /api/offering-type/[id] — お布施種別削除（論理削除） */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
@@ -53,11 +53,11 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     await removeOfferingType(id, session.user.id);
-    return NextResponse.json({ message: 'お布施種別を無効化しました' });
+    return NextResponse.json({ message: 'お布施種別を削除しました' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
     const status = message.includes('見つかりません') ? 404
-      : message.includes('してください') ? 409 : 500;
+      : message.includes('できません') ? 409 : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }

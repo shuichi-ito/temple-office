@@ -90,6 +90,12 @@
 - **エラー通知**: フォーム送信のエラー（API 失敗・バリデーション）は `showToast(message, 'error')` で表示する。インラインの `serverError` state + JSX は使わない
 - **確認ダイアログ**: ユーザーに判断を求めるダイアログ（月忌日変更、月参りOFF確認など）は `fixed inset-0 z-50` のモーダルオーバーレイで実装する。インライン（フォーム内埋め込み）は使わない（スクロール位置に依存して見落とされるため）
 
+### 無効化と論理削除の区別
+- `isActive = false`（無効化）と `deletedAt` セット（論理削除）は別概念。混同しない
+- **無効化**: `isActive = false` のみ更新。`deletedAt` はセットしない。一覧に表示され続け、再有効化が可能
+- **論理削除**: `deletedAt` をセット。`$extends` により一覧から消える。復元不可
+- 「無効化ボタン」の実装で `softDelete` 系関数を呼ばないこと
+
 ### Prisma クエリの注意点
 - `prisma.ts` の `$extends` で論理削除フィルタを実装しているが、`findUnique` + `include` の組み合わせでフィルタが正しく動作しないケースがある
 - ID で1件取得する場合は `findFirst({ where: { id } })` を使う（`findFirst` は `$extends` の `where` 自動付与が確実に動作する）

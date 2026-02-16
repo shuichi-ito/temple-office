@@ -16,8 +16,10 @@ import {
   findOfferingTypeById,
   createOfferingType as createOfferingTypeInRepo,
   updateOfferingType as updateOfferingTypeInRepo,
+  deactivateOfferingType,
   softDeleteOfferingType,
   countUncollectedOfferingsByType,
+  countOfferingsByType,
   findOfferingById as findOfferingByIdFromRepo,
   findOfferings,
   createOffering,
@@ -82,17 +84,37 @@ export async function editOfferingType(
   });
 }
 
-/** お布施種別を無効化（論理削除） */
+/**
+ * お布施種別を無効化（isActive = false。論理削除ではない）
+ * 未受領の記録がある場合は無効化不可
+ */
+export async function deactivateOfferingTypeService(id: string, userId: string) {
+  const type = await findOfferingTypeById(id);
+  if (!type) {
+    throw new Error('お布施種別が見つかりません');
+  }
+
+  const uncollectedCount = await countUncollectedOfferingsByType(id);
+  if (uncollectedCount > 0) {
+    throw new Error(`未受領の記録が${uncollectedCount}件あります。先に受領処理を完了してください`);
+  }
+
+  return deactivateOfferingType(id, userId);
+}
+
+/**
+ * お布施種別を削除（論理削除: deletedAt セット）
+ * 過去のお布施記録が1件でもある場合は削除不可→無効化を案内
+ */
 export async function removeOfferingType(id: string, userId: string) {
   const type = await findOfferingTypeById(id);
   if (!type) {
     throw new Error('お布施種別が見つかりません');
   }
 
-  // 未受領の記録がある場合は無効化不可
-  const uncollectedCount = await countUncollectedOfferingsByType(id);
-  if (uncollectedCount > 0) {
-    throw new Error(`未受領の記録が${uncollectedCount}件あります。先に受領処理を完了してください`);
+  const offeringCount = await countOfferingsByType(id);
+  if (offeringCount > 0) {
+    throw new Error(`この種別は過去のお布施記録が${offeringCount}件あるため削除できません。削除ではなく無効化をご利用ください`);
   }
 
   return softDeleteOfferingType(id, userId);

@@ -112,12 +112,16 @@ export default function OfferingTypeManagePage() {
     }
   };
 
-  // 無効化
+  // 無効化（PATCH で isActive = false）
   const handleDeactivate = async (type: OfferingType) => {
     if (!confirm(`「${type.name}」を無効化しますか？`)) return;
 
     try {
-      const res = await fetch(`/api/offering-type/${type.id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/offering-type/${type.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: false }),
+      });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || '無効化に失敗しました');
@@ -129,7 +133,7 @@ export default function OfferingTypeManagePage() {
     }
   };
 
-  // 有効化（再有効化）
+  // 有効化（PATCH で isActive = true）
   const handleActivate = async (type: OfferingType) => {
     try {
       const res = await fetch(`/api/offering-type/${type.id}`, {
@@ -142,6 +146,26 @@ export default function OfferingTypeManagePage() {
         throw new Error(data.error || '有効化に失敗しました');
       }
       setSuccessMessage(`「${type.name}」を有効化しました`);
+      await fetchTypes();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '通信エラーが発生しました');
+    }
+  };
+
+  // 削除（DELETE で論理削除。お布施記録がある場合は不可）
+  const handleDelete = async () => {
+    if (!editing?.id) return;
+    const typeName = editing.name;
+    if (!confirm(`「${typeName}」を削除しますか？\n※過去のお布施記録がある場合は削除できません。`)) return;
+
+    try {
+      const res = await fetch(`/api/offering-type/${editing.id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '削除に失敗しました');
+      }
+      setSuccessMessage(`「${typeName}」を削除しました`);
+      setEditing(null);
       await fetchTypes();
     } catch (e) {
       setError(e instanceof Error ? e.message : '通信エラーが発生しました');
@@ -213,7 +237,7 @@ export default function OfferingTypeManagePage() {
                 className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
               />
             </div>
-            <div className="flex gap-3">
+            <div className="flex items-center gap-3">
               <button
                 onClick={() => setEditing(null)}
                 className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
@@ -227,6 +251,14 @@ export default function OfferingTypeManagePage() {
               >
                 {saving ? '保存中...' : '保存'}
               </button>
+              {editing.id && (
+                <button
+                  onClick={handleDelete}
+                  className="ml-auto rounded border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                >
+                  削除
+                </button>
+              )}
             </div>
           </div>
         </div>

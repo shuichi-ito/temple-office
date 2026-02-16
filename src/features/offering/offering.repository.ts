@@ -47,12 +47,22 @@ export async function updateOfferingType(
   return prisma.offeringType.update({ where: { id }, data });
 }
 
-/** お布施種別を論理削除（無効化） */
-export async function softDeleteOfferingType(id: string, deletedBy: string) {
+/** お布施種別を無効化（isActive = false のみ。deletedAt はセットしない） */
+export async function deactivateOfferingType(id: string, updatedBy: string) {
   return prisma.offeringType.update({
     where: { id },
     data: {
       isActive: false,
+      updatedBy,
+    },
+  });
+}
+
+/** お布施種別を論理削除（deletedAt をセット。一覧から完全に除外される） */
+export async function softDeleteOfferingType(id: string, deletedBy: string) {
+  return prisma.offeringType.update({
+    where: { id },
+    data: {
       deletedAt: new Date(),
       deletedBy,
     },
@@ -63,6 +73,13 @@ export async function softDeleteOfferingType(id: string, deletedBy: string) {
 export async function countUncollectedOfferingsByType(offeringTypeId: string) {
   return prisma.offering.count({
     where: { offeringTypeId, isCollected: false },
+  });
+}
+
+/** お布施種別に紐づくお布施記録の全件数をカウント（削除制約用） */
+export async function countOfferingsByType(offeringTypeId: string) {
+  return prisma.offering.count({
+    where: { offeringTypeId },
   });
 }
 

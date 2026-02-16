@@ -4,22 +4,22 @@
 export type OfferingTypeItem = {
   id: string;
   name: string;
-  code: string;
   displayOrder: number;
   isActive: boolean;
   memo: string | null;
 };
 
 /**
- * スケジュール種別 → お布施種別コードのマッピング（PRD 4.5.3）
+ * スケジュール種別 → お布施種別名のマッピング（PRD 4.5.3）
  * スケジュール完了時にお布施種別を自動推定するために使用
+ * ※ シードデータの種別名に依存。ユーザーが名前変更した場合は手動選択にフォールバック
  */
-export const SCHEDULE_TO_OFFERING_TYPE_CODE: Record<string, string> = {
-  monthly: 'gessanpo',
-  nenka: 'houji',
-  sevendays: 'shichinichi',
-  hyakkaichi: 'hyakkaichi',
-  custom: 'sonota',
+export const SCHEDULE_TO_OFFERING_TYPE_NAME: Record<string, string> = {
+  monthly: '月参り（月忌）',
+  nenka: '法事（年回法要）',
+  sevendays: '初七日〜四十九日',
+  hyakkaichi: '百箇日',
+  custom: 'その他',
 };
 
 /** お布施登録入力 */
@@ -63,7 +63,6 @@ export type OfferingListItem = {
   offeringType: {
     id: string;
     name: string;
-    code: string;
   };
   deceased: {
     id: string;
@@ -146,7 +145,6 @@ export type OfferingDetail = {
   offeringType: {
     id: string;
     name: string;
-    code: string;
   };
   deceased: {
     id: string;

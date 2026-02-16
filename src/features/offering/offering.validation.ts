@@ -61,11 +61,6 @@ export type OfferingSearchFormData = z.infer<typeof offeringSearchSchema>;
 /** お布施種別登録スキーマ（PRD 4.6.1） */
 export const createOfferingTypeSchema = z.object({
   name: z.string().trim().min(1, '種別名を入力してください'),
-  code: z
-    .string()
-    .trim()
-    .min(1, 'コードを入力してください')
-    .regex(/^[a-z0-9_]+$/, 'コードは半角英数字とアンダースコアのみです'),
   displayOrder: z.number().int().min(0, '表示順は0以上で入力してください'),
   memo: z.string().trim().optional(),
 });
@@ -75,12 +70,6 @@ export type CreateOfferingTypeFormData = z.infer<typeof createOfferingTypeSchema
 /** お布施種別更新スキーマ */
 export const updateOfferingTypeSchema = z.object({
   name: z.string().trim().min(1, '種別名を入力してください').optional(),
-  code: z
-    .string()
-    .trim()
-    .min(1, 'コードを入力してください')
-    .regex(/^[a-z0-9_]+$/, 'コードは半角英数字とアンダースコアのみです')
-    .optional(),
   displayOrder: z.number().int().min(0).optional(),
   isActive: z.boolean().optional(),
   memo: z.string().trim().optional(),

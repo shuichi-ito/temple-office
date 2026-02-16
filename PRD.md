@@ -462,7 +462,6 @@ model OfferingType {
 
   // 基本情報
   name                  String    // 種別名（例：「法事」「月参り」「葬儀」）
-  code                  String    @unique // コード（例：「houji」「gessanpo」）
 
   // 表示順
   displayOrder          Int       @default(0)

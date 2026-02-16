@@ -13,9 +13,7 @@ import type {
 } from './offering.types';
 import {
   findOfferingTypes,
-  findOfferingTypeByCode,
   findOfferingTypeById,
-  findOfferingTypeByCodeExcluding,
   createOfferingType as createOfferingTypeInRepo,
   updateOfferingType as updateOfferingTypeInRepo,
   softDeleteOfferingType,
@@ -55,22 +53,11 @@ export async function getOfferingTypes(activeOnly: boolean = true) {
   return findOfferingTypes(activeOnly);
 }
 
-/** コードからお布施種別を取得 */
-export async function getOfferingTypeByCode(code: string) {
-  return findOfferingTypeByCode(code);
-}
-
 /** お布施種別を登録（PRD 4.6.1） */
 export async function registerOfferingType(
-  input: { name: string; code: string; displayOrder: number; memo?: string },
+  input: { name: string; displayOrder: number; memo?: string },
   userId: string
 ) {
-  // コード重複チェック
-  const existing = await findOfferingTypeByCodeExcluding(input.code);
-  if (existing) {
-    throw new Error('このコードは既に使用されています');
-  }
-
   return createOfferingTypeInRepo({
     ...input,
     createdBy: userId,
@@ -81,20 +68,12 @@ export async function registerOfferingType(
 /** お布施種別を更新 */
 export async function editOfferingType(
   id: string,
-  input: { name?: string; code?: string; displayOrder?: number; isActive?: boolean; memo?: string },
+  input: { name?: string; displayOrder?: number; isActive?: boolean; memo?: string },
   userId: string
 ) {
   const type = await findOfferingTypeById(id);
   if (!type) {
     throw new Error('お布施種別が見つかりません');
-  }
-
-  // コード変更時は重複チェック
-  if (input.code && input.code !== type.code) {
-    const existing = await findOfferingTypeByCodeExcluding(input.code, id);
-    if (existing) {
-      throw new Error('このコードは既に使用されています');
-    }
   }
 
   return updateOfferingTypeInRepo(id, {
@@ -216,7 +195,6 @@ export async function getOfferings(params: OfferingSearchParams): Promise<Offeri
     offeringType: {
       id: o.offeringType.id,
       name: o.offeringType.name,
-      code: o.offeringType.code,
     },
     deceased: o.deceased
       ? { id: o.deceased.id, secularName: o.deceased.secularName }
@@ -248,7 +226,6 @@ export async function getOfferingById(id: string): Promise<OfferingDetail> {
     offeringType: {
       id: offering.offeringType.id,
       name: offering.offeringType.name,
-      code: offering.offeringType.code,
     },
     deceased: offering.deceased
       ? {

@@ -12,9 +12,9 @@ export async function findOfferingTypes(activeOnly: boolean = true) {
   });
 }
 
-/** お布施種別をコードで取得 */
-export async function findOfferingTypeByCode(code: string) {
-  return prisma.offeringType.findUnique({ where: { code } });
+/** お布施種別を名前で取得（スケジュール完了時の自動マッピング用） */
+export async function findOfferingTypeByName(name: string) {
+  return prisma.offeringType.findFirst({ where: { name, isActive: true } });
 }
 
 /** お布施種別をIDで取得 */
@@ -25,7 +25,6 @@ export async function findOfferingTypeById(id: string) {
 /** お布施種別を作成（PRD 4.6.1） */
 export async function createOfferingType(data: {
   name: string;
-  code: string;
   displayOrder: number;
   memo?: string;
   createdBy: string;
@@ -39,7 +38,6 @@ export async function updateOfferingType(
   id: string,
   data: {
     name?: string;
-    code?: string;
     displayOrder?: number;
     isActive?: boolean;
     memo?: string;
@@ -65,16 +63,6 @@ export async function softDeleteOfferingType(id: string, deletedBy: string) {
 export async function countUncollectedOfferingsByType(offeringTypeId: string) {
   return prisma.offering.count({
     where: { offeringTypeId, isCollected: false },
-  });
-}
-
-/** コードの重複チェック（自分以外） */
-export async function findOfferingTypeByCodeExcluding(code: string, excludeId?: string) {
-  return prisma.offeringType.findFirst({
-    where: {
-      code,
-      ...(excludeId ? { id: { not: excludeId } } : {}),
-    },
   });
 }
 
@@ -104,7 +92,7 @@ export async function findOfferings(params: OfferingSearchParams) {
         select: { id: true, familyName: true, givenName: true },
       },
       offeringType: {
-        select: { id: true, name: true, code: true },
+        select: { id: true, name: true },
       },
       deceased: {
         select: { id: true, secularName: true },
@@ -123,7 +111,7 @@ export async function findOfferingById(id: string) {
         select: { id: true, familyName: true, givenName: true, address: true },
       },
       offeringType: {
-        select: { id: true, name: true, code: true },
+        select: { id: true, name: true },
       },
       deceased: {
         select: { id: true, secularName: true, buddhistName: true },

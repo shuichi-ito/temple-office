@@ -3,9 +3,9 @@
 import prisma from '@/lib/prisma';
 import { getFiscalYear } from '@/lib/fiscal-year';
 import { findTempleById } from '@/features/temple/temple.repository';
-import { findOfferingTypeByCode } from '@/features/offering/offering.repository';
+import { findOfferingTypeByName } from '@/features/offering/offering.repository';
 import { findFiscalYearClosing } from '@/features/offering/offering.repository';
-import { SCHEDULE_TO_OFFERING_TYPE_CODE } from '@/features/offering/offering.types';
+import { SCHEDULE_TO_OFFERING_TYPE_NAME } from '@/features/offering/offering.types';
 import type { NenkaSettingInput } from '../deceased/deceased.types';
 import {
   SEVEN_DAYS_TYPES,
@@ -522,9 +522,9 @@ export async function completeSchedule(params: {
   // お布施種別の自動推定（指定がない場合）
   let resolvedOfferingTypeId = offeringTypeId;
   if (!resolvedOfferingTypeId) {
-    const code = SCHEDULE_TO_OFFERING_TYPE_CODE[schedule.scheduleType];
-    if (code) {
-      const offeringType = await findOfferingTypeByCode(code);
+    const typeName = SCHEDULE_TO_OFFERING_TYPE_NAME[schedule.scheduleType];
+    if (typeName) {
+      const offeringType = await findOfferingTypeByName(typeName);
       if (offeringType) {
         resolvedOfferingTypeId = offeringType.id;
       }

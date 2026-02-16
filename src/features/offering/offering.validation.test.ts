@@ -90,36 +90,16 @@ describe('createOfferingTypeSchema', () => {
   it('有効なデータはOK', () => {
     const result = createOfferingTypeSchema.safeParse({
       name: '月参り',
-      code: 'gessanpo',
       displayOrder: 1,
     });
     expect(result.success).toBe(true);
   });
 
-  it('コードに大文字が含まれるとエラー', () => {
+  it('種別名が空だとエラー', () => {
     const result = createOfferingTypeSchema.safeParse({
-      name: 'テスト',
-      code: 'Test',
+      name: '',
       displayOrder: 1,
     });
     expect(result.success).toBe(false);
-  });
-
-  it('コードにハイフンが含まれるとエラー', () => {
-    const result = createOfferingTypeSchema.safeParse({
-      name: 'テスト',
-      code: 'test-code',
-      displayOrder: 1,
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('コードにアンダースコアはOK', () => {
-    const result = createOfferingTypeSchema.safeParse({
-      name: 'テスト',
-      code: 'test_code',
-      displayOrder: 1,
-    });
-    expect(result.success).toBe(true);
   });
 });

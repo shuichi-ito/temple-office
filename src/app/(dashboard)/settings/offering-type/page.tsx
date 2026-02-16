@@ -6,7 +6,6 @@ import Link from 'next/link';
 type OfferingType = {
   id: string;
   name: string;
-  code: string;
   displayOrder: number;
   isActive: boolean;
   memo: string | null;
@@ -15,7 +14,6 @@ type OfferingType = {
 type EditingType = {
   id?: string; // undefined = 新規
   name: string;
-  code: string;
   displayOrder: number;
   memo: string;
 };
@@ -60,7 +58,6 @@ export default function OfferingTypeManagePage() {
       : 0;
     setEditing({
       name: '',
-      code: '',
       displayOrder: maxOrder + 10,
       memo: '',
     });
@@ -72,7 +69,6 @@ export default function OfferingTypeManagePage() {
     setEditing({
       id: type.id,
       name: type.name,
-      code: type.code,
       displayOrder: type.displayOrder,
       memo: type.memo || '',
     });
@@ -96,7 +92,6 @@ export default function OfferingTypeManagePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: editing.name,
-          code: editing.code,
           displayOrder: editing.displayOrder,
           memo: editing.memo || undefined,
         }),
@@ -201,19 +196,6 @@ export default function OfferingTypeManagePage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">
-                コード <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={editing.code}
-                onChange={(e) => setEditing({ ...editing, code: e.target.value })}
-                placeholder="半角英数字とアンダースコア"
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-              />
-              <p className="mt-1 text-xs text-gray-500">例: houji, gessanpo, sonota</p>
-            </div>
-            <div>
               <label className="mb-1 block text-sm font-medium">表示順</label>
               <input
                 type="number"
@@ -240,7 +222,7 @@ export default function OfferingTypeManagePage() {
               </button>
               <button
                 onClick={handleSave}
-                disabled={saving || !editing.name || !editing.code}
+                disabled={saving || !editing.name}
                 className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {saving ? '保存中...' : '保存'}
@@ -262,7 +244,6 @@ export default function OfferingTypeManagePage() {
               <tr>
                 <th className="px-4 py-2 font-medium">表示順</th>
                 <th className="px-4 py-2 font-medium">種別名</th>
-                <th className="px-4 py-2 font-medium">コード</th>
                 <th className="px-4 py-2 font-medium">状態</th>
                 <th className="px-4 py-2 font-medium">操作</th>
               </tr>
@@ -275,7 +256,6 @@ export default function OfferingTypeManagePage() {
                 >
                   <td className="px-4 py-3">{t.displayOrder}</td>
                   <td className="px-4 py-3 font-medium">{t.name}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-gray-500">{t.code}</td>
                   <td className="px-4 py-3">
                     {t.isActive ? (
                       <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">有効</span>

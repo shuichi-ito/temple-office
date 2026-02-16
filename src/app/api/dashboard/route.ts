@@ -22,15 +22,18 @@ export async function GET() {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
+    // 先月の範囲
+    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+
     const [
       parishionerCount,
-      deceasedCount,
       upcomingSchedules,
       monthlyOfferingStats,
+      lastMonthOfferingStats,
       monthlyUncollectedCount,
     ] = await Promise.all([
       prisma.parishioner.count({ where: { templeId } }),
-      prisma.deceased.count({ where: { parishioner: { templeId } } }),
       // 今日・明日のスケジュール（アクティブのみ）
       prisma.schedule.findMany({
         where: {
@@ -55,11 +58,21 @@ export async function GET() {
         _count: true,
         _sum: { amount: true },
       }),
-      // 今月の未受領件数
+      // 先月の受領済み統計
+      prisma.offering.aggregate({
+        where: {
+          templeId,
+          offeringDate: { gte: lastMonthStart, lte: lastMonthEnd },
+          isCollected: true,
+        },
+        _count: true,
+        _sum: { amount: true },
+      }),
+      // 直近30日間の未受領件数
       prisma.offering.count({
         where: {
           templeId,
-          offeringDate: { gte: monthStart, lte: monthEnd },
+          offeringDate: { gte: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000) },
           isCollected: false,
         },
       }),
@@ -67,7 +80,6 @@ export async function GET() {
 
     return NextResponse.json({
       parishionerCount,
-      deceasedCount,
       upcomingSchedules: upcomingSchedules.map((s) => ({
         id: s.id,
         scheduledDate: s.scheduledDate,
@@ -80,6 +92,8 @@ export async function GET() {
       offeringStats: {
         collectedCount: monthlyOfferingStats._count,
         collectedAmount: monthlyOfferingStats._sum.amount ?? 0,
+        lastMonthCollectedCount: lastMonthOfferingStats._count,
+        lastMonthCollectedAmount: lastMonthOfferingStats._sum.amount ?? 0,
         uncollectedCount: monthlyUncollectedCount,
       },
     });

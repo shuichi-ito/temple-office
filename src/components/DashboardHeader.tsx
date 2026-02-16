@@ -24,7 +24,7 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
   return (
     <header className="border-b bg-white px-4 py-4 md:px-6">
       <nav className="flex items-center justify-between">
-        <Link href="/" className="text-lg font-bold">
+        <Link href="/" className="text-xl font-bold text-blue-600 hover:underline">
           寺院管理システム
         </Link>
 

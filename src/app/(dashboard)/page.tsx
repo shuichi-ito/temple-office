@@ -15,11 +15,12 @@ type ScheduleItem = {
 
 type DashboardData = {
   parishionerCount: number;
-  deceasedCount: number;
   upcomingSchedules: ScheduleItem[];
   offeringStats: {
     collectedCount: number;
     collectedAmount: number;
+    lastMonthCollectedCount: number;
+    lastMonthCollectedAmount: number;
     uncollectedCount: number;
   };
 };
@@ -46,7 +47,10 @@ export default function DashboardPage() {
   }, []);
 
   const today = new Date();
-  const todayStr = today.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric' });
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric' });
+  const dateRangeStr = `${fmt(today)}〜${fmt(tomorrow)}`;
 
   return (
     <>
@@ -54,12 +58,7 @@ export default function DashboardPage() {
 
       {/* 今日・明日のスケジュール */}
       <section className="mt-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">今日・明日のスケジュール（{todayStr}）</h2>
-          <Link href="/schedule" className="text-sm text-blue-600 hover:underline">
-            すべて表示
-          </Link>
-        </div>
+        <h2 className="text-lg font-semibold">今日・明日のスケジュール（{dateRangeStr}）</h2>
         {loading ? (
           <p className="mt-2 text-sm text-gray-500">読み込み中...</p>
         ) : !data || data.upcomingSchedules.length === 0 ? (
@@ -114,18 +113,18 @@ export default function DashboardPage() {
             <span className="mt-1 block text-gray-700">門徒一覧</span>
           </Link>
           <Link
+            href="/schedule"
+            className="rounded border bg-white p-4 text-center text-sm hover:border-blue-300 hover:bg-blue-50"
+          >
+            <span className="block text-2xl">&#128197;</span>
+            <span className="mt-1 block text-gray-700">スケジュール</span>
+          </Link>
+          <Link
             href="/offering/new"
             className="rounded border bg-white p-4 text-center text-sm hover:border-blue-300 hover:bg-blue-50"
           >
             <span className="block text-2xl">&#165;</span>
             <span className="mt-1 block text-gray-700">お布施登録</span>
-          </Link>
-          <Link
-            href="/settings"
-            className="rounded border bg-white p-4 text-center text-sm hover:border-blue-300 hover:bg-blue-50"
-          >
-            <span className="block text-2xl">&#9881;</span>
-            <span className="mt-1 block text-gray-700">設定</span>
           </Link>
         </div>
       </section>
@@ -138,14 +137,18 @@ export default function DashboardPage() {
         ) : data ? (
           <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatCard label="門徒数" value={String(data.parishionerCount)} />
-            <StatCard label="故人数" value={String(data.deceasedCount)} />
             <StatCard
               label="今月のお布施額"
               value={`${data.offeringStats.collectedAmount.toLocaleString('ja-JP')}円`}
               sub={`${data.offeringStats.collectedCount}件`}
             />
             <StatCard
-              label="未受領"
+              label="先月のお布施額"
+              value={`${data.offeringStats.lastMonthCollectedAmount.toLocaleString('ja-JP')}円`}
+              sub={`${data.offeringStats.lastMonthCollectedCount}件`}
+            />
+            <StatCard
+              label="未受領（直近30日）"
               value={`${data.offeringStats.uncollectedCount}件`}
               variant={data.offeringStats.uncollectedCount > 0 ? 'warning' : 'default'}
             />

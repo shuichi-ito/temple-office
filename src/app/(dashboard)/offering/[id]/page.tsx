@@ -31,8 +31,11 @@ export default function OfferingDetailPage() {
 
   useEffect(() => {
     fetch(`/api/offering/${id}`)
-      .then((res) => {
-        if (!res.ok) throw new Error('取得に失敗しました');
+      .then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || '取得に失敗しました');
+        }
         return res.json();
       })
       .then((data) => setOffering(data.offering))

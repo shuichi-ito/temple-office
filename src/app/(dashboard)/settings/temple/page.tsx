@@ -79,12 +79,14 @@ export default function TempleListPage() {
     <>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">寺院一覧</h1>
-        <Link
-          href="/settings/temple/new"
-          className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-        >
-          新規登録
-        </Link>
+        {!error && (
+          <Link
+            href="/settings/temple/new"
+            className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+          >
+            新規登録
+          </Link>
+        )}
       </div>
 
       <form onSubmit={handleSearch} className="mt-4 flex gap-2">
@@ -111,7 +113,7 @@ export default function TempleListPage() {
 
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : temples.length === 0 ? (
+      ) : error ? null : temples.length === 0 ? (
         <p className="mt-6 text-gray-500">
           {search ? '該当する寺院が見つかりません' : '寺院が登録されていません'}
         </p>

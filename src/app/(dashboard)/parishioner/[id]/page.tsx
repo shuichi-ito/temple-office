@@ -97,12 +97,18 @@ export default function ParishionerDetailPage() {
     const toStr = oneYearLater.toISOString().split('T')[0];
 
     Promise.all([
-      fetch(`/api/parishioner/${id}`).then((res) => {
-        if (!res.ok) throw new Error('門徒の取得に失敗しました');
+      fetch(`/api/parishioner/${id}`).then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || '門徒の取得に失敗しました');
+        }
         return res.json();
       }),
-      fetch(`/api/parishioner/${id}/deceased`).then((res) => {
-        if (!res.ok) throw new Error('故人一覧の取得に失敗しました');
+      fetch(`/api/parishioner/${id}/deceased`).then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || '故人一覧の取得に失敗しました');
+        }
         return res.json();
       }),
       fetch(`/api/schedule?from=${fromStr}&to=${toStr}&parishionerId=${id}&isActive=true`).then((res) => {

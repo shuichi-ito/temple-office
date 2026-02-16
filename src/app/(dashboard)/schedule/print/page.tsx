@@ -88,7 +88,10 @@ export default function SchedulePrintPage() {
 
     try {
       const res = await fetch(`/api/schedule?${params}`);
-      if (!res.ok) throw new Error('取得に失敗しました');
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || '取得に失敗しました');
+      }
       const data = await res.json();
       setSchedules(data.schedules);
     } catch (e) {
@@ -252,7 +255,7 @@ export default function SchedulePrintPage() {
 
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : schedules.length === 0 ? (
+      ) : error ? null : schedules.length === 0 ? (
         <p className="mt-6 text-gray-500">この月の年回法要スケジュールはありません</p>
       ) : (
         <>

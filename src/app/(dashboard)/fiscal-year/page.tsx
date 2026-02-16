@@ -43,11 +43,10 @@ export default function FiscalYearPage() {
     setError('');
     try {
       const res = await fetch('/api/fiscal-year');
-      if (res.status === 403) {
-        setError('この機能は管理者のみ利用できます');
-        return;
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || '取得に失敗しました');
       }
-      if (!res.ok) throw new Error('取得に失敗しました');
       const data = await res.json();
       setClosings(data.closings);
     } catch (e) {
@@ -127,7 +126,7 @@ export default function FiscalYearPage() {
 
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : closings.length === 0 ? (
+      ) : error ? null : closings.length === 0 ? (
         <p className="mt-6 text-gray-500">徴収記録がまだありません</p>
       ) : (
         <div className="mt-4 overflow-x-auto">

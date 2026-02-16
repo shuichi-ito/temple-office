@@ -73,7 +73,10 @@ export default function ScheduleListPage() {
 
     try {
       const res = await fetch(`/api/schedule?${params}`);
-      if (!res.ok) throw new Error('取得に失敗しました');
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || '取得に失敗しました');
+      }
       const data = await res.json();
       setSchedules(data.schedules);
     } catch (e) {
@@ -112,20 +115,22 @@ export default function ScheduleListPage() {
     <>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">スケジュール</h1>
-        <div className="flex gap-2">
-          <Link
-            href="/schedule/print"
-            className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
-          >
-            ハガキ印刷
-          </Link>
-          <button
-            onClick={() => setViewMode(viewMode === 'list' ? 'calendar' : 'list')}
-            className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
-          >
-            {viewMode === 'list' ? 'カレンダー表示に切替' : 'リスト表示に切替'}
-          </button>
-        </div>
+        {!error && (
+          <div className="flex gap-2">
+            <Link
+              href="/schedule/print"
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+            >
+              ハガキ印刷
+            </Link>
+            <button
+              onClick={() => setViewMode(viewMode === 'list' ? 'calendar' : 'list')}
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+            >
+              {viewMode === 'list' ? 'カレンダー表示に切替' : 'リスト表示に切替'}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* リスト表示の場合のみ月ナビゲーション表示（カレンダーは内蔵ナビ使用） */}
@@ -187,7 +192,7 @@ export default function ScheduleListPage() {
         <div className="mt-4">
           {loading ? (
             <p className="text-gray-500">読み込み中...</p>
-          ) : (
+          ) : error ? null : (
             <ScheduleCalendar
               schedules={schedules}
               currentDate={currentDate}
@@ -205,7 +210,7 @@ export default function ScheduleListPage() {
         <>
           {loading ? (
             <p className="mt-6 text-gray-500">読み込み中...</p>
-          ) : schedules.length === 0 ? (
+          ) : error ? null : schedules.length === 0 ? (
             <p className="mt-6 text-gray-500">この月のスケジュールはありません</p>
           ) : (
             <div className="mt-4 overflow-x-auto">

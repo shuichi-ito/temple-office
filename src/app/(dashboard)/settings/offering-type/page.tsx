@@ -36,7 +36,10 @@ export default function OfferingTypeManagePage() {
     setError('');
     try {
       const res = await fetch('/api/offering-type');
-      if (!res.ok) throw new Error('徴収種別の取得に失敗しました');
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || '徴収種別の取得に失敗しました');
+      }
       const data = await res.json();
       setTypes(data.offeringTypes);
     } catch (e) {
@@ -154,7 +157,7 @@ export default function OfferingTypeManagePage() {
     <>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">徴収種別管理</h1>
-        {!editing && (
+        {!editing && !error && (
           <button
             onClick={handleNew}
             className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
@@ -247,7 +250,7 @@ export default function OfferingTypeManagePage() {
       {/* 種別一覧テーブル */}
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : types.length === 0 ? (
+      ) : error ? null : types.length === 0 ? (
         <p className="mt-6 text-gray-500">徴収種別が登録されていません</p>
       ) : (
         <div className="mt-4 overflow-x-auto">

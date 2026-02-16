@@ -51,7 +51,10 @@ export default function OfferingListPage() {
 
     try {
       const res = await fetch(`/api/offering?${params}`);
-      if (!res.ok) throw new Error('取得に失敗しました');
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || '取得に失敗しました');
+      }
       const data = await res.json();
       setOfferings(data.offerings);
     } catch (e) {
@@ -81,20 +84,22 @@ export default function OfferingListPage() {
     <>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">徴収記録</h1>
-        <div className="flex gap-2">
-          <Link
-            href="/offering/stats"
-            className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
-          >
-            集計
-          </Link>
-          <Link
-            href="/offering/new"
-            className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-          >
-            手動登録
-          </Link>
-        </div>
+        {!error && (
+          <div className="flex gap-2">
+            <Link
+              href="/offering/stats"
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+            >
+              集計
+            </Link>
+            <Link
+              href="/offering/new"
+              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+            >
+              手動登録
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* フィルタ */}
@@ -163,7 +168,7 @@ export default function OfferingListPage() {
 
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : offerings.length === 0 ? (
+      ) : error ? null : offerings.length === 0 ? (
         <p className="mt-6 text-gray-500">徴収記録がありません</p>
       ) : (
         <div className="mt-4 overflow-x-auto">

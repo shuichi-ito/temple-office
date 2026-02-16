@@ -108,12 +108,14 @@ export default function ParishionerListPage() {
     <>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">門徒一覧</h1>
-        <Link
-          href="/parishioner/new"
-          className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-        >
-          新規登録
-        </Link>
+        {!error && (
+          <Link
+            href="/parishioner/new"
+            className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+          >
+            新規登録
+          </Link>
+        )}
       </div>
 
       <form onSubmit={handleSearch} className="mt-4 flex gap-2">
@@ -140,7 +142,7 @@ export default function ParishionerListPage() {
 
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : parishioners.length === 0 ? (
+      ) : error ? null : parishioners.length === 0 ? (
         <p className="mt-6 text-gray-500">門徒が登録されていません</p>
       ) : (
         <div className="mt-4 space-y-6">

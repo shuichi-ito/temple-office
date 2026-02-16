@@ -120,8 +120,11 @@ export default function UserDetailPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`/api/user/${id}`).then((res) => {
-        if (!res.ok) throw new Error('ユーザーの取得に失敗しました');
+      fetch(`/api/user/${id}`).then(async (res) => {
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'ユーザーの取得に失敗しました');
+        }
         return res.json();
       }),
       fetch(`/api/user/${id}/permission`).then((res) => {

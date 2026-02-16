@@ -105,14 +105,7 @@ export default function DashboardPage() {
       {/* クイックアクセス */}
       <section className="mt-6">
         <h2 className="text-lg font-semibold">クイックアクセス</h2>
-        <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Link
-            href="/parishioner/new"
-            className="rounded border bg-white p-4 text-center text-sm hover:border-blue-300 hover:bg-blue-50"
-          >
-            <span className="block text-2xl">+</span>
-            <span className="mt-1 block text-gray-700">門徒を登録</span>
-          </Link>
+        <div className="mt-2 grid grid-cols-3 gap-3">
           <Link
             href="/parishioner"
             className="rounded border bg-white p-4 text-center text-sm hover:border-blue-300 hover:bg-blue-50"

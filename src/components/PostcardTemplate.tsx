@@ -93,64 +93,34 @@ export function PostcardTemplate({ postcards }: Props) {
           const kanjiNenka = toKanjiNenkaLabel(card.nenkaLabel);
           return (
             <div key={i}>
-              {/* ===== 通信面（法要案内）===== */}
+              {/* ===== 通信面（法要案内・全体縦書き）===== */}
               <div className="postcard-page" style={{
                 fontFamily: 'serif',
-                display: 'flex',
-                flexDirection: 'column',
+                writingMode: 'vertical-rl' as const,
+                fontSize: '10pt',
+                lineHeight: 2,
+                overflow: 'hidden',
               }}>
-                {/* ゾーンA: タイトル（横書き） */}
-                <div style={{
-                  writingMode: 'horizontal-tb' as const,
-                  textAlign: 'center',
-                  marginBottom: '3mm',
-                  flexShrink: 0,
-                }}>
-                  <p style={{ fontSize: '14pt', fontWeight: 'bold', margin: 0 }}>
-                    法要のご案内
-                  </p>
+                <p style={{ fontSize: '14pt', fontWeight: 'bold', margin: '0 0 3mm', textAlign: 'center' }}>
+                  法要のご案内
+                </p>
+
+                <p style={{ margin: '0 0 2mm' }}>
+                  謹啓　時下益々ご清祥のこととお慶び申し上げます
+                </p>
+                <p style={{ margin: '0 0 3mm' }}>
+                  さて下記の通り{kanjiNenka}法要を勤めさせていただきますのでご案内申し上げます
+                </p>
+
+                <p style={{ textAlign: 'center', margin: '3mm 0 2mm' }}>記</p>
+
+                <div style={{ margin: '0 0 2mm' }}>
+                  <p style={{ margin: '0 0 1mm' }}>法名　{card.deceasedBuddhistName}</p>
+                  <p style={{ margin: '0 0 1mm' }}>年回　{kanjiNenka}</p>
+                  <p style={{ margin: '0 0 1mm' }}>日時　{formatDateKanji(card.scheduledDate)}</p>
                 </div>
 
-                {/* ゾーンB: 本文（縦書き） */}
-                <div style={{
-                  writingMode: 'vertical-rl' as const,
-                  flex: 1,
-                  fontSize: '10pt',
-                  lineHeight: 2,
-                  overflow: 'hidden',
-                }}>
-                  <p style={{ margin: '0 0 2mm' }}>
-                    謹啓　時下益々ご清祥のこととお慶び申し上げます
-                  </p>
-                  <p style={{ margin: '0 0 3mm' }}>
-                    さて下記の通り{kanjiNenka}法要を勤めさせていただきますのでご案内申し上げます
-                  </p>
-
-                  <p style={{ textAlign: 'center', margin: '3mm 0 2mm' }}>記</p>
-
-                  <div style={{ margin: '0 0 2mm' }}>
-                    <p style={{ margin: '0 0 1mm' }}>法名　{card.deceasedBuddhistName}</p>
-                    <p style={{ margin: '0 0 1mm' }}>年回　{kanjiNenka}</p>
-                    <p style={{ margin: '0 0 1mm' }}>日時　{formatDateKanji(card.scheduledDate)}</p>
-                  </div>
-
-                  <p style={{ marginTop: 'auto' }}>合掌</p>
-                </div>
-
-                {/* ゾーンC: 寺院情報（横書き、下部） */}
-                <div style={{
-                  writingMode: 'horizontal-tb' as const,
-                  fontSize: '8pt',
-                  lineHeight: 1.6,
-                  flexShrink: 0,
-                  borderTop: '0.5px solid #666',
-                  paddingTop: '2mm',
-                  marginTop: '2mm',
-                }}>
-                  <p style={{ margin: 0, fontWeight: 'bold' }}>{card.templeName}</p>
-                  {card.templeAddress && <p style={{ margin: 0 }}>{card.templeAddress}</p>}
-                  {card.templePhone && <p style={{ margin: 0 }}>TEL: {card.templePhone}</p>}
-                </div>
+                <p style={{ marginTop: 'auto' }}>合掌</p>
               </div>
 
               {/* ===== 宛名面 ===== */}
@@ -186,24 +156,11 @@ export function PostcardTemplate({ postcards }: Props) {
                     letterSpacing: '0.2em',
                   }}>
                     {card.parishionerName}
+                    <span style={{ fontSize: '12pt', fontWeight: 'normal', marginTop: '3mm', display: 'inline-block' }}>様</span>
                   </p>
-                  <p style={{ margin: '3mm 0 0', fontSize: '12pt' }}>様</p>
                 </div>
 
-                {/* 差出人（左側） */}
-                <div style={{
-                  position: 'absolute',
-                  top: '35mm',
-                  left: '8mm',
-                  bottom: '10mm',
-                  fontSize: '7.5pt',
-                  lineHeight: 1.8,
-                }}>
-                  <p style={{ margin: 0 }}>{card.templeName}</p>
-                  {card.templeAddress && (
-                    <p style={{ margin: 0 }}>{wrapNumbers(card.templeAddress)}</p>
-                  )}
-                </div>
+{/* 差出人（寺院名・住所）は不要のため省略 */}
               </div>
             </div>
           );

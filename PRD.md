@@ -1474,15 +1474,22 @@ flowchart TD
     
     Dashboard --> Settings[設定]
     Settings --> TempleList[寺院一覧]
-    Settings --> OfferingTypeList[お布施種別一覧]
     Settings --> UserList[ユーザー一覧]
-    
+    Settings --> OfferingTypeList[お布施種別一覧]
+    Settings --> Backup[バックアップ]
+    Settings --> Restore[データ復元]
+
     UserList --> UserDetail[ユーザー詳細]
     UserDetail --> UserEdit[ユーザー編集]
     UserDetail --> PermissionEdit[権限設定]
-    
-    Settings --> Backup[バックアップ・復元]
 ```
+
+**設定メニューの表示順**（上から順に）:
+1. 寺院管理
+2. ユーザー管理
+3. お布施種別管理
+4. バックアップ
+5. データ復元
 
 ### 5.2 主要画面一覧
 
@@ -1560,12 +1567,12 @@ flowchart TD
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-【クイックアクセス】
-[門徒一覧]  [お布施登録]  [設定]
+【クイックアクセス】（アイコン付きカード形式）
+[門徒一覧]  [スケジュール]  [お布施登録]
 
-【統計（今月）】
-お布施件数: 12件    お布施合計: ¥60,000
-未受領: 3件
+【統計】（カラー分類カード4枚: blue / pink / emerald / yellow）
+門徒数: 150         未受領（直近30日）: 3件
+今月のお布施額: ¥60,000（12件）   先月のお布施額: ¥45,000（8件）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 

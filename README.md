@@ -102,6 +102,14 @@ npm run dev
 
 ---
 
+## Vercelデプロイ時の注意
+
+- **環境変数**: Vercel の Settings > Environment Variables に `DATABASE_URL`、`NEXTAUTH_SECRET`、`NEXTAUTH_URL`、`RESEND_API_KEY`、`RESEND_FROM_EMAIL` 等を設定する。`CRON_SECRET` は Vercel が自動設定
+- **postinstall**: `npm install` 直後に `prisma generate` が自動実行される（`package.json` の `postinstall` で設定済み）。これがないとビルド時に `@prisma/client` が見つからずエラーになる
+- **Cron Jobs**: `vercel.json` で月次バックアップ用の Cron を定義済み。詳細は PRD 2.5 参照
+
+---
+
 ## ドキュメント
 
 | ファイル | 内容 |

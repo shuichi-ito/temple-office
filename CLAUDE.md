@@ -84,7 +84,14 @@
 ### Zodバリデーションの規約
 - 文字列フィールドには `.trim()` を付与する（スペースのみの入力を防止し、前後の空白を除去してからDBに保存する）
 - パスワードフィールドは `.trim()` の対象外とする（スペースを含むパスワードを許容）
-- `z.number()` で空値（null/undefined/NaN/空文字）を許容する場合は `z.preprocess()` で null に変換してから `.nullable()` で受ける
+- `z.number()` で NaN/null を許容する場合は `z.union()` を使う（`z.preprocess()` は output 型が unknown になり react-hook-form の Resolver と不整合を起こすため非推奨）:
+  ```ts
+  z.union([
+    z.number().int().min(1).max(31),  // 正常値
+    z.nan().transform(() => null),     // NaN → null
+    z.null(),                          // null 許容
+  ]).optional()
+  ```
 
 ### フィードバックUI の規約
 - **エラー通知**: フォーム送信のエラー（API 失敗・バリデーション）は `showToast(message, 'error')` で表示する。インラインの `serverError` state + JSX は使わない
@@ -99,6 +106,11 @@
 ### Prisma クエリの注意点
 - `prisma.ts` の `$extends` で論理削除フィルタを実装しているが、`findUnique` + `include` の組み合わせでフィルタが正しく動作しないケースがある
 - ID で1件取得する場合は `findFirst({ where: { id } })` を使う（`findFirst` は `$extends` の `where` 自動付与が確実に動作する）
+
+### Vercelビルド時の注意
+- `useSearchParams()` を使うコンポーネントは必ず `<Suspense>` で囲む（ビルド時に Suspense 境界を要求するエラーが出る）
+- サードパーティSDK（Resend 等）をモジュールトップレベルで `new` しない。ビルド時に環境変数が未定義でクラッシュするため、遅延初期化パターン（関数内で初回呼び出し時に生成）を使う
+- `postinstall` スクリプトに `prisma generate` が必須（Vercel の npm install 直後に Prisma クライアントを生成するため）
 
 ### CLAUDE.md の育て方
 - AIが同じミスを繰り返したら、その対策を **1行でもよいのでこのファイルに追記**する（例：「門徒一覧の取得では必ず論理削除済みを除外する」）。

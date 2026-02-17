@@ -1,6 +1,6 @@
 // 故人詳細・更新・削除 API（PRD 4.4.3, 4.4.4）
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { updateDeceasedSchema } from '@/features/deceased';
 import {
   canViewParishioner,
@@ -48,10 +48,9 @@ async function checkDeceasedAccess(
 /** GET /api/deceased/[id] — 故人詳細取得 */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
+    const authResult = await requireAuth();
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { id } = await params;
     const result = await checkDeceasedAccess(id, session.user.templeId, session.user.role, false);
@@ -61,19 +60,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ deceased: result.deceased });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '故人が見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }
 
 /** PATCH /api/deceased/[id] — 故人更新 */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
+    const authResult = await requireAuth();
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { id } = await params;
     const accessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, true);
@@ -84,34 +80,26 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const body = await request.json();
     // regenerateSchedules / effectiveFrom はスキーマ外パラメータ
     const { regenerateSchedules, effectiveFrom, ...formData } = body;
-    const parsed = updateDeceasedSchema.safeParse(formData);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { errors: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) },
-        { status: 400 }
-      );
-    }
+    const validation = validateBody(formData, updateDeceasedSchema);
+    if (!validation.ok) return validation.response;
 
-    const deceased = await editDeceased(id, parsed.data, session.user.id, {
+    const deceased = await editDeceased(id, validation.data, session.user.id, {
       regenerateSchedules: !!regenerateSchedules,
       effectiveFrom: typeof effectiveFrom === 'string' ? effectiveFrom : undefined,
       templeId: session.user.templeId,
     });
     return NextResponse.json({ message: '故人情報を更新しました', deceased });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '故人が見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }
 
 /** DELETE /api/deceased/[id] — 故人論理削除（NenkaSettings も連鎖削除） */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
+    const authResult = await requireAuth();
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { id } = await params;
     const accessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, true);
@@ -122,8 +110,6 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     await removeDeceased(id, session.user.id);
     return NextResponse.json({ message: '故人を削除しました' });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '故人が見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }

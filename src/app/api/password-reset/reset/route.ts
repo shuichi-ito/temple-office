@@ -1,5 +1,6 @@
 // パスワードリセット実行 API（PRD 4.1.3）
 import { NextRequest, NextResponse } from 'next/server';
+import { validateBody, handleError } from '@/lib/api-utils';
 import { resetPasswordSchema } from '@/features/password-reset';
 import { resetPassword } from '@/features/password-reset/password-reset.service';
 
@@ -7,21 +8,15 @@ import { resetPassword } from '@/features/password-reset/password-reset.service'
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const parsed = resetPasswordSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { errors: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) },
-        { status: 400 }
-      );
-    }
+    const validation = validateBody(body, resetPasswordSchema);
+    if (!validation.ok) return validation.response;
 
-    await resetPassword(parsed.data.token, parsed.data.password);
+    await resetPassword(validation.data.token, validation.data.password);
 
     return NextResponse.json({
       message: 'パスワードを変更しました。新しいパスワードでログインしてください。',
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    return NextResponse.json({ error: message }, { status: 400 });
+    return handleError(error, undefined, 400);
   }
 }

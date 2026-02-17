@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, handleError } from '@/lib/api-utils';
 import prisma from '@/lib/prisma';
 
 // GET /api/dashboard — ダッシュボード統計 + 直近スケジュール（PRD 5.2.3）
 export async function GET() {
-  const session = await auth();
-  if (!session) {
-    return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-  }
-
   try {
+    const authResult = await requireAuth();
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
+
     const templeId = session.user.templeId;
 
     // 今日・明日の日付範囲
@@ -98,7 +97,6 @@ export async function GET() {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return handleError(error);
   }
 }

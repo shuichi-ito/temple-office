@@ -1,6 +1,6 @@
 // スケジュール一括変更 API（PRD 4.5.4 — 指定日以降を再生成）
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { scheduleRescheduleSchema } from '@/features/schedule';
 import {
   canEditSchedule,
@@ -13,23 +13,13 @@ type RouteParams = { params: Promise<{ id: string }> };
 /** POST /api/schedule/[id]/reschedule — 月参りの一括変更 */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canEditSchedule(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canEditSchedule);
+    if (!authResult.ok) return authResult.response;
 
     const { id } = await params;
     const body = await request.json();
-    const parsed = scheduleRescheduleSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { errors: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) },
-        { status: 400 }
-      );
-    }
+    const validation = validateBody(body, scheduleRescheduleSchema);
+    if (!validation.ok) return validation.response;
 
     // 元のスケジュールからテンプレートIDと門徒IDを取得
     const schedule = await getScheduleById(id);
@@ -48,11 +38,11 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     const newTemplate = await rescheduleMonthlyFromDate(
       schedule.templateId,
-      parsed.data.newDay,
-      new Date(parsed.data.effectiveFrom),
-      session.user.templeId,
+      validation.data.newDay,
+      new Date(validation.data.effectiveFrom),
+      authResult.session.user.templeId,
       schedule.parishioner?.id ?? '',
-      session.user.id
+      authResult.session.user.id
     );
 
     return NextResponse.json({
@@ -60,8 +50,6 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       template: newTemplate,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === 'スケジュールが見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }

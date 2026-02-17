@@ -1,6 +1,6 @@
 // スケジュール一覧 API（PRD 4.5.1）
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { scheduleSearchSchema } from '@/features/schedule';
 import {
   canViewSchedule,
@@ -10,44 +10,35 @@ import {
 /** GET /api/schedule — スケジュール一覧（from/to 必須） */
 export async function GET(request: NextRequest) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canViewSchedule(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canViewSchedule);
+    if (!authResult.ok) return authResult.response;
 
     const { searchParams } = new URL(request.url);
-    const parsed = scheduleSearchSchema.safeParse({
-      from: searchParams.get('from') ?? undefined,
-      to: searchParams.get('to') ?? undefined,
-      scheduleType: searchParams.get('scheduleType') ?? undefined,
-      isCompleted: searchParams.get('isCompleted') ?? undefined,
-      isActive: searchParams.get('isActive') ?? undefined,
-      parishionerId: searchParams.get('parishionerId') ?? undefined,
-    });
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { errors: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) },
-        { status: 400 }
-      );
-    }
+    const validation = validateBody(
+      {
+        from: searchParams.get('from') ?? undefined,
+        to: searchParams.get('to') ?? undefined,
+        scheduleType: searchParams.get('scheduleType') ?? undefined,
+        isCompleted: searchParams.get('isCompleted') ?? undefined,
+        isActive: searchParams.get('isActive') ?? undefined,
+        parishionerId: searchParams.get('parishionerId') ?? undefined,
+      },
+      scheduleSearchSchema
+    );
+    if (!validation.ok) return validation.response;
 
     const schedules = await getSchedules({
-      templeId: session.user.templeId,
-      from: new Date(parsed.data.from),
-      to: new Date(parsed.data.to),
-      scheduleType: parsed.data.scheduleType as 'monthly' | 'nenka' | 'sevendays' | 'hyakkaichi' | 'custom' | undefined,
-      isCompleted: parsed.data.isCompleted,
-      isActive: parsed.data.isActive,
-      parishionerId: parsed.data.parishionerId,
+      templeId: authResult.session.user.templeId,
+      from: new Date(validation.data.from),
+      to: new Date(validation.data.to),
+      scheduleType: validation.data.scheduleType as 'monthly' | 'nenka' | 'sevendays' | 'hyakkaichi' | 'custom' | undefined,
+      isCompleted: validation.data.isCompleted,
+      isActive: validation.data.isActive,
+      parishionerId: validation.data.parishionerId,
     });
 
     return NextResponse.json({ schedules });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return handleError(error);
   }
 }

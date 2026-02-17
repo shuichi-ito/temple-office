@@ -1,6 +1,6 @@
 // スケジュールキャンセル API（PRD 4.5.2）
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, handleError } from '@/lib/api-utils';
 import {
   canEditSchedule,
   cancelSchedule,
@@ -11,21 +11,14 @@ type RouteParams = { params: Promise<{ id: string }> };
 /** PATCH /api/schedule/[id]/cancel — スケジュールキャンセル（isActive=false） */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canEditSchedule(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canEditSchedule);
+    if (!authResult.ok) return authResult.response;
 
     const { id } = await params;
-    const schedule = await cancelSchedule(id, session.user.id);
+    const schedule = await cancelSchedule(id, authResult.session.user.id);
 
     return NextResponse.json({ message: 'スケジュールをキャンセルしました', schedule });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === 'スケジュールが見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }

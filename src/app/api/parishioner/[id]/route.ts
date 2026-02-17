@@ -1,6 +1,6 @@
 // 門徒詳細・更新・削除 API（PRD 4.3.3, 4.3.4）
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { updateParishionerSchema } from '@/features/parishioner';
 import {
   canViewParishioner,
@@ -29,13 +29,9 @@ function canAccessParishioner(
 /** GET /api/parishioner/[id] — 門徒詳細取得 */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canViewParishioner(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canViewParishioner);
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { id } = await params;
     const parishioner = await getParishionerById(id);
@@ -46,22 +42,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ parishioner });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '門徒が見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }
 
 /** PATCH /api/parishioner/[id] — 門徒更新 */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canEditParishioner(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canEditParishioner);
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { id } = await params;
     const existing = await getParishionerById(id);
@@ -73,24 +63,19 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const body = await request.json();
     // スケジュール再生成オプションを分離
     const { rescheduleFrom, ...updateData } = body;
-    const parsed = updateParishionerSchema.safeParse(updateData);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { errors: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) },
-        { status: 400 }
-      );
-    }
+    const validation = validateBody(updateData, updateParishionerSchema);
+    if (!validation.ok) return validation.response;
 
-    const parishioner = await editParishioner(id, parsed.data, session.user.id);
+    const parishioner = await editParishioner(id, validation.data, session.user.id);
 
     // 月忌日変更時のスケジュール再生成（PRD 4.3.3, 4.5.5）
     // rescheduleFrom が指定されていれば「指定日以降すべて変更」
-    if (rescheduleFrom && parsed.data.monthlyMemorialDay) {
+    if (rescheduleFrom && validation.data.monthlyMemorialDay) {
       const template = await findMonthlyTemplateByParishionerId(id);
       if (template) {
         await rescheduleMonthlyFromDate(
           template.id,
-          parsed.data.monthlyMemorialDay,
+          validation.data.monthlyMemorialDay,
           new Date(rescheduleFrom),
           existing.templeId,
           id,
@@ -101,22 +86,16 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ message: '門徒情報を更新しました', parishioner });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '門徒が見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }
 
 /** DELETE /api/parishioner/[id] — 門徒論理削除 */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canEditParishioner(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canEditParishioner);
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { id } = await params;
     const existing = await getParishionerById(id);
@@ -128,9 +107,6 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     await removeParishioner(id, session.user.id);
     return NextResponse.json({ message: '門徒を削除しました' });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message.includes('見つかりません') ? 404
-      : message.includes('してください') ? 409 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404], ['してください', 409]]);
   }
 }

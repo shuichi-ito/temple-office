@@ -1,6 +1,6 @@
 // データ復元 API（PRD 4.9.2）
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, handleError } from '@/lib/api-utils';
 import {
   canRestore,
   validateBackupZip,
@@ -11,31 +11,20 @@ import {
 /** GET /api/import/restore — 復元可能テーブル一覧 */
 export async function GET() {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canRestore(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canRestore);
+    if (!authResult.ok) return authResult.response;
 
     return NextResponse.json({ tables: listRestorableTables() });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return handleError(error);
   }
 }
 
 /** POST /api/import/restore — 復元実行 */
 export async function POST(request: NextRequest) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canRestore(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canRestore);
+    if (!authResult.ok) return authResult.response;
 
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
@@ -75,7 +64,6 @@ export async function POST(request: NextRequest) {
       { status: hasErrors ? 207 : 200 }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return handleError(error);
   }
 }

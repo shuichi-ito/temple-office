@@ -1,5 +1,6 @@
 // パスワードリセット申請 API（PRD 4.1.3）
 import { NextRequest, NextResponse } from 'next/server';
+import { validateBody } from '@/lib/api-utils';
 import { requestResetSchema } from '@/features/password-reset';
 import { requestPasswordReset } from '@/features/password-reset/password-reset.service';
 
@@ -7,15 +8,10 @@ import { requestPasswordReset } from '@/features/password-reset/password-reset.s
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const parsed = requestResetSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { errors: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) },
-        { status: 400 }
-      );
-    }
+    const validation = validateBody(body, requestResetSchema);
+    if (!validation.ok) return validation.response;
 
-    await requestPasswordReset(parsed.data.email);
+    await requestPasswordReset(validation.data.email);
 
     // メールアドレスの存在に関わらず同じレスポンスを返す（情報漏洩防止）
     return NextResponse.json({

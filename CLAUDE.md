@@ -124,6 +124,29 @@
 - 備考は常に表示する（条件付きレンダリング `{xxx.memo && ...}` にしない）
 - 備考が空・null・スペースのみの場合は「なし」と表示する（`{xxx.memo?.trim() || 'なし'}`）
 
+### route.ts の実装パターン（api-utils ヘルパー）
+- 新規 route.ts を作成する際は `src/lib/api-utils.ts` のヘルパー関数を使う。認証・バリデーション・エラー処理を直書きしない
+- **`requireAuth(permissionFn?)`**: セッション取得 + 権限チェック。未認証→401、権限なし→403 を返す
+  ```ts
+  const authResult = await requireAuth(canViewParishioner);
+  if (!authResult.ok) return authResult.response;
+  const { session } = authResult;
+  ```
+- **`validateBody(body, schema)`**: Zod バリデーション。失敗→400（issues 配列）を返す
+  ```ts
+  const validation = validateBody(body, createParishionerSchema);
+  if (!validation.ok) return validation.response;
+  // validation.data は型安全
+  ```
+- **`handleError(error, mapping?, defaultStatus?)`**: catch ブロック用。キーワード→ステータスのマッピングで HTTP ステータスを決定
+  ```ts
+  catch (error) {
+    return handleError(error, [['見つかりません', 404], ['締め済み', 403]]);
+  }
+  ```
+- 認証不要のエンドポイント（setup, password-reset）では `requireAuth` を省略し、`validateBody` と `handleError` のみ使用する
+- `import { auth } from '@/lib/auth'` を route.ts で直接使わない（`requireAuth` 経由で使う）
+
 ### Vercelビルド時の注意
 - `useSearchParams()` を使うコンポーネントは必ず `<Suspense>` で囲む（ビルド時に Suspense 境界を要求するエラーが出る）
 - サードパーティSDK（Resend 等）をモジュールトップレベルで `new` しない。ビルド時に環境変数が未定義でクラッシュするため、遅延初期化パターン（関数内で初回呼び出し時に生成）を使う

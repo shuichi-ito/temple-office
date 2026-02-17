@@ -1,6 +1,6 @@
 // お布施集計 API（PRD 4.6.5）
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { offeringStatsSchema } from '@/features/offering';
 import {
   canViewOffering,
@@ -10,38 +10,27 @@ import {
 /** GET /api/offering/stats — 種別別お布施集計 */
 export async function GET(request: NextRequest) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canViewOffering(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canViewOffering);
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { searchParams } = new URL(request.url);
-    const parsed = offeringStatsSchema.safeParse({
+    const validation = validateBody({
       from: searchParams.get('from') ?? undefined,
       to: searchParams.get('to') ?? undefined,
       parishionerId: searchParams.get('parishionerId') ?? undefined,
-    });
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { errors: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) },
-        { status: 400 }
-      );
-    }
+    }, offeringStatsSchema);
+    if (!validation.ok) return validation.response;
 
     const stats = await getOfferingMultiStats({
       templeId: session.user.templeId,
-      from: new Date(parsed.data.from),
-      to: new Date(parsed.data.to),
-      parishionerId: parsed.data.parishionerId,
+      from: new Date(validation.data.from),
+      to: new Date(validation.data.to),
+      parishionerId: validation.data.parishionerId,
     });
 
     return NextResponse.json(stats);
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return handleError(error);
   }
 }

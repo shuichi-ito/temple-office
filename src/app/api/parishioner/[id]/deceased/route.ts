@@ -1,6 +1,6 @@
 // 門徒に紐づく故人一覧・登録 API（PRD 4.4.1, 4.4.2）
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
+import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { createDeceasedSchema } from '@/features/deceased';
 import {
   canViewParishioner,
@@ -26,13 +26,9 @@ function canAccessParishioner(
 /** GET /api/parishioner/[id]/deceased — 門徒の故人一覧 */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canViewParishioner(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canViewParishioner);
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { id } = await params;
     const parishioner = await getParishionerById(id);
@@ -48,22 +44,16 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ deceased, monthlyDayStatus });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '門徒が見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }
 
 /** POST /api/parishioner/[id]/deceased — 故人登録 */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const session = await auth();
-    if (!session) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
-    }
-    if (!canEditParishioner(session.user.role)) {
-      return NextResponse.json({ error: '権限がありません' }, { status: 403 });
-    }
+    const authResult = await requireAuth(canEditParishioner);
+    if (!authResult.ok) return authResult.response;
+    const { session } = authResult;
 
     const { id: parishionerId } = await params;
     const parishioner = await getParishionerById(parishionerId);
@@ -77,16 +67,11 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     // updateMonthlyDay は createDeceasedSchema の外（追加パラメータ）
     const { updateMonthlyDay, ...deceasedData } = body;
 
-    const parsed = createDeceasedSchema.safeParse(deceasedData);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { errors: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) },
-        { status: 400 }
-      );
-    }
+    const validation = validateBody(deceasedData, createDeceasedSchema);
+    if (!validation.ok) return validation.response;
 
     const deceased = await registerDeceased(
-      parsed.data,
+      validation.data,
       parishionerId,
       session.user.templeId,
       session.user.id,
@@ -97,8 +82,6 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       { status: 201 }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'サーバーエラーが発生しました';
-    const status = message === '門徒が見つかりません' ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    return handleError(error, [['見つかりません', 404]]);
   }
 }

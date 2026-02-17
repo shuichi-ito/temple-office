@@ -198,6 +198,10 @@ export default function DeceasedDetailPage() {
                 </dd>
               </div>
             )}
+            <div>
+              <dt className="font-medium text-gray-500">備考</dt>
+              <dd className="whitespace-pre-wrap">{deceased.memo?.trim() || 'なし'}</dd>
+            </div>
           </dl>
         </section>
 
@@ -275,14 +279,6 @@ export default function DeceasedDetailPage() {
             </div>
           </dl>
         </section>
-
-        {/* 備考 */}
-        {deceased.memo && (
-          <section>
-            <h2 className="mb-3 border-b pb-1 text-lg font-semibold">備考</h2>
-            <p className="whitespace-pre-wrap text-sm">{deceased.memo}</p>
-          </section>
-        )}
       </div>
 
     </>

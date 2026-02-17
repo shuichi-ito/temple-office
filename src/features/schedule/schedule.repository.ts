@@ -124,7 +124,7 @@ export async function updateSchedule(
     completedAt?: Date;
     isModified?: boolean;
     offeringId?: string;
-    memo?: string;
+    memo?: string | null;
     updatedBy: string;
   }
 ) {

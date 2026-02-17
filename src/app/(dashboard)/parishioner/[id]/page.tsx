@@ -230,6 +230,10 @@ export default function ParishionerDetailPage() {
               <dt className="font-medium text-gray-500">データ共有</dt>
               <dd>{parishioner.isShared ? '共有中' : '非共有'}</dd>
             </div>
+            <div>
+              <dt className="font-medium text-gray-500">備考</dt>
+              <dd className="whitespace-pre-wrap">{parishioner.memo?.trim() || 'なし'}</dd>
+            </div>
           </dl>
         </section>
 
@@ -388,14 +392,6 @@ export default function ParishionerDetailPage() {
             </div>
           )}
         </section>
-
-        {/* 備考 */}
-        {parishioner.memo && (
-          <section>
-            <h2 className="mb-3 border-b pb-1 text-lg font-semibold">備考</h2>
-            <p className="whitespace-pre-wrap text-sm">{parishioner.memo}</p>
-          </section>
-        )}
       </div>
 
     </>

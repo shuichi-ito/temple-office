@@ -136,12 +136,10 @@ export default function OfferingDetailPage() {
             <dt className="font-medium text-gray-500">会計年度</dt>
             <dd>{offering.fiscalYear}年度</dd>
           </div>
-          {offering.memo && (
-            <div className="sm:col-span-2">
-              <dt className="font-medium text-gray-500">備考</dt>
-              <dd className="whitespace-pre-wrap">{offering.memo}</dd>
-            </div>
-          )}
+          <div className="sm:col-span-2">
+            <dt className="font-medium text-gray-500">備考</dt>
+            <dd className="whitespace-pre-wrap">{offering.memo?.trim() || 'なし'}</dd>
+          </div>
         </dl>
       </div>
 

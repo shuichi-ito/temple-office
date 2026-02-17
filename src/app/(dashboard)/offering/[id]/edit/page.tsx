@@ -55,7 +55,7 @@ export default function OfferingEditPage() {
           amount: isCollected && amount ? Number(amount) : null,
           offeringDate,
           isCollected,
-          memo: memo || undefined,
+          memo: memo || null,
         }),
       });
 

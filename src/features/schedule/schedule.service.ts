@@ -244,7 +244,7 @@ export async function editSchedule(
   id: string,
   scheduledDate: Date,
   scheduledTime: string | null | undefined,
-  memo: string | undefined,
+  memo: string | null | undefined,
   userId: string
 ) {
   const schedule = await findScheduleByIdFromRepo(id);
@@ -260,10 +260,15 @@ export async function editSchedule(
     ? {}
     : { scheduledTime };
 
+  // memo: undefined → 変更なし、null → クリア、string → 設定
+  const memoUpdate = memo === undefined
+    ? {}
+    : { memo };
+
   return updateScheduleInRepo(id, {
     scheduledDate,
     ...timeUpdate,
-    memo: memo ?? schedule.memo ?? undefined,
+    ...memoUpdate,
     isModified: true,
     updatedBy: userId,
   });

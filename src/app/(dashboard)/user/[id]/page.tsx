@@ -309,15 +309,12 @@ export default function UserDetailPage() {
                 <dt className="font-medium text-gray-500">更新日時</dt>
                 <dd>{new Date(user.updatedAt).toLocaleString('ja-JP')}</dd>
               </div>
+              <div>
+                <dt className="font-medium text-gray-500">備考</dt>
+                <dd className="whitespace-pre-wrap">{user.memo?.trim() || 'なし'}</dd>
+              </div>
             </dl>
           </section>
-
-          {user.memo && (
-            <section>
-              <h2 className="mb-3 border-b pb-1 text-lg font-semibold">備考</h2>
-              <p className="whitespace-pre-wrap text-sm">{user.memo}</p>
-            </section>
-          )}
         </div>
       )}
 

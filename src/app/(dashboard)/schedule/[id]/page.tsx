@@ -55,11 +55,13 @@ export default function ScheduleDetailPage() {
   const [completeMemo, setCompleteMemo] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // 日付・時刻編集
+  // 日付・時刻・備考編集
   const [editingDate, setEditingDate] = useState(false);
   const [newDate, setNewDate] = useState('');
   const [newTime, setNewTime] = useState('');
   const [editingTime, setEditingTime] = useState(false);
+  const [editingMemo, setEditingMemo] = useState(false);
+  const [newMemo, setNewMemo] = useState('');
 
   useEffect(() => {
     fetch(`/api/schedule/${id}`)
@@ -260,6 +262,28 @@ export default function ScheduleDetailPage() {
     await saveTime(time);
   };
 
+  const saveMemo = async (memo: string) => {
+    try {
+      const res = await fetch(`/api/schedule/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scheduledDate: schedule!.scheduledDate.split('T')[0],
+          memo: memo || null,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '更新に失敗しました');
+      }
+      setEditingMemo(false);
+      showToast('備考を更新しました');
+      window.location.reload();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラー', 'error');
+    }
+  };
+
   if (loading) return <p className="text-gray-500">読み込み中...</p>;
   if (error || !schedule) {
     return (
@@ -396,12 +420,44 @@ export default function ScheduleDetailPage() {
                 {schedule.isModified && ' （変更済み）'}
               </dd>
             </div>
-            {schedule.memo && (
-              <div className="sm:col-span-2">
-                <dt className="font-medium text-gray-500">備考</dt>
-                <dd className="whitespace-pre-wrap">{schedule.memo}</dd>
-              </div>
-            )}
+            <div className="sm:col-span-2">
+              <dt className="font-medium text-gray-500">備考</dt>
+              <dd className="whitespace-pre-wrap">
+                {!editingMemo ? (
+                  <span className="flex items-center gap-2">
+                    {schedule.memo?.trim() || 'なし'}
+                    {schedule.isActive && !schedule.isCompleted && (
+                      <button
+                        onClick={() => {
+                          setNewMemo(schedule.memo ?? '');
+                          setEditingMemo(true);
+                        }}
+                        className="text-xs text-blue-600 hover:underline"
+                      >
+                        変更
+                      </button>
+                    )}
+                  </span>
+                ) : (
+                  <div className="mt-1 space-y-1">
+                    <textarea
+                      value={newMemo}
+                      onChange={(e) => setNewMemo(e.target.value)}
+                      rows={3}
+                      className="w-full rounded border px-2 py-1 text-sm"
+                    />
+                    <div className="flex gap-2">
+                      <button onClick={() => saveMemo(newMemo)} className="rounded bg-blue-600 px-2 py-1 text-xs text-white">
+                        保存
+                      </button>
+                      <button onClick={() => setEditingMemo(false)} className="text-xs text-gray-500">
+                        取消
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </dd>
+            </div>
           </dl>
         </section>
 

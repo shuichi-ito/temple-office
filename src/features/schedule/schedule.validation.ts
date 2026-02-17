@@ -23,7 +23,7 @@ export const scheduleEditSchema = z.object({
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, '時刻は HH:mm 形式で入力してください')
     .nullable()
     .optional(),
-  memo: z.string().trim().optional(),
+  memo: z.string().trim().nullable().optional(),
 });
 
 export type ScheduleEditFormData = z.infer<typeof scheduleEditSchema>;

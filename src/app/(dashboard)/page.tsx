@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 type ScheduleItem = {
@@ -46,6 +47,7 @@ export default function DashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const router = useRouter();
   const today = new Date();
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -59,7 +61,6 @@ export default function DashboardPage() {
       {/* 今日・明日のスケジュール */}
       <section className="mt-6">
         <div className="flex items-center gap-2">
-          <CalendarIcon />
           <h2 className="text-lg font-semibold">今日・明日のスケジュール</h2>
           <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-500">{dateRangeStr}</span>
         </div>
@@ -84,23 +85,20 @@ export default function DashboardPage() {
                   const dateObj = new Date(s.scheduledDate);
                   const isToday = dateObj.toDateString() === today.toDateString();
                   return (
-                    <tr key={s.id} className="transition-colors hover:bg-gray-50">
+                    <tr
+                      key={s.id}
+                      className="cursor-pointer transition-colors hover:bg-gray-50"
+                      onClick={() => router.push(`/schedule/${s.id}`)}
+                    >
                       <td className="w-16 py-3 pl-4 pr-2">
                         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${isToday ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'}`}>
                           {isToday ? '今日' : '明日'}
                         </span>
                       </td>
-                      <td className="w-24 px-2 py-3">
-                        <span className="rounded bg-gray-50 px-1.5 py-0.5 text-xs text-gray-500">
-                          {scheduleTypeLabels[s.scheduleType] || s.scheduleType}
-                        </span>
+                      <td className="px-2 py-3 font-medium">
+                        {s.label}
                       </td>
                       <td className="px-2 py-3">
-                        <Link href={`/schedule/${s.id}`} className="font-medium hover:text-blue-600 hover:underline">
-                          {s.label}
-                        </Link>
-                      </td>
-                      <td className="px-2 py-3 text-gray-400">
                         {s.parishioner && (
                           <>
                             {s.parishioner.familyName}

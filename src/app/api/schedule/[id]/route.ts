@@ -57,6 +57,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const schedule = await editSchedule(
       id,
       new Date(parsed.data.scheduledDate),
+      parsed.data.scheduledTime,
       parsed.data.memo,
       session.user.id
     );

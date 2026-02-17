@@ -172,6 +172,7 @@ export async function getSchedules(params: ScheduleSearchParams): Promise<Schedu
   return schedules.map((s) => ({
     id: s.id,
     scheduledDate: s.scheduledDate,
+    scheduledTime: s.scheduledTime,
     label: s.label,
     scheduleType: s.scheduleType,
     isActive: s.isActive,
@@ -205,6 +206,7 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
     id: schedule.id,
     templateId: schedule.templateId,
     scheduledDate: schedule.scheduledDate,
+    scheduledTime: schedule.scheduledTime,
     label: schedule.label,
     scheduleType: schedule.scheduleType,
     isActive: schedule.isActive,
@@ -237,10 +239,11 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
   };
 }
 
-/** スケジュール単一編集（日付変更 — isModified = true） */
+/** スケジュール単一編集（日付・時刻変更 — isModified = true） */
 export async function editSchedule(
   id: string,
   scheduledDate: Date,
+  scheduledTime: string | null | undefined,
   memo: string | undefined,
   userId: string
 ) {
@@ -252,8 +255,14 @@ export async function editSchedule(
     throw new Error('完了済みのスケジュールは変更できません');
   }
 
+  // scheduledTime: undefined → 変更なし、null → クリア、string → 設定
+  const timeUpdate = scheduledTime === undefined
+    ? {}
+    : { scheduledTime };
+
   return updateScheduleInRepo(id, {
     scheduledDate,
+    ...timeUpdate,
     memo: memo ?? schedule.memo ?? undefined,
     isModified: true,
     updatedBy: userId,

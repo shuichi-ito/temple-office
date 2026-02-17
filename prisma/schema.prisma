@@ -235,7 +235,8 @@ model Schedule {
 
   // スケジュール情報
   scheduleType         String    // "monthly" / "nenka" / "sevendays" / "hyakkaichi" / "custom"
-  scheduledDate        DateTime  // 予定日（JST、時刻を含む）
+  scheduledDate        DateTime  // 予定日（JST）
+  scheduledTime        String?   // 予定時刻（"HH:mm" 形式、null=未設定）
 
   // 表示用ラベル
   label                String    // 表示名（例：「初七」「二七」「月忌」「3回忌」）

@@ -9,6 +9,7 @@ type ScheduleDetail = {
   id: string;
   templateId: string | null;
   scheduledDate: string;
+  scheduledTime: string | null;
   label: string;
   scheduleType: string;
   isActive: boolean;
@@ -54,9 +55,11 @@ export default function ScheduleDetailPage() {
   const [completeMemo, setCompleteMemo] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // 日付編集
+  // 日付・時刻編集
   const [editingDate, setEditingDate] = useState(false);
   const [newDate, setNewDate] = useState('');
+  const [newTime, setNewTime] = useState('');
+  const [editingTime, setEditingTime] = useState(false);
 
   useEffect(() => {
     fetch(`/api/schedule/${id}`)
@@ -127,13 +130,12 @@ export default function ScheduleDetailPage() {
     }
   };
 
-  const handleDateEdit = async () => {
-    if (!newDate) return;
+  const saveDate = async (date: string) => {
     try {
       const res = await fetch(`/api/schedule/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scheduledDate: newDate }),
+        body: JSON.stringify({ scheduledDate: date }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -145,6 +147,117 @@ export default function ScheduleDetailPage() {
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
     }
+  };
+
+  const handleDateEdit = async () => {
+    if (!newDate) return;
+    // 同じ日付なら変更なし
+    if (newDate === schedule!.scheduledDate.split('T')[0]) {
+      setEditingDate(false);
+      return;
+    }
+
+    // ダブルブッキングチェック: 変更先日付の同時刻に有効なスケジュールがあるか検索
+    // 時刻未設定の場合はチェック不要（時刻が重複しないため）
+    const currentTime = schedule!.scheduledTime;
+    if (currentTime) try {
+      const params = new URLSearchParams({ from: newDate, to: newDate, isActive: 'true' });
+      const res = await fetch(`/api/schedule?${params}`);
+      if (res.ok) {
+        const data = await res.json();
+        type ConflictSchedule = {
+          id: string;
+          scheduledTime: string | null;
+          isCompleted: boolean;
+          label: string;
+          parishioner: { familyName: string; givenName: string | null } | null;
+        };
+        const conflicts = (data.schedules as ConflictSchedule[]).filter(
+          (s) => s.id !== id && s.scheduledTime === currentTime && !s.isCompleted
+        );
+        if (conflicts.length > 0) {
+          const names = conflicts.map((s) => {
+            const name = s.parishioner
+              ? `${s.parishioner.familyName}${s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}`
+              : '';
+            return `${s.label}${name ? `（${name}）` : ''}`;
+          }).join('、');
+          const timeLabel = currentTime ? ` ${currentTime}` : '';
+          if (!confirm(`${newDate}${timeLabel} に既に予定があります:\n${names}\n\nこのまま保存しますか？`)) {
+            return;
+          }
+        }
+      }
+    } catch {
+      // チェック失敗時は保存を続行（チェックはベストエフォート）
+    }
+
+    await saveDate(newDate);
+  };
+
+  const saveTime = async (time: string | null) => {
+    try {
+      const res = await fetch(`/api/schedule/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scheduledDate: schedule!.scheduledDate.split('T')[0],
+          scheduledTime: time,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '更新に失敗しました');
+      }
+      setEditingTime(false);
+      showToast(time ? '時刻を設定しました' : '時刻をクリアしました');
+      window.location.reload();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラー', 'error');
+    }
+  };
+
+  const handleTimeSave = async (time: string | null) => {
+    // 時刻クリアの場合はチェック不要
+    if (!time) {
+      await saveTime(time);
+      return;
+    }
+
+    // ダブルブッキングチェック: 同日・同時刻の有効なスケジュールを検索
+    try {
+      const dateStr = schedule!.scheduledDate.split('T')[0];
+      const params = new URLSearchParams({ from: dateStr, to: dateStr, isActive: 'true' });
+      const res = await fetch(`/api/schedule?${params}`);
+      if (res.ok) {
+        const data = await res.json();
+        type ConflictSchedule = {
+          id: string;
+          scheduledTime: string | null;
+          isCompleted: boolean;
+          label: string;
+          parishioner: { familyName: string; givenName: string | null } | null;
+        };
+        const conflicts = (data.schedules as ConflictSchedule[]).filter(
+          (s) => s.id !== id && s.scheduledTime === time && !s.isCompleted
+        );
+        if (conflicts.length > 0) {
+          const names = conflicts.map((s) => {
+            const name = s.parishioner
+              ? `${s.parishioner.familyName}${s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}`
+              : '';
+            return `${s.label}${name ? `（${name}）` : ''}`;
+          }).join('、');
+          if (!confirm(`同日 ${time} に既に予定があります:\n${names}\n\nこのまま保存しますか？`)) {
+            return;
+          }
+        }
+      }
+    } catch {
+      // チェック失敗時は保存を続行（チェックはベストエフォート）
+    }
+
+    await saveTime(time);
   };
 
   if (loading) return <p className="text-gray-500">読み込み中...</p>;
@@ -220,6 +333,47 @@ export default function ScheduleDetailPage() {
                     保存
                   </button>
                   <button onClick={() => setEditingDate(false)} className="text-xs text-gray-500">
+                    取消
+                  </button>
+                </div>
+              )}
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">時刻</dt>
+              <dd className="flex items-center gap-2">
+                {schedule.scheduledTime ?? '未設定'}
+                {schedule.isActive && !schedule.isCompleted && !editingTime && (
+                  <button
+                    onClick={() => {
+                      setNewTime(schedule.scheduledTime ?? '');
+                      setEditingTime(true);
+                    }}
+                    className="text-xs text-blue-600 hover:underline"
+                  >
+                    {schedule.scheduledTime ? '変更' : '設定'}
+                  </button>
+                )}
+              </dd>
+              {editingTime && (
+                <div className="mt-1 flex gap-2">
+                  <input
+                    type="time"
+                    value={newTime}
+                    onChange={(e) => setNewTime(e.target.value)}
+                    className="rounded border px-2 py-1 text-sm"
+                  />
+                  <button onClick={() => handleTimeSave(newTime || null)} className="rounded bg-blue-600 px-2 py-1 text-xs text-white">
+                    保存
+                  </button>
+                  {schedule.scheduledTime && (
+                    <button
+                      onClick={() => handleTimeSave(null)}
+                      className="text-xs text-red-500 hover:underline"
+                    >
+                      クリア
+                    </button>
+                  )}
+                  <button onClick={() => setEditingTime(false)} className="text-xs text-gray-500">
                     取消
                   </button>
                 </div>

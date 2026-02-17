@@ -47,7 +47,11 @@
       "Bash(netstat:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(npx prisma db execute:*)",
+      "Bash(npx prisma migrate diff:*)",
+      "Bash(npx prisma migrate deploy:*)",
+      "Bash(git diff:*)"
     ]
   }
 }

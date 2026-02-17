@@ -68,6 +68,7 @@ export type ScheduleSearchParams = {
 export type ScheduleListItem = {
   id: string;
   scheduledDate: Date;
+  scheduledTime: string | null;
   label: string;
   scheduleType: string;
   isActive: boolean;
@@ -90,6 +91,7 @@ export type ScheduleDetail = {
   id: string;
   templateId: string | null;
   scheduledDate: Date;
+  scheduledTime: string | null;
   label: string;
   scheduleType: string;
   isActive: boolean;

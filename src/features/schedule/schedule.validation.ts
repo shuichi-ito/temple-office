@@ -16,9 +16,13 @@ export const scheduleSearchSchema = z.object({
 
 export type ScheduleSearchFormData = z.infer<typeof scheduleSearchSchema>;
 
-/** スケジュール単一編集（日付変更） */
+/** スケジュール単一編集（日付・時刻変更） */
 export const scheduleEditSchema = z.object({
   scheduledDate: z.string().trim().min(1, '予定日を入力してください'),
+  scheduledTime: z.string().trim()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, '時刻は HH:mm 形式で入力してください')
+    .nullable()
+    .optional(),
   memo: z.string().trim().optional(),
 });
 

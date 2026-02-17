@@ -7,6 +7,7 @@ import { PostcardTemplate } from '@/components/PostcardTemplate';
 type ScheduleItem = {
   id: string;
   scheduledDate: string;
+  scheduledTime: string | null;
   label: string;
   scheduleType: string;
   isActive: boolean;
@@ -18,6 +19,7 @@ type ScheduleItem = {
 type ScheduleDetail = {
   id: string;
   scheduledDate: string;
+  scheduledTime: string | null;
   label: string;
   parishioner: {
     id: string; familyName: string; givenName: string | null;
@@ -41,6 +43,7 @@ type PostcardData = {
   deceasedBuddhistName: string;
   nenkaLabel: string;
   scheduledDate: string;
+  scheduledTime?: string | null;
   templeName: string;
   templeAddress: string;
   templePhone: string;
@@ -162,6 +165,7 @@ export default function SchedulePrintPage() {
           deceasedBuddhistName: d.deceased!.buddhistName,
           nenkaLabel: d.label,
           scheduledDate: d.scheduledDate,
+          scheduledTime: d.scheduledTime,
           templeName: temple.name,
           templeAddress: temple.address ?? '',
           templePhone: temple.phoneNumber ?? '',

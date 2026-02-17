@@ -7,6 +7,7 @@ import Link from 'next/link';
 type ScheduleItem = {
   id: string;
   scheduledDate: string;
+  scheduledTime: string | null;
   label: string;
   scheduleType: string;
   isCompleted: boolean;
@@ -97,6 +98,9 @@ export default function DashboardPage() {
                       </td>
                       <td className="px-2 py-3 font-medium">
                         {s.label}
+                        {s.scheduledTime && (
+                          <span className="ml-1 text-xs font-normal text-gray-500">{s.scheduledTime}</span>
+                        )}
                       </td>
                       <td className="px-2 py-3">
                         {s.parishioner && (

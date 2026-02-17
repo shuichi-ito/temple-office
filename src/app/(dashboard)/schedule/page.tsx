@@ -9,6 +9,7 @@ import type { View } from 'react-big-calendar';
 type ScheduleItem = {
   id: string;
   scheduledDate: string;
+  scheduledTime: string | null;
   label: string;
   scheduleType: string;
   isActive: boolean;
@@ -232,7 +233,12 @@ export default function ScheduleListPage() {
                 <tbody>
                   {schedules.map((s) => (
                     <tr key={s.id} className="border-b hover:bg-gray-50">
-                      <td className="px-4 py-3">{formatDate(s.scheduledDate)}</td>
+                      <td className="px-4 py-3">
+                        {formatDate(s.scheduledDate)}
+                        {s.scheduledTime && (
+                          <span className="ml-1 text-gray-500">{s.scheduledTime}</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-gray-600">
                         {scheduleTypeLabels[s.scheduleType] || s.scheduleType}
                       </td>

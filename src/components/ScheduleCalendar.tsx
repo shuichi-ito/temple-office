@@ -38,6 +38,7 @@ type ScheduleEvent = {
 type ScheduleItem = {
   id: string;
   scheduledDate: string;
+  scheduledTime: string | null;
   label: string;
   scheduleType: string;
   isActive: boolean;
@@ -83,7 +84,8 @@ export function ScheduleCalendar({
         const parishionerName = s.parishioner
           ? `${s.parishioner.familyName}${s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}`
           : '';
-        const title = parishionerName ? `${parishionerName} ${s.label}` : s.label;
+        const timePrefix = s.scheduledTime ? `${s.scheduledTime} ` : '';
+        const title = parishionerName ? `${timePrefix}${parishionerName} ${s.label}` : `${timePrefix}${s.label}`;
 
         return {
           id: s.id,

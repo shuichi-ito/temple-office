@@ -1,6 +1,6 @@
 'use client';
 
-import { formatDateKanji, toKanjiNenkaLabel } from '@/lib/kanji-number';
+import { formatDateTimeKanji, toKanjiNenkaLabel } from '@/lib/kanji-number';
 
 /**
  * 法要案内ハガキテンプレート（PRD 4.8.2）
@@ -19,6 +19,7 @@ type PostcardData = {
   deceasedBuddhistName: string;
   nenkaLabel: string; // 例: 3回忌
   scheduledDate: string;
+  scheduledTime?: string | null; // 予定時刻（"HH:mm"、null=未設定）
   // 寺院情報
   templeName: string;
   templeAddress: string;
@@ -117,7 +118,7 @@ export function PostcardTemplate({ postcards }: Props) {
                 <div style={{ margin: '0 0 2mm' }}>
                   <p style={{ margin: '0 0 1mm' }}>法名　{card.deceasedBuddhistName}</p>
                   <p style={{ margin: '0 0 1mm' }}>年回　{kanjiNenka}</p>
-                  <p style={{ margin: '0 0 1mm' }}>日時　{formatDateKanji(card.scheduledDate)}</p>
+                  <p style={{ margin: '0 0 1mm' }}>日時　{formatDateTimeKanji(card.scheduledDate, card.scheduledTime)}</p>
                 </div>
 
                 <p style={{ marginTop: 'auto' }}>合掌</p>

@@ -118,6 +118,7 @@ export async function updateSchedule(
   id: string,
   data: {
     scheduledDate?: Date;
+    scheduledTime?: string | null;
     isActive?: boolean;
     isCompleted?: boolean;
     completedAt?: Date;

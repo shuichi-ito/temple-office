@@ -46,6 +46,21 @@ export function formatDateKanji(dateStr: string): string {
 }
 
 /**
+ * 日時を縦書き用漢数字フォーマットに変換（時刻あり）
+ * 例: ("2026-03-15", "14:30") → "二〇二六年三月十五日　十四時三十分"
+ * 例: ("2026-03-15", "10:00") → "二〇二六年三月十五日　十時"
+ * 例: ("2026-03-15", null)    → "二〇二六年三月十五日"
+ */
+export function formatDateTimeKanji(dateStr: string, time?: string | null): string {
+  const dateKanji = formatDateKanji(dateStr);
+  if (!time) return dateKanji;
+  const [h, m] = time.split(':').map(Number);
+  const hourKanji = toKanjiWithPlace(h);
+  const minuteKanji = m === 0 ? '' : toKanjiWithPlace(m) + '分';
+  return `${dateKanji}　${hourKanji}時${minuteKanji}`;
+}
+
+/**
  * 年回ラベルの数字を漢数字に変換
  * 例: "3回忌" → "三回忌", "33回忌" → "三十三回忌"
  */

@@ -416,7 +416,8 @@ model Schedule {
 
   // スケジュール情報
   scheduleType          String    // "monthly" / "nenka" / "sevendays" / "hyakkaichi" / "custom"
-  scheduledDate         DateTime  // 予定日（JST、時刻を含む）
+  scheduledDate         DateTime  // 予定日（JST）
+  scheduledTime         String?   // 予定時刻（"HH:mm" 形式、null=未設定。自動生成時は null）
 
   // 表示用ラベル
   label                 String    // 表示名（例：「初七」「二七」「月忌」「3回忌」）
@@ -992,7 +993,7 @@ model PasswordResetToken {
 - **リスト形式**（デフォルト）
 - 今日と明日の予定を表示
 - 1件ごとに以下を表示:
-  - 日付
+  - 日付（予定時刻が設定済みの場合は時刻も併記）
   - 門徒名
   - 種別ラベル（「月忌」「初七」「3回忌」等）
   - 完了ステータス
@@ -1018,6 +1019,7 @@ model PasswordResetToken {
 - 門徒情報（名前、住所）
 - 故人情報（法名、命日、墓の場所へのGoogleマップリンク）※該当する場合
 - 予定日
+- 予定時刻（設定済みの場合のみ。未設定なら「未設定」と表示）
 - 種別ラベル
 - 完了ステータス
 - 紐づくお布施記録（ある場合）
@@ -1025,6 +1027,7 @@ model PasswordResetToken {
 
 **アクション**:
 - 予定日変更（1回のみ / 指定日以降すべて）
+- 予定時刻の設定・変更・クリア（`<input type="time">` で HH:mm を入力。クリアすると null に戻る）
 - キャンセル（`isActive = false`）
 - 完了（→ お布施記録作成画面へ）
 
@@ -1279,7 +1282,7 @@ model PasswordResetToken {
 
 **ハガキ内容**:
 - 通信面・宛名面ともに **縦書き**（`writing-mode: vertical-rl`）で表示
-- 日付・年回は漢数字で表示（例: 二〇二六年三月十五日、三回忌）
+- 日付・年回は漢数字で表示（例: 二〇二六年三月十五日、三回忌）。予定時刻（`scheduledTime`）が設定済みの場合は日時として表示（例: 二〇二六年三月十五日　十四時三十分）
 - 宛名面:
   - 門徒の住所（`Parishioner.address`）— 縦書き右側
   - 門徒名（`Parishioner.familyName` + `Parishioner.givenName`）＋「様」— 縦書き中央

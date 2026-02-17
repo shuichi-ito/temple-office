@@ -1,8 +1,8 @@
 // 年度締め一覧 API（PRD 4.7.3）
 import { NextResponse } from 'next/server';
 import { requireAuth, handleError } from '@/lib/api-utils';
+import { canCloseFiscalYear } from '@/lib/role';
 import {
-  canCloseFiscalYear,
   getFiscalYearClosings,
 } from '@/features/fiscal-year/fiscal-year.service';
 

@@ -19,18 +19,6 @@ import {
   countActiveManagersByTemple,
 } from './user.repository';
 
-// ─── 権限チェック ───
-
-/** ユーザー一覧閲覧権限: manager（PRD 4.10.1） */
-export function canViewUsers(role: string): boolean {
-  return role === 'manager';
-}
-
-/** ユーザー編集権限: manager（PRD 4.10.2） */
-export function canEditUsers(role: string): boolean {
-  return role === 'manager';
-}
-
 // ─── ユーザー CRUD ───
 
 /** ユーザー一覧取得 */

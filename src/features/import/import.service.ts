@@ -5,11 +5,6 @@ import {
   restoreTableData,
 } from './import.repository';
 
-/** 復元実行権限（PRD 6.2.3: 管理者のみ） */
-export function canRestore(role: string): boolean {
-  return role === 'manager';
-}
-
 /** 復元可能テーブル一覧を返す */
 export function listRestorableTables(): string[] {
   return getRestorableTableNames();

@@ -1,8 +1,8 @@
 // スケジュールキャンセル API（PRD 4.5.2）
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, handleError } from '@/lib/api-utils';
+import { canEditSchedule } from '@/lib/role';
 import {
-  canEditSchedule,
   cancelSchedule,
 } from '@/features/schedule/schedule.service';
 

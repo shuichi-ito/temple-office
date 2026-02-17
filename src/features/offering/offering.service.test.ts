@@ -4,7 +4,7 @@ import {
   canViewOffering,
   canEditOffering,
   canManageOfferingType,
-} from './offering.service';
+} from '@/lib/role';
 
 describe('offering.service 権限チェック', () => {
   describe('canViewOffering', () => {

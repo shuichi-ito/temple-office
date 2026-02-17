@@ -2,9 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { createOfferingTypeSchema } from '@/features/offering';
+import { canViewOffering, canManageOfferingType } from '@/lib/role';
 import {
-  canViewOffering,
-  canManageOfferingType,
   getOfferingTypes,
   registerOfferingType,
 } from '@/features/offering/offering.service';

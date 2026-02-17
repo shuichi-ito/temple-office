@@ -10,11 +10,6 @@ import {
   countActiveUsersByTemple,
 } from './temple.repository';
 
-/** 権限チェック: 寺院管理が許可されているか（PRD 4.2 — 管理者のみ） */
-export function canManageTemple(role: string): boolean {
-  return role === 'manager';
-}
-
 /** 寺院一覧取得 */
 export async function getTemples(params: TempleSearchParams) {
   return findTemples(params);

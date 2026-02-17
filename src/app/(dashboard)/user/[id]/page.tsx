@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { ROLE_LABELS, ROLE_BADGE_STYLES, type Role } from '@/lib/role';
 
 type UserDetail = {
   id: string;
@@ -38,12 +39,6 @@ type Permission = {
   canViewUser: boolean;
   canEditUser: boolean;
   canDeleteUser: boolean;
-};
-
-const roleLabels: Record<string, string> = {
-  manager: '管理者',
-  staff: 'スタッフ',
-  viewer: '閲覧者',
 };
 
 // 権限グループ定義（PRD 4.10.3）
@@ -268,14 +263,10 @@ export default function UserDetailPage() {
                 <dd>
                   <span
                     className={`rounded px-2 py-0.5 text-xs ${
-                      user.role === 'manager'
-                        ? 'bg-blue-100 text-blue-700'
-                        : user.role === 'staff'
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-gray-100 text-gray-700'
+                      ROLE_BADGE_STYLES[user.role as Role] ?? 'bg-gray-100 text-gray-700'
                     }`}
                   >
-                    {roleLabels[user.role] || user.role}
+                    {ROLE_LABELS[user.role as Role] ?? user.role}
                   </span>
                 </dd>
               </div>

@@ -2,8 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { permissionSchema } from '@/features/user';
+import { canEditUsers } from '@/lib/role';
 import {
-  canEditUsers,
   getUserPermission,
   updateUserPermission,
 } from '@/features/user/user.service';

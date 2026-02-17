@@ -8,12 +8,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
 import { updateUserSchema, type UpdateUserFormData } from '@/features/user';
 import { useToast } from '@/components/Toast';
-
-const roleLabels: Record<string, string> = {
-  manager: '管理者',
-  staff: 'スタッフ',
-  viewer: '閲覧者',
-};
+import { ROLE_LABELS } from '@/lib/role';
 
 // ユーザー編集画面（PRD 4.10.4）
 export default function UserEditPage() {
@@ -146,7 +141,7 @@ export default function UserEditPage() {
                 {...register('role')}
                 className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
               >
-                {Object.entries(roleLabels).map(([value, label]) => (
+                {Object.entries(ROLE_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>

@@ -2,8 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { scheduleSearchSchema } from '@/features/schedule';
+import { canViewSchedule } from '@/lib/role';
 import {
-  canViewSchedule,
   getSchedules,
 } from '@/features/schedule/schedule.service';
 

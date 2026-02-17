@@ -7,13 +7,6 @@ import {
   findAllTempleIds,
 } from './export.repository';
 
-// ─── 権限チェック ───
-
-/** バックアップ実行権限（PRD 6.2.2: 管理者 / スタッフ） */
-export function canExecuteBackup(role: string): boolean {
-  return ['manager', 'staff'].includes(role);
-}
-
 // ─── CSV生成 ───
 
 /** 値をCSVフィールドとしてエスケープ */

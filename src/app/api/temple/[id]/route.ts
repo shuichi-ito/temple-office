@@ -2,8 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { updateTempleSchema } from '@/features/temple';
+import { canManageTemple } from '@/lib/role';
 import {
-  canManageTemple,
   getTempleById,
   editTemple,
   removeTemple,

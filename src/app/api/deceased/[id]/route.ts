@@ -2,11 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { updateDeceasedSchema } from '@/features/deceased';
-import {
-  canViewParishioner,
-  canEditParishioner,
-  getParishionerById,
-} from '@/features/parishioner/parishioner.service';
+import { canViewParishioner, canEditParishioner } from '@/lib/role';
+import { getParishionerById } from '@/features/parishioner/parishioner.service';
 import {
   getDeceasedById,
   editDeceased,

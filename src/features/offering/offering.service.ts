@@ -31,23 +31,6 @@ import {
   aggregateOfferingsByParishioner,
 } from './offering.repository';
 
-// ─── 権限チェック ───
-
-/** お布施閲覧権限: 全ロール */
-export function canViewOffering(role: string): boolean {
-  return ['manager', 'staff', 'viewer'].includes(role);
-}
-
-/** お布施編集権限: 管理者 / スタッフ */
-export function canEditOffering(role: string): boolean {
-  return ['manager', 'staff'].includes(role);
-}
-
-/** お布施種別管理権限: 管理者（PRD 4.6.1） */
-export function canManageOfferingType(role: string): boolean {
-  return role === 'manager';
-}
-
 // ─── お布施種別 ───
 
 /** お布施種別一覧取得 */

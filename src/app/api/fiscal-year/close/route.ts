@@ -2,8 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { closeFiscalYearSchema } from '@/features/fiscal-year';
+import { canCloseFiscalYear } from '@/lib/role';
 import {
-  canCloseFiscalYear,
   closeFiscalYear,
 } from '@/features/fiscal-year/fiscal-year.service';
 

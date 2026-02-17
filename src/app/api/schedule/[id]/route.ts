@@ -2,9 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { scheduleEditSchema } from '@/features/schedule';
+import { canViewSchedule, canEditSchedule } from '@/lib/role';
 import {
-  canViewSchedule,
-  canEditSchedule,
   getScheduleById,
   editSchedule,
 } from '@/features/schedule/schedule.service';

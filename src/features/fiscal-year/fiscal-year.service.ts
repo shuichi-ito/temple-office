@@ -9,13 +9,6 @@ import {
   aggregateOfferingsByFiscalYear,
 } from './fiscal-year.repository';
 
-// ─── 権限チェック ───
-
-/** 年度締め権限: 管理者のみ（PRD 4.7.1） */
-export function canCloseFiscalYear(role: string): boolean {
-  return role === 'manager';
-}
-
 // ─── 年度締め一覧 ───
 
 /**

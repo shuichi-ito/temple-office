@@ -124,6 +124,14 @@
 - 備考は常に表示する（条件付きレンダリング `{xxx.memo && ...}` にしない）
 - 備考が空・null・スペースのみの場合は「なし」と表示する（`{xxx.memo?.trim() || 'なし'}`）
 
+### 権限チェックの一元管理（src/lib/role.ts）
+- 権限チェック関数（`canViewParishioner` 等）は `src/lib/role.ts` に一元定義する。各 service ファイルに個別定義しない
+- `PERMISSION_MAP` がどのロールがどの権限を持つかの **唯一の定義**。新しい権限を追加する場合はここに1行追加する
+- 新しいロールを追加する場合は `ROLES` 配列・`ROLE_LABELS`・`ROLE_BADGE_STYLES` に追加し、`PERMISSION_MAP` の各権限に必要に応じてロールを追加する
+- route.ts からの権限関数 import は `@/lib/role` から行う（`@/features/*/service` からではない）
+- UI でのロール表示ラベル・バッジスタイルも `@/lib/role` の `ROLE_LABELS` / `ROLE_BADGE_STYLES` を使う（ローカル定義しない）
+- `user.service.ts` の `user.role === 'manager'`（最後の管理者削除防止）はドメインロジックであり、権限チェックではないため `role.ts` の対象外
+
 ### route.ts の実装パターン（api-utils ヘルパー）
 - 新規 route.ts を作成する際は `src/lib/api-utils.ts` のヘルパー関数を使う。認証・バリデーション・エラー処理を直書きしない
 - **`requireAuth(permissionFn?)`**: セッション取得 + 権限チェック。未認証→401、権限なし→403 を返す

@@ -2,8 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { offeringStatsSchema } from '@/features/offering';
+import { canViewOffering } from '@/lib/role';
 import {
-  canViewOffering,
   getOfferingStats,
 } from '@/features/offering/offering.service';
 

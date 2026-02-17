@@ -2,9 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { createParishionerSchema } from '@/features/parishioner';
+import { canViewParishioner, canEditParishioner } from '@/lib/role';
 import {
-  canViewParishioner,
-  canEditParishioner,
   getParishioners,
   registerParishioner,
 } from '@/features/parishioner/parishioner.service';

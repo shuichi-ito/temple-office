@@ -1,8 +1,8 @@
 // 手動バックアップ実行 API（PRD 4.9.1, 6.2.2）
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, handleError } from '@/lib/api-utils';
+import { canExecuteBackup } from '@/lib/role';
 import {
-  canExecuteBackup,
   executeBackupAndSend,
   generateBackupZip,
 } from '@/features/export/export.service';

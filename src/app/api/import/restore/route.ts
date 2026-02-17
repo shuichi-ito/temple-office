@@ -1,8 +1,8 @@
 // データ復元 API（PRD 4.9.2）
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, handleError } from '@/lib/api-utils';
+import { canRestore } from '@/lib/role';
 import {
-  canRestore,
   validateBackupZip,
   executeRestore,
   listRestorableTables,

@@ -26,18 +26,6 @@ import {
   findMonthlyTemplateByParishionerId,
 } from './schedule.repository';
 
-// ─── 権限チェック（PRD: フェーズ1は role ベース） ───
-
-/** スケジュール閲覧権限: 全ロール */
-export function canViewSchedule(role: string): boolean {
-  return ['manager', 'staff', 'viewer'].includes(role);
-}
-
-/** スケジュール編集権限: 管理者 / スタッフ */
-export function canEditSchedule(role: string): boolean {
-  return ['manager', 'staff'].includes(role);
-}
-
 // ─── 日付ユーティリティ ───
 
 /**

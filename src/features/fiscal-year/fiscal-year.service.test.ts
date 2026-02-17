@@ -1,6 +1,6 @@
 // 年度締め Service 層テスト
 import { describe, it, expect } from 'vitest';
-import { canCloseFiscalYear } from './fiscal-year.service';
+import { canCloseFiscalYear } from '@/lib/role';
 
 describe('fiscal-year.service 権限チェック', () => {
   describe('canCloseFiscalYear', () => {

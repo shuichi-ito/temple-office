@@ -248,8 +248,17 @@ export default function ScheduleListPage() {
                           </Link>
                         ) : '—'}
                       </td>
-                      <td className="px-4 py-3 text-gray-600">
-                        {s.deceased ? s.deceased.secularName : '—'}
+                      <td className="px-4 py-3">
+                        {s.deceased && s.parishioner ? (
+                          <Link
+                            href={`/parishioner/${s.parishioner.id}/deceased/${s.deceased.id}`}
+                            className="text-blue-600 hover:underline"
+                          >
+                            {s.deceased.secularName}
+                          </Link>
+                        ) : s.deceased ? (
+                          s.deceased.secularName
+                        ) : '—'}
                       </td>
                       <td className="px-4 py-3">
                         {!s.isActive ? (

@@ -258,7 +258,12 @@ export default function OfferingStatsPage() {
                     {stats.byParishioner.map((p) => (
                       <tr key={p.parishionerId} className="border-b hover:bg-gray-50">
                         <td className="px-4 py-3">
-                          {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
+                          <Link
+                            href={`/parishioner/${p.parishionerId}`}
+                            className="text-blue-600 hover:underline"
+                          >
+                            {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
+                          </Link>
                         </td>
                         <td className="px-4 py-3 text-right">{p.count}件</td>
                         <td className="px-4 py-3 text-right">{formatAmount(p.totalAmount)}</td>

@@ -296,7 +296,18 @@ export default function ScheduleDetailPage() {
             <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
               <div>
                 <dt className="font-medium text-gray-500">俗名</dt>
-                <dd>{schedule.deceased.secularName}</dd>
+                <dd>
+                  {schedule.parishioner ? (
+                    <Link
+                      href={`/parishioner/${schedule.parishioner.id}/deceased/${schedule.deceased.id}`}
+                      className="text-blue-600 hover:underline"
+                    >
+                      {schedule.deceased.secularName}
+                    </Link>
+                  ) : (
+                    schedule.deceased.secularName
+                  )}
+                </dd>
               </div>
               <div>
                 <dt className="font-medium text-gray-500">法名</dt>

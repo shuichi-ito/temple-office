@@ -1278,21 +1278,23 @@ model PasswordResetToken {
 - 将来的に複数パターン対応可能な設計
 
 **ハガキ内容**:
+- 通信面・宛名面ともに **縦書き**（`writing-mode: vertical-rl`）で表示
+- 日付・年回は漢数字で表示（例: 二〇二六年三月十五日、三回忌）
 - 宛名面:
-  - 門徒の住所（`Parishioner.address`）
-  - 門徒名（`Parishioner.familyName` + `Parishioner.givenName`）
-- 通信面:
-  - 法要案内文
-  - 故人の法名
-  - 年回種別（例：「3回忌」）
-  - 法要日時（スケジュールの `scheduledDate`）
-  - 寺院名・住所・電話番号
+  - 門徒の住所（`Parishioner.address`）— 縦書き右側
+  - 門徒名（`Parishioner.familyName` + `Parishioner.givenName`）— 縦書き中央
+  - 差出人（寺院名・住所）— 縦書き左側
+- 通信面（3ゾーン構成）:
+  - タイトル「法要のご案内」— 横書き上部中央
+  - 本文（案内文→記→法名/年回/日時→合掌）— 縦書き
+  - 寺院情報（寺院名・住所・TEL）— 横書き下部
 
 **実装方法**:
 - **HTML/CSS + ブラウザ印刷**を採用
   - OSのフォントをそのまま使用するため日本語・旧字体・梵字等の特殊文字も確実に表示可能
   - CSSの `@media print` と `@page` でハガキサイズ（100mm × 148mm）を正確に指定
   - 余計なライブラリ不要でシンプル・確実
+  - 住所内の1〜2桁数字は `text-combine-upright: all` で横並び表示
 
 #### 4.8.3 印刷実行
 - ブラウザの印刷ダイアログを開く（`window.print()`）

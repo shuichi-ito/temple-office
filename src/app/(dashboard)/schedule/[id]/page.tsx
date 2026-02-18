@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { formatDate, formatDateWithOptions } from '@/lib/date-utils';
 
 type ScheduleDetail = {
   id: string;
@@ -293,7 +294,7 @@ export default function ScheduleDetailPage() {
     );
   }
 
-  const dateStr = new Date(schedule.scheduledDate).toLocaleDateString('ja-JP', {
+  const dateStr = formatDateWithOptions(schedule.scheduledDate, {
     year: 'numeric', month: 'long', day: 'numeric',
   });
 
@@ -415,7 +416,7 @@ export default function ScheduleDetailPage() {
               <dt className="font-medium text-gray-500">状態</dt>
               <dd>
                 {!schedule.isActive ? 'キャンセル済み'
-                  : schedule.isCompleted ? `完了（${schedule.completedAt ? new Date(schedule.completedAt).toLocaleDateString('ja-JP') : ''}）`
+                  : schedule.isCompleted ? `完了（${schedule.completedAt ? formatDate(schedule.completedAt) : ''}）`
                   : '予定'}
                 {schedule.isModified && ' （変更済み）'}
               </dd>
@@ -525,7 +526,7 @@ export default function ScheduleDetailPage() {
               </div>
               <div>
                 <dt className="font-medium text-gray-500">命日</dt>
-                <dd>{new Date(schedule.deceased.deathDate).toLocaleDateString('ja-JP')}</dd>
+                <dd>{formatDate(schedule.deceased.deathDate)}</dd>
               </div>
               {(schedule.deceased.graveAddress || schedule.deceased.graveCemeteryName) && (
                 <div>

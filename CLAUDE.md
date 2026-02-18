@@ -155,6 +155,13 @@
 - 認証不要のエンドポイント（setup, password-reset）では `requireAuth` を省略し、`validateBody` と `handleError` のみ使用する
 - `import { auth } from '@/lib/auth'` を route.ts で直接使わない（`requireAuth` 経由で使う）
 
+### 日付フォーマットの規約（タイムゾーン）
+- 日付・日時の表示には `src/lib/date-utils.ts` のユーティリティを使う。`toLocaleDateString('ja-JP')` / `toLocaleString('ja-JP')` を直接使わない（Vercel等UTC環境で9時間ずれるため）
+- `formatDate(date)`: 日付のみ（例: "2025/3/15"）
+- `formatDateTime(date)`: 日時（例: "2025/3/15 10:30:45"）
+- `formatDateWithOptions(date, options)`: オプション付き（年月表示等）
+- すべて `timeZone: 'Asia/Tokyo'` が自動付与される
+
 ### Vercelビルド時の注意
 - `useSearchParams()` を使うコンポーネントは必ず `<Suspense>` で囲む（ビルド時に Suspense 境界を要求するエラーが出る）
 - サードパーティSDK（Resend 等）をモジュールトップレベルで `new` しない。ビルド時に環境変数が未定義でクラッシュするため、遅延初期化パターン（関数内で初回呼び出し時に生成）を使う

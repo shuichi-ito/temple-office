@@ -6,6 +6,7 @@ import {
   findOwnerEmails,
   findAllTempleIds,
 } from './export.repository';
+import { formatDateWithOptions } from '@/lib/date-utils';
 
 // ─── CSV生成 ───
 
@@ -77,7 +78,7 @@ export async function executeBackupAndSend(templeId: string): Promise<{ sentTo: 
   const zipBuffer = await generateBackupZip(templeId);
 
   const today = new Date();
-  const dateLabel = today.toLocaleDateString('ja-JP', {
+  const dateLabel = formatDateWithOptions(today, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { formatDate } from '@/lib/date-utils';
 
 type ParishionerDetail = {
   id: string;
@@ -255,7 +256,7 @@ export default function ParishionerDetailPage() {
               {deceasedList.map((d) => {
                 const age = d.birthDate ? calculateAge(d.birthDate, d.deathDate) : null;
                 const mapUrl = getGraveMapUrl(d);
-                const deathDateStr = new Date(d.deathDate).toLocaleDateString('ja-JP');
+                const deathDateStr = formatDate(d.deathDate);
 
                 return (
                   <div
@@ -317,7 +318,7 @@ export default function ParishionerDetailPage() {
                 >
                   <span>
                     <span className="text-gray-500">
-                      {new Date(s.scheduledDate).toLocaleDateString('ja-JP')}
+                      {formatDate(s.scheduledDate)}
                     </span>
                     <span className="ml-3">{s.label}</span>
                   </span>
@@ -360,7 +361,7 @@ export default function ParishionerDetailPage() {
                 <tbody>
                   {offerings.slice(0, 10).map((o) => (
                     <tr key={o.id} className="border-b">
-                      <td className="px-3 py-2">{new Date(o.offeringDate).toLocaleDateString('ja-JP')}</td>
+                      <td className="px-3 py-2">{formatDate(o.offeringDate)}</td>
                       <td className="px-3 py-2 text-gray-600">{o.offeringType.name}</td>
                       <td className="px-3 py-2">
                         {o.amount !== null ? `${o.amount.toLocaleString('ja-JP')}円` : '—'}

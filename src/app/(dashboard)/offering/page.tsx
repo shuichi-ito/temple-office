@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { formatDate as formatDateJST } from '@/lib/date-utils';
 
 type OfferingItem = {
   id: string;
@@ -18,7 +19,7 @@ type OfferingItem = {
 type OfferingType = { id: string; name: string; code: string };
 
 function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('ja-JP');
+  return formatDateJST(dateStr);
 }
 
 function formatAmount(amount: number | null) {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { formatDate as formatDateJST } from '@/lib/date-utils';
 
 type ClosingItem = {
   fiscalYear: number;
@@ -24,7 +25,7 @@ function formatAmount(amount: number | null) {
 
 function formatDate(dateStr: string | null) {
   if (!dateStr) return '—';
-  return new Date(dateStr).toLocaleDateString('ja-JP');
+  return formatDateJST(dateStr);
 }
 
 // 年度締め管理画面（PRD 4.7, 5.2.11）— 管理者専用

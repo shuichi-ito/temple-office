@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
 import { ROLE_LABELS, ROLE_BADGE_STYLES, type Role } from '@/lib/role';
+import { formatDateTime } from '@/lib/date-utils';
 
 type UserDetail = {
   id: string;
@@ -288,17 +289,17 @@ export default function UserDetailPage() {
                 <dt className="font-medium text-gray-500">最終ログイン</dt>
                 <dd>
                   {user.lastLoginAt
-                    ? new Date(user.lastLoginAt).toLocaleString('ja-JP')
+                    ? formatDateTime(user.lastLoginAt)
                     : '未ログイン'}
                 </dd>
               </div>
               <div>
                 <dt className="font-medium text-gray-500">作成日時</dt>
-                <dd>{new Date(user.createdAt).toLocaleString('ja-JP')}</dd>
+                <dd>{formatDateTime(user.createdAt)}</dd>
               </div>
               <div>
                 <dt className="font-medium text-gray-500">更新日時</dt>
-                <dd>{new Date(user.updatedAt).toLocaleString('ja-JP')}</dd>
+                <dd>{formatDateTime(user.updatedAt)}</dd>
               </div>
               <div>
                 <dt className="font-medium text-gray-500">備考</dt>

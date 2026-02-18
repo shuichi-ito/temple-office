@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ROLE_LABELS, ROLE_BADGE_STYLES, type Role } from '@/lib/role';
+import { formatDate } from '@/lib/date-utils';
 
 type User = {
   id: string;
@@ -106,7 +107,7 @@ export default function UserListPage() {
                   </td>
                   <td className="px-4 py-3 text-gray-600">
                     {u.lastLoginAt
-                      ? new Date(u.lastLoginAt).toLocaleDateString('ja-JP')
+                      ? formatDate(u.lastLoginAt)
                       : '未ログイン'}
                   </td>
                   <td className="px-4 py-3">

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { formatDate } from '@/lib/date-utils';
 
 type OfferingDetail = {
   id: string;
@@ -94,7 +95,7 @@ export default function OfferingDetailPage() {
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="font-medium text-gray-500">日付</dt>
-            <dd>{new Date(offering.offeringDate).toLocaleDateString('ja-JP')}</dd>
+            <dd>{formatDate(offering.offeringDate)}</dd>
           </div>
           <div>
             <dt className="font-medium text-gray-500">種別</dt>
@@ -125,7 +126,7 @@ export default function OfferingDetailPage() {
               {offering.isCollected ? (
                 <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">
                   受領済み
-                  {offering.collectedAt && `（${new Date(offering.collectedAt).toLocaleDateString('ja-JP')}）`}
+                  {offering.collectedAt && `（${formatDate(offering.collectedAt)}）`}
                 </span>
               ) : (
                 <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未受領</span>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { formatDateWithOptions } from '@/lib/date-utils';
 
 type ScheduleItem = {
   id: string;
@@ -52,7 +53,7 @@ export default function DashboardPage() {
   const today = new Date();
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
-  const fmt = (d: Date) => d.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric' });
+  const fmt = (d: Date) => formatDateWithOptions(d, { month: 'long', day: 'numeric' });
   const dateRangeStr = `${fmt(today)}〜${fmt(tomorrow)}`;
 
   return (

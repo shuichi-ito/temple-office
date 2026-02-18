@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { formatDate } from '@/lib/date-utils';
 
 type NenkaSetting = {
   id: string;
@@ -131,9 +132,9 @@ export default function DeceasedDetailPage() {
     );
   }
 
-  const deathDateStr = new Date(deceased.deathDate).toLocaleDateString('ja-JP');
+  const deathDateStr = formatDate(deceased.deathDate);
   const birthDateStr = deceased.birthDate
-    ? new Date(deceased.birthDate).toLocaleDateString('ja-JP')
+    ? formatDate(deceased.birthDate)
     : null;
   const age = deceased.birthDate
     ? calculateAge(deceased.birthDate, deceased.deathDate)

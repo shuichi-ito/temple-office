@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ScheduleCalendar } from '@/components/ScheduleCalendar';
 import type { View } from 'react-big-calendar';
+import { formatDateWithOptions } from '@/lib/date-utils';
 
 type ScheduleItem = {
   id: string;
@@ -28,7 +29,7 @@ const scheduleTypeLabels: Record<string, string> = {
 };
 
 function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('ja-JP', {
+  return formatDateWithOptions(dateStr, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -110,7 +111,7 @@ export default function ScheduleListPage() {
     [router]
   );
 
-  const monthLabel = currentDate.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long' });
+  const monthLabel = formatDateWithOptions(currentDate, { year: 'numeric', month: 'long' });
 
   return (
     <>

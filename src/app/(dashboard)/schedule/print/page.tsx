@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { PostcardTemplate } from '@/components/PostcardTemplate';
+import { formatDateWithOptions } from '@/lib/date-utils';
 
 type ScheduleItem = {
   id: string;
@@ -50,7 +51,7 @@ type PostcardData = {
 };
 
 function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('ja-JP', {
+  return formatDateWithOptions(dateStr, {
     year: 'numeric', month: 'long', day: 'numeric',
   });
 }
@@ -189,7 +190,7 @@ export default function SchedulePrintPage() {
     window.print();
   }
 
-  const monthLabel = currentDate.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long' });
+  const monthLabel = formatDateWithOptions(currentDate, { year: 'numeric', month: 'long' });
 
   // プレビューモード
   if (previewMode) {

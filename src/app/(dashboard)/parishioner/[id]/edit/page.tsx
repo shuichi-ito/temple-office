@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
+import { toDateInputString } from '@/lib/date-utils';
 import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
 import { useToast } from '@/components/Toast';
 
@@ -141,7 +142,7 @@ export default function ParishionerEditPage() {
     // 月忌日が変更され、かつ月参りが有効な場合 → 確認ダイアログ表示
     if (isMemorialDayChanged(data) && data.monthlyMemorialDay) {
       pendingSubmitData.current = data;
-      setRescheduleFrom(new Date().toISOString().split('T')[0]);
+      setRescheduleFrom(toDateInputString());
       setShowRescheduleDialog(true);
       return;
     }

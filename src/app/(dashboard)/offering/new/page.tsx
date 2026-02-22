@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { toDateInputString } from '@/lib/date-utils';
 
 type OfferingType = { id: string; name: string };
 type ParishionerOption = { id: string; familyName: string; givenName: string | null };
@@ -21,7 +22,7 @@ export default function OfferingNewPage() {
   const [parishionerId, setParishionerId] = useState('');
   const [offeringTypeId, setOfferingTypeId] = useState('');
   const [amount, setAmount] = useState('');
-  const [offeringDate, setOfferingDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [offeringDate, setOfferingDate] = useState(() => toDateInputString());
   const [isCollected, setIsCollected] = useState(true);
   const [memo, setMemo] = useState('');
 

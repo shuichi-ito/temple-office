@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { PostcardTemplate } from '@/components/PostcardTemplate';
-import { formatDateWithOptions } from '@/lib/date-utils';
+import { formatDateWithOptions, toDateInputString } from '@/lib/date-utils';
 
 type ScheduleItem = {
   id: string;
@@ -84,8 +84,8 @@ export default function SchedulePrintPage() {
     const to = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
 
     const params = new URLSearchParams({
-      from: from.toISOString().split('T')[0],
-      to: to.toISOString().split('T')[0],
+      from: toDateInputString(from),
+      to: toDateInputString(to),
       scheduleType: 'nenka',
       isActive: 'true',
     });

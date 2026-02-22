@@ -1,6 +1,7 @@
 // 手動バックアップ実行 API（PRD 4.9.1, 6.2.2）
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, handleError } from '@/lib/api-utils';
+import { toDateInputString } from '@/lib/date-utils';
 import { canExecuteBackup } from '@/lib/role';
 import {
   executeBackupAndSend,
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
     const { session } = authResult;
 
     const zipBuffer = await generateBackupZip(session.user.templeId);
-    const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '');
+    const dateStr = toDateInputString().replace(/-/g, '');
     const filename = `backup_${dateStr}.zip`;
 
     return new NextResponse(new Uint8Array(zipBuffer), {

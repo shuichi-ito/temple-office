@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
+import { toDateInputString } from '@/lib/date-utils';
 import {
   createDeceasedSchema,
   type CreateDeceasedFormData,
@@ -29,7 +30,7 @@ export default function DeceasedEditPage() {
 
   // 再生成確認ダイアログ
   const [showRegenDialog, setShowRegenDialog] = useState(false);
-  const [effectiveFrom, setEffectiveFrom] = useState(() => new Date().toISOString().split('T')[0]);
+  const [effectiveFrom, setEffectiveFrom] = useState(() => toDateInputString());
   const pendingDataRef = useRef<CreateDeceasedFormData | null>(null);
 
   // 初期ロード時の年回設定を保持（変更検知用）

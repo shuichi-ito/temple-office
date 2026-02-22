@@ -23,3 +23,17 @@ export function formatDateWithOptions(
 ): string {
   return new Date(date).toLocaleDateString('ja-JP', { ...options, timeZone: JST });
 }
+
+/**
+ * HTML date input 用の yyyy-MM-dd 文字列を JST 基準で返す。
+ * toISOString() は UTC 変換で JST と最大9時間ずれるため使用禁止。
+ * 日付入力の初期値・API の from/to パラメータに使用する。
+ */
+export function toDateInputString(date: Date = new Date()): string {
+  return date.toLocaleDateString('ja-JP', {
+    timeZone: JST,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).replace(/\//g, '-');
+}

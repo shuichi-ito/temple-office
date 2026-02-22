@@ -6,7 +6,7 @@ import {
   findOwnerEmails,
   findAllTempleIds,
 } from './export.repository';
-import { formatDateWithOptions } from '@/lib/date-utils';
+import { formatDateWithOptions, toDateInputString } from '@/lib/date-utils';
 
 // ─── CSV生成 ───
 
@@ -43,7 +43,7 @@ function toCsv(rows: Record<string, unknown>[]): string {
  */
 export async function generateBackupZip(templeId: string): Promise<Buffer> {
   const tables = await fetchAllTablesForExport(templeId);
-  const dateStr = new Date().toISOString().split('T')[0].replace(/-/g, '');
+  const dateStr = toDateInputString().replace(/-/g, '');
 
   const zip = new JSZip();
 
@@ -83,7 +83,7 @@ export async function executeBackupAndSend(templeId: string): Promise<{ sentTo: 
     month: 'long',
     day: 'numeric',
   });
-  const dateStr = today.toISOString().split('T')[0].replace(/-/g, '');
+  const dateStr = toDateInputString(today).replace(/-/g, '');
   const filename = `backup_${dateStr}.zip`;
 
   // 各管理者に送信

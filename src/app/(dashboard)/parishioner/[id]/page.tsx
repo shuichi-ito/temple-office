@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
-import { formatDate } from '@/lib/date-utils';
+import { formatDate, toDateInputString } from '@/lib/date-utils';
 
 type ParishionerDetail = {
   id: string;
@@ -94,8 +94,8 @@ export default function ParishionerDetailPage() {
     const today = new Date();
     const oneYearLater = new Date(today);
     oneYearLater.setFullYear(oneYearLater.getFullYear() + 1);
-    const fromStr = today.toISOString().split('T')[0];
-    const toStr = oneYearLater.toISOString().split('T')[0];
+    const fromStr = toDateInputString(today);
+    const toStr = toDateInputString(oneYearLater);
 
     Promise.all([
       fetch(`/api/parishioner/${id}`).then(async (res) => {

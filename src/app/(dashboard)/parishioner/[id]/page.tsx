@@ -309,11 +309,11 @@ export default function ParishionerDetailPage() {
         {/* 今後のスケジュール */}
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">今後のスケジュール</h2>
-          {schedules.length === 0 ? (
-            <p className="text-sm text-gray-400">今後1年間の予定はありません</p>
-          ) : (
-            <div className="space-y-1">
-              {schedules.slice(0, 10).map((s) => (
+          <div className="space-y-1">
+            {schedules.length === 0 ? (
+              <p className="text-sm text-gray-400">今後1年間の予定はありません</p>
+            ) : (
+              schedules.slice(0, 10).map((s) => (
                 <Link
                   key={s.id}
                   href={`/schedule/${s.id}`}
@@ -331,17 +331,15 @@ export default function ParishionerDetailPage() {
                     <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">予定</span>
                   )}
                 </Link>
-              ))}
-              {schedules.length > 10 && (
-                <Link
-                  href={`/schedule?parishionerId=${id}`}
-                  className="block text-sm text-blue-600 hover:underline"
-                >
-                  すべてのスケジュールを表示（{schedules.length}件）
-                </Link>
-              )}
-            </div>
-          )}
+              ))
+            )}
+            <Link
+              href={`/schedule?parishionerId=${id}`}
+              className="block text-sm text-blue-600 hover:underline"
+            >
+              スケジュール一覧を見る →
+            </Link>
+          </div>
         </section>
 
         {/* お布施履歴 */}

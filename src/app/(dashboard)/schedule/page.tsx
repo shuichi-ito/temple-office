@@ -65,9 +65,9 @@ function getNextMonthEnd(date: Date): string {
   return toDateString(new Date(date.getFullYear(), date.getMonth() + 2, 0));
 }
 
-/** 来年の年末（12月31日）を yyyy-MM-dd で返す */
-function getNextYearEnd(date: Date): string {
-  return toDateString(new Date(date.getFullYear() + 1, 11, 31));
+/** 10年後の年末（12月31日）を yyyy-MM-dd で返す */
+function getTenYearsEnd(date: Date): string {
+  return toDateString(new Date(date.getFullYear() + 10, 11, 31));
 }
 
 // スケジュール一覧の実装（useSearchParams を使うため Suspense で囲む必要がある）
@@ -90,10 +90,10 @@ function ScheduleListContent() {
   // カレンダー用の月（カレンダー表示時のナビゲーションに使用）
   const [currentDate, setCurrentDate] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
 
-  // 期間フィルタ（門徒指定あり: 今日〜来年年末 / なし: 今日〜来月末）
+  // 期間フィルタ（門徒指定あり: 今日〜10年後年末 / なし: 今日〜来月末）
   const [fromDate, setFromDate] = useState(() => toDateString(now));
   const [toDate, setToDate] = useState(() =>
-    initialParishionerId ? getNextYearEnd(now) : getNextMonthEnd(now)
+    initialParishionerId ? getTenYearsEnd(now) : getNextMonthEnd(now)
   );
 
   // 門徒フィルタ

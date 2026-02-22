@@ -202,17 +202,20 @@ export default function ParishionerDetailPage() {
             <div>
               <dt className="font-medium text-gray-500">住所</dt>
               <dd>
-                {parishioner.postalCode && <span>〒{parishioner.postalCode} </span>}
-                {parishioner.address}
-                <br />
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parishioner.address)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
-                >
-                  Googleマップで開く
-                </a>
+                <div className="flex items-center gap-2">
+                  <span>
+                    {parishioner.postalCode && <span>〒{parishioner.postalCode} </span>}
+                    {parishioner.address}
+                  </span>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parishioner.address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
+                  >
+                    地図
+                  </a>
+                </div>
               </dd>
             </div>
             <div>
@@ -279,12 +282,6 @@ export default function ParishionerDetailPage() {
                       )}
                     </div>
                     <div className="flex gap-2">
-                      <Link
-                        href={`/parishioner/${id}/deceased/${d.id}`}
-                        className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
-                      >
-                        詳細
-                      </Link>
                       {mapUrl && (
                         <a
                           href={mapUrl}
@@ -295,6 +292,12 @@ export default function ParishionerDetailPage() {
                           地図
                         </a>
                       )}
+                      <Link
+                        href={`/parishioner/${id}/deceased/${d.id}`}
+                        className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
+                      >
+                        詳細
+                      </Link>
                     </div>
                   </div>
                 );

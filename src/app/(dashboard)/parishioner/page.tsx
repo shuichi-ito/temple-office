@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import Link from 'next/link';
 import { toHiragana, isKatakana } from 'wanakana';
 
@@ -148,27 +148,33 @@ export default function ParishionerListPage() {
       ) : error ? null : parishioners.length === 0 ? (
         <p className="mt-6 text-gray-500">門徒が登録されていません</p>
       ) : (
-        <div className="mt-4 space-y-6">
-          {grouped.map(({ group, items }) => (
-            <div key={group}>
-              <h2 className="mb-2 border-b pb-1 text-sm font-semibold text-gray-700">
-                【{group}】
-              </h2>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-2 font-medium">姓名</th>
-                      <th className="px-4 py-2 font-medium">住所</th>
-                      <th className="px-4 py-2 font-medium">電話番号</th>
-                      <th className="px-4 py-2 font-medium">月忌日</th>
-                      <th className="px-4 py-2 font-medium">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {items.map((p) => (
-                      <tr key={p.id} className="border-b hover:bg-gray-50">
-                        <td className="px-4 py-3">
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-2 font-medium">姓名</th>
+                <th className="px-4 py-2 font-medium">住所</th>
+                <th className="px-4 py-2 font-medium">電話番号</th>
+                <th className="px-4 py-2 font-medium">月忌日</th>
+                <th className="px-4 py-2 font-medium">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {grouped.map(({ group, items }) => (
+                <Fragment key={group}>
+                  {/* 五十音グループ見出し行 */}
+                  <tr className="bg-gray-50">
+                    <td
+                      colSpan={5}
+                      className="border-b border-t px-4 py-1 text-xs font-semibold text-gray-700"
+                    >
+                      【{group}】
+                    </td>
+                  </tr>
+                  {items.map((p) => (
+                    <tr key={p.id} className="border-b hover:bg-gray-50">
+                      <td className="px-4 py-3">
+                        <Link href={`/parishioner/${p.id}`} className="text-blue-600 hover:underline">
                           <div>
                             {p.familyName}
                             {p.givenName ? ` ${p.givenName}` : ''}
@@ -182,41 +188,41 @@ export default function ParishionerListPage() {
                             {p.familyNameKana}
                             {p.givenNameKana ? ` ${p.givenNameKana}` : ''}
                           </div>
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">{p.address}</td>
-                        <td className="px-4 py-3 text-gray-600">{p.phoneNumber || '—'}</td>
-                        <td className="px-4 py-3">
-                          {p.monthlyMemorialDay
-                            ? `毎月${p.monthlyMemorialDay}日${p.monthlyVisitEnabled ? '' : '（無効）'}`
-                            : 'なし'}
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex gap-2">
-                            <Link
-                              href={`/parishioner/${p.id}`}
-                              className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">{p.address}</td>
+                      <td className="px-4 py-3 text-gray-600">{p.phoneNumber || '—'}</td>
+                      <td className="px-4 py-3">
+                        {p.monthlyMemorialDay
+                          ? `毎月${p.monthlyMemorialDay}日${p.monthlyVisitEnabled ? '' : '（無効）'}`
+                          : 'なし'}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex gap-2">
+                          {p.address && (
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
                             >
-                              詳細
-                            </Link>
-                            {p.address && (
-                              <a
-                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
-                              >
-                                地図
-                              </a>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ))}
+                              地図
+                            </a>
+                          )}
+                          <Link
+                            href={`/parishioner/${p.id}`}
+                            className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
+                          >
+                            詳細
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </>

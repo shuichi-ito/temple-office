@@ -19,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen">
       <DashboardHeader userName={session.user.name ?? ''} />
-      <main className="p-4 md:p-6">{children}</main>
+      <main className="p-4 pb-10 md:p-6 md:pb-12">{children}</main>
     </div>
   );
 }

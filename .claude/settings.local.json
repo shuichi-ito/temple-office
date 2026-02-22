@@ -53,7 +53,8 @@
       "Bash(npx prisma migrate deploy:*)",
       "Bash(git diff:*)",
       "WebSearch",
-      "Bash(npx kill-port:*)"
+      "Bash(npx kill-port:*)",
+      "Bash(npx prisma db seed:*)"
     ]
   }
 }

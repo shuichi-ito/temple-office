@@ -337,7 +337,7 @@ export default function ParishionerDetailPage() {
               href={`/schedule?parishionerId=${id}`}
               className="block text-sm text-blue-600 hover:underline"
             >
-              スケジュール一覧を見る →
+              スケジュール一覧を見る
             </Link>
           </div>
         </section>

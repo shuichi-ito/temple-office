@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ScheduleCalendar } from '@/components/ScheduleCalendar';
 import type { View } from 'react-big-calendar';
 import { formatDateWithOptions } from '@/lib/date-utils';
@@ -18,6 +18,12 @@ type ScheduleItem = {
   isModified: boolean;
   parishioner: { id: string; familyName: string; givenName: string | null } | null;
   deceased: { id: string; secularName: string; buddhistName: string } | null;
+};
+
+type ParishionerOption = {
+  id: string;
+  familyName: string;
+  givenName: string | null;
 };
 
 const scheduleTypeLabels: Record<string, string> = {
@@ -36,9 +42,43 @@ function formatDate(dateStr: string) {
   });
 }
 
-// スケジュール一覧画面（PRD 4.5.1, 5.2.7）
-export default function ScheduleListPage() {
+/** Date を yyyy-MM-dd 文字列に変換（ローカル時刻基準。toISOString はUTC変換で日付がずれるため使わない） */
+function toDateString(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** 指定月の初日を yyyy-MM-dd で返す */
+function getMonthStart(date: Date): string {
+  return toDateString(new Date(date.getFullYear(), date.getMonth(), 1));
+}
+
+/** 指定月の末日を yyyy-MM-dd で返す */
+function getMonthEnd(date: Date): string {
+  return toDateString(new Date(date.getFullYear(), date.getMonth() + 1, 0));
+}
+
+/** 来月の末日を yyyy-MM-dd で返す */
+function getNextMonthEnd(date: Date): string {
+  return toDateString(new Date(date.getFullYear(), date.getMonth() + 2, 0));
+}
+
+/** 来年の年末（12月31日）を yyyy-MM-dd で返す */
+function getNextYearEnd(date: Date): string {
+  return toDateString(new Date(date.getFullYear() + 1, 11, 31));
+}
+
+// スケジュール一覧の実装（useSearchParams を使うため Suspense で囲む必要がある）
+function ScheduleListContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // URLパラメータから初期値を決定
+  const initialParishionerId = searchParams.get('parishionerId') ?? '';
+  const now = new Date();
+
   const [schedules, setSchedules] = useState<ScheduleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -47,31 +87,43 @@ export default function ScheduleListPage() {
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [calendarView, setCalendarView] = useState<View>('month');
 
-  // 月ナビゲーション
-  const [currentDate, setCurrentDate] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
+  // カレンダー用の月（カレンダー表示時のナビゲーションに使用）
+  const [currentDate, setCurrentDate] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
 
-  // フィルタ
+  // 期間フィルタ（門徒指定あり: 今日〜来年年末 / なし: 今日〜来月末）
+  const [fromDate, setFromDate] = useState(() => toDateString(now));
+  const [toDate, setToDate] = useState(() =>
+    initialParishionerId ? getNextYearEnd(now) : getNextMonthEnd(now)
+  );
+
+  // 門徒フィルタ
+  const [parishionerId, setParishionerId] = useState(initialParishionerId);
+  const [parishioners, setParishioners] = useState<ParishionerOption[]>([]);
+
+  // その他フィルタ
   const [scheduleType, setScheduleType] = useState('');
   const [showCompleted, setShowCompleted] = useState(true);
   const [showCancelled, setShowCancelled] = useState(false);
+
+  // 門徒一覧を取得（セレクトボックス用）
+  useEffect(() => {
+    fetch('/api/parishioner')
+      .then((res) => (res.ok ? res.json() : { parishioners: [] }))
+      .then((data) => setParishioners(data.parishioners ?? []));
+  }, []);
 
   const fetchSchedules = useCallback(async () => {
     setLoading(true);
     setError('');
 
-    const from = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-    const to = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
-
     const params = new URLSearchParams({
-      from: from.toISOString().split('T')[0],
-      to: to.toISOString().split('T')[0],
+      from: fromDate,
+      to: toDate,
     });
     if (scheduleType) params.set('scheduleType', scheduleType);
     if (!showCompleted) params.set('isCompleted', 'false');
     if (!showCancelled) params.set('isActive', 'true');
+    if (parishionerId) params.set('parishionerId', parishionerId);
 
     try {
       const res = await fetch(`/api/schedule?${params}`);
@@ -86,22 +138,18 @@ export default function ScheduleListPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentDate, scheduleType, showCompleted, showCancelled]);
+  }, [fromDate, toDate, scheduleType, showCompleted, showCancelled, parishionerId]);
 
   useEffect(() => {
     fetchSchedules();
   }, [fetchSchedules]);
 
-  const prevMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
-  const nextMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
-  const thisMonth = () => {
-    const now = new Date();
-    setCurrentDate(new Date(now.getFullYear(), now.getMonth(), 1));
-  };
-
-  // カレンダーのナビゲーション連動
+  // カレンダーのナビゲーション連動（カレンダー操作時は期間も当月に合わせる）
   const handleCalendarNavigate = useCallback((date: Date) => {
-    setCurrentDate(new Date(date.getFullYear(), date.getMonth(), 1));
+    const newDate = new Date(date.getFullYear(), date.getMonth(), 1);
+    setCurrentDate(newDate);
+    setFromDate(getMonthStart(newDate));
+    setToDate(getMonthEnd(newDate));
   }, []);
 
   const handleSelectEvent = useCallback(
@@ -110,8 +158,6 @@ export default function ScheduleListPage() {
     },
     [router]
   );
-
-  const monthLabel = formatDateWithOptions(currentDate, { year: 'numeric', month: 'long' });
 
   return (
     <>
@@ -138,24 +184,43 @@ export default function ScheduleListPage() {
         )}
       </div>
 
-      {/* リスト表示の場合のみ月ナビゲーション表示（カレンダーは内蔵ナビ使用） */}
+      {/* 期間指定（リスト表示時のみ表示。カレンダーは内蔵ナビを使用） */}
       {viewMode === 'list' && (
-        <div className="mt-4 flex items-center gap-3">
-          <button onClick={prevMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-50">
-            前月
-          </button>
-          <button onClick={thisMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-50">
-            今月
-          </button>
-          <button onClick={nextMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-50">
-            翌月
-          </button>
-          <span className="text-lg font-semibold">{monthLabel}</span>
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-medium text-gray-600">期間:</span>
+          <input
+            type="date"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            className="rounded border px-2 py-1"
+          />
+          <span className="text-gray-500">〜</span>
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            className="rounded border px-2 py-1"
+          />
         </div>
       )}
 
       {/* フィルタ */}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        {/* 門徒絞り込み */}
+        <select
+          value={parishionerId}
+          onChange={(e) => setParishionerId(e.target.value)}
+          className="rounded border px-2 py-1"
+        >
+          <option value="">すべての門徒</option>
+          {parishioners.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
+            </option>
+          ))}
+        </select>
+
+        {/* 種別 */}
         <select
           value={scheduleType}
           onChange={(e) => setScheduleType(e.target.value)}
@@ -168,6 +233,7 @@ export default function ScheduleListPage() {
           <option value="hyakkaichi">百箇日</option>
           <option value="custom">その他</option>
         </select>
+
         <label className="flex items-center gap-1">
           <input
             type="checkbox"
@@ -216,7 +282,7 @@ export default function ScheduleListPage() {
           {loading ? (
             <p className="mt-6 text-gray-500">読み込み中...</p>
           ) : error ? null : schedules.length === 0 ? (
-            <p className="mt-6 text-gray-500">この月のスケジュールはありません</p>
+            <p className="mt-6 text-gray-500">指定期間のスケジュールはありません</p>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-sm">
@@ -296,5 +362,15 @@ export default function ScheduleListPage() {
         </>
       )}
     </>
+  );
+}
+
+// スケジュール一覧画面（PRD 4.5.1, 5.2.7）
+// useSearchParams を使うため Suspense でラップ（CLAUDE.md: Vercelビルド時の注意）
+export default function ScheduleListPage() {
+  return (
+    <Suspense fallback={<p className="mt-6 text-gray-500">読み込み中...</p>}>
+      <ScheduleListContent />
+    </Suspense>
   );
 }

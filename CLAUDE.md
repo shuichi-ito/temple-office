@@ -167,6 +167,10 @@
 - `formatDateTime(date)`: 日時（例: "2025/3/15 10:30:45"）
 - `formatDateWithOptions(date, options)`: オプション付き（年月表示等）
 - すべて `timeZone: 'Asia/Tokyo'` が自動付与される
+- **API側で「今日」「今月」等の日付境界を計算する場合**も `date-utils.ts` のユーティリティを使う。`new Date(now.getFullYear(), now.getMonth(), now.getDate())` はサーバーのシステムTZに依存し、Vercel（UTC）で9時間ずれるため使用禁止
+- `getJSTTodayStart(now?)`: JST基準の「今日 00:00:00」（UTC の Date として返す）
+- `getJSTMonthStart(now?)`: JST基準の「今月1日 00:00:00」
+- `getJSTMonthEnd(now?)`: JST基準の「今月末日 23:59:59」
 
 ### Vercelビルド時の注意
 - `useSearchParams()` を使うコンポーネントは必ず `<Suspense>` で囲む（ビルド時に Suspense 境界を要求するエラーが出る）

@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate, toDateInputString } from '@/lib/date-utils';
 
 type ParishionerDetail = {
@@ -169,9 +171,7 @@ export default function ParishionerDetailPage() {
 
   return (
     <>
-      <Link href="/parishioner" className="text-sm text-blue-600 hover:underline">
-        ← 門徒一覧に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/parishioner/[id]', { id })} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">門徒詳細: {fullName} 様</h1>
         <div className="flex gap-2">

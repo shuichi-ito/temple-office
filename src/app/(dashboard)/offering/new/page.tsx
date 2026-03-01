@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { toDateInputString } from '@/lib/date-utils';
 
 type OfferingType = { id: string; name: string };
@@ -73,9 +75,7 @@ export default function OfferingNewPage() {
 
   return (
     <>
-      <Link href="/offering" className="text-sm text-blue-600 hover:underline">
-        ← お布施記録一覧に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/offering/new')} />
       <h1 className="mt-2 text-2xl font-bold">お布施記録 手動登録</h1>
 
       <div className="mt-6 max-w-lg">

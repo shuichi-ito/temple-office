@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ROLE_LABELS, ROLE_BADGE_STYLES, type Role } from '@/lib/role';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate } from '@/lib/date-utils';
 
 type User = {
@@ -57,9 +59,7 @@ export default function UserListPage() {
 
   return (
     <>
-      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
-        ← 設定に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/user')} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">ユーザー一覧</h1>
         {!error && (

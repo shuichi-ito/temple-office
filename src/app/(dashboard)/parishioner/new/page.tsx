@@ -3,9 +3,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
@@ -117,9 +118,7 @@ export default function ParishionerNewPage() {
 
   return (
     <>
-      <Link href="/parishioner" className="text-sm text-blue-600 hover:underline">
-        ← 門徒一覧に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/parishioner/new')} />
       <h1 className="mt-2 text-2xl font-bold">門徒登録</h1>
 
       <div className="mt-6 max-w-lg">

@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 type OfferingType = { id: string; name: string };
 
@@ -82,9 +84,7 @@ export default function OfferingEditPage() {
 
   return (
     <>
-      <Link href={`/offering/${id}`} className="text-sm text-blue-600 hover:underline">
-        ← お布施記録詳細に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/offering/[id]/edit', { id })} />
       <h1 className="mt-2 text-2xl font-bold">お布施記録編集</h1>
 
       <div className="mt-6 max-w-lg">

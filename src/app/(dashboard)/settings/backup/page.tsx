@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 // バックアップ管理画面（PRD 4.9.1, 6.2）
 export default function BackupPage() {
@@ -38,9 +39,7 @@ export default function BackupPage() {
 
   return (
     <>
-      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
-        ← 設定に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/settings/backup')} />
       <h1 className="mt-2 text-2xl font-bold">バックアップ</h1>
 
       <div className="mt-6 space-y-6">

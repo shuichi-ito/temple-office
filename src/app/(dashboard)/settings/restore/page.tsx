@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import Link from 'next/link';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 type RestoreResult = {
   table: string;
@@ -144,9 +145,7 @@ export default function RestorePage() {
 
   return (
     <>
-      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
-        ← 設定に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/settings/restore')} />
       <h1 className="mt-2 text-2xl font-bold">データ復元</h1>
       <p className="mt-2 text-sm text-gray-600">
         バックアップZIPファイルからデータを復元します。選択したテーブルの現在のデータはすべて削除され、バックアップファイルの内容に置き換わります。

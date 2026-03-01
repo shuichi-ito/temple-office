@@ -1,12 +1,13 @@
 import Link from 'next/link';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 // 設定メニュー画面（PRD 5.1: Dashboard → Settings）
 export default function SettingsPage() {
   return (
     <>
-      <Link href="/" className="text-sm text-blue-600 hover:underline">
-        ← ダッシュボードに戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/settings')}
+      />
       <h1 className="mt-2 text-2xl font-bold">設定</h1>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

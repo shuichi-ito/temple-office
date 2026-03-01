@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 type StatsByType = {
   offeringTypeId: string;
@@ -95,9 +97,7 @@ export default function OfferingStatsPage() {
 
   return (
     <>
-      <Link href="/offering" className="text-sm text-blue-600 hover:underline">
-        ← お布施記録一覧に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/offering/stats')} />
       <h1 className="mt-2 text-2xl font-bold">お布施集計</h1>
 
       {/* 期間選択 */}

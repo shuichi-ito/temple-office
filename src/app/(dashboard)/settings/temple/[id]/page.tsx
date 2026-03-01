@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDateTime } from '@/lib/date-utils';
 
 type TempleDetail = {
@@ -76,9 +78,7 @@ export default function TempleDetailPage() {
   if (error || !temple) {
     return (
       <>
-        <Link href="/settings/temple" className="text-sm text-blue-600 hover:underline">
-          ← 寺院一覧に戻る
-        </Link>
+        <Breadcrumb items={buildBreadcrumbs('/settings/temple')} />
         <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
           {error || '寺院が見つかりません'}
         </div>
@@ -88,9 +88,7 @@ export default function TempleDetailPage() {
 
   return (
     <>
-      <Link href="/settings/temple" className="text-sm text-blue-600 hover:underline">
-        ← 寺院一覧に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/settings/temple/[id]', { id })} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">寺院詳細: {temple.name}</h1>
         <div className="flex gap-2">

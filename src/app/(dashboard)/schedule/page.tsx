@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { ScheduleCalendar } from '@/components/ScheduleCalendar';
 import type { View } from 'react-big-calendar';
 import { formatDateWithOptions } from '@/lib/date-utils';
@@ -161,9 +163,7 @@ function ScheduleListContent() {
 
   return (
     <>
-      <Link href="/" className="text-sm text-blue-600 hover:underline">
-        ← ダッシュボードに戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/schedule')} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">スケジュール</h1>
         {!error && (

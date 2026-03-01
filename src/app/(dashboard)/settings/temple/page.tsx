@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 type Temple = {
   id: string;
@@ -57,9 +59,7 @@ export default function TempleListPage() {
 
   return (
     <>
-      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
-        ← 設定に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/settings/temple')} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">寺院一覧</h1>
         {!error && (

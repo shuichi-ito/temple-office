@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 type OfferingType = {
   id: string;
@@ -178,9 +179,7 @@ export default function OfferingTypeManagePage() {
 
   return (
     <>
-      <Link href="/settings" className="text-sm text-blue-600 hover:underline">
-        ← 設定に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/settings/offering-type')} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">お布施種別管理</h1>
         {!editing && !error && (

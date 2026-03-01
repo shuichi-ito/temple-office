@@ -3,9 +3,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { toDateInputString } from '@/lib/date-utils';
 import {
   createDeceasedSchema,
@@ -223,12 +224,7 @@ export default function DeceasedEditPage() {
 
   return (
     <>
-      <Link
-        href={`/parishioner/${parishionerId}/deceased/${deceasedId}`}
-        className="text-sm text-blue-600 hover:underline"
-      >
-        ← 故人詳細に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/parishioner/[id]/deceased/[deceasedId]/edit', { id: parishionerId, deceasedId })} />
       <h1 className="mt-2 text-2xl font-bold">故人編集</h1>
 
       <div className="mt-6 max-w-lg">

@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate } from '@/lib/date-utils';
 
 type OfferingDetail = {
@@ -70,9 +72,7 @@ export default function OfferingDetailPage() {
 
   return (
     <>
-      <Link href="/offering" className="text-sm text-blue-600 hover:underline">
-        ← お布施記録一覧に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/offering/[id]', { id })} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">お布施記録詳細</h1>
         <div className="flex gap-2">

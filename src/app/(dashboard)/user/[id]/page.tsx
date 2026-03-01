@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { ROLE_LABELS, ROLE_BADGE_STYLES, type Role } from '@/lib/role';
 import { formatDateTime } from '@/lib/date-utils';
 
@@ -202,9 +204,7 @@ export default function UserDetailPage() {
 
   return (
     <>
-      <Link href="/user" className="text-sm text-blue-600 hover:underline">
-        ← ユーザー一覧に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/user/[id]', { id })} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">ユーザー詳細: {user.name}</h1>
         <div className="flex gap-2">

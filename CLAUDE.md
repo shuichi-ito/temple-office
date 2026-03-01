@@ -113,6 +113,12 @@
 - **門徒の `monthlyVisitEnabled` トグル**: OFF→ON でテンプレートがなければ新規作成、ON→OFF で既存テンプレートの `effectiveUntil` を設定
 - **門徒削除時のスケジュールカウント**: 非月参りDBスケジュール数 + 有効な月参りテンプレート数の合計でチェック（仮想月参りはDBにないため）
 
+### パンくずリストの実装ルール
+- パンくずリストのラベルは `src/lib/breadcrumb-config.ts` の `ROUTE_LABELS` で一元管理する。各ページにラベルをベタ書きしない
+- **新しい画面を追加する場合**: `ROUTE_LABELS` にルートパターン（例: `'/example/[id]': '例詳細'`）を追加し、ページ側では `buildBreadcrumbs(routePattern, params)` を使用する
+- **ラベルを変更する場合**: `breadcrumb-config.ts` の `ROUTE_LABELS` の該当1行のみ修正する（全ページに自動反映）
+- URL階層とパンくず階層が異なるルート（例: `/user` は URL上ルート直下だがパンくず上は「設定」の子）は、`getRouteChain()` 内の特殊ケースとして処理する
+
 ### 新規ファイル作成時のお手本
 - 新しい feature ディレクトリ: `src/features/parishioner/` を参考にする
 - 新しい API route: `src/app/api/parishioner/[id]/route.ts` を参考にする

@@ -3,6 +3,8 @@
 import { useState, useEffect, Fragment } from 'react';
 import Link from 'next/link';
 import { toHiragana, isKatakana } from 'wanakana';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 type Parishioner = {
   id: string;
@@ -186,9 +188,7 @@ export default function ParishionerListPage() {
 
   return (
     <>
-      <Link href="/" className="text-sm text-blue-600 hover:underline">
-        ← ダッシュボードに戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/parishioner')} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">門徒一覧</h1>
         {!error && (

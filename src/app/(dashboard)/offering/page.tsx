@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { formatDate as formatDateJST } from '@/lib/date-utils';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
 type OfferingItem = {
   id: string;
@@ -83,9 +85,7 @@ export default function OfferingListPage() {
 
   return (
     <>
-      <Link href="/" className="text-sm text-blue-600 hover:underline">
-        ← ダッシュボードに戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/offering')} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">お布施記録</h1>
         {!error && (

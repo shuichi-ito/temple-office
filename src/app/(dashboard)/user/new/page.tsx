@@ -3,9 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
+import { Breadcrumb } from '@/components/Breadcrumb';
+import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { createUserSchema, type CreateUserFormData } from '@/features/user';
 import { useToast } from '@/components/Toast';
 
@@ -76,9 +77,7 @@ export default function UserNewPage() {
 
   return (
     <>
-      <Link href="/user" className="text-sm text-blue-600 hover:underline">
-        ← ユーザー一覧に戻る
-      </Link>
+      <Breadcrumb items={buildBreadcrumbs('/user/new')} />
       <h1 className="mt-2 text-2xl font-bold">ユーザー登録</h1>
 
       <div className="mt-6 max-w-lg">

@@ -42,7 +42,7 @@ export async function fetchAllTablesForExport(templeId: string) {
     ),
     // Schedule
     prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-      `SELECT id, "templateId", "templeId", "parishionerId", "deceasedId", "scheduleType", "scheduledDate", label, "isActive", "isCompleted", "completedAt", "isModified", "offeringId", memo, "createdAt", "createdBy", "updatedAt", "updatedBy", "deletedAt", "deletedBy" FROM schedules WHERE "templeId" = $1`,
+      `SELECT id, "templateId", "templeId", "parishionerId", "deceasedId", "scheduleType", "scheduledDate", "scheduledTime", label, "isActive", "isCompleted", "completedAt", "isModified", "exceptionType", "originalDate", "offeringId", memo, "createdAt", "createdBy", "updatedAt", "updatedBy", "deletedAt", "deletedBy" FROM schedules WHERE "templeId" = $1`,
       templeId
     ),
     // OfferingType（全寺院共通マスタ）

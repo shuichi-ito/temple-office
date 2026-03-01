@@ -15,9 +15,11 @@ import {
   type ScheduleSearchParams,
   type ScheduleListItem,
   type ScheduleDetail,
+  type VirtualSchedule,
 } from './schedule.types';
 import {
   createScheduleTemplate,
+  updateScheduleTemplate,
   createManySchedules,
   findSchedulesByDateRange,
   findScheduleById as findScheduleByIdFromRepo,
@@ -25,6 +27,11 @@ import {
   softDeleteFutureSchedules,
   findNenkaTemplatesByDeceasedId,
   findMonthlyTemplateByParishionerId,
+  findScheduleTemplateById,
+  findMonthlyTemplatesForRange,
+  findMonthlyRecordsByTemplateIds,
+  findExceptionByOriginalDate,
+  createSingleSchedule,
 } from './schedule.repository';
 
 // ─── 日付ユーティリティ ───
@@ -36,10 +43,10 @@ import {
  */
 export function adjustDateForMonth(year: number, month: number, day: number): Date {
   // month は 1-based（1=1月）で受け取る
-  // Date コンストラクタの month は 0-based
-  const lastDayOfMonth = new Date(year, month, 0).getDate(); // month を渡すと前月末日
+  // UTC で日付を生成する（ローカルTZに依存しない。Vercel=UTC / ローカル=JST で同じ結果になる）
+  const lastDayOfMonth = new Date(Date.UTC(year, month, 0)).getUTCDate(); // month を渡すと前月末日
   const actualDay = Math.min(day, lastDayOfMonth);
-  return new Date(year, month - 1, actualDay);
+  return new Date(Date.UTC(year, month - 1, actualDay));
 }
 
 /**
@@ -87,9 +94,9 @@ export function generateNenkaSchedules(
   deathDate: Date,
   nenkaSettings: NenkaSettingInput[]
 ): GeneratedSchedule[] {
-  const deathYear = deathDate.getFullYear();
-  const deathMonth = deathDate.getMonth() + 1; // 1-based
-  const deathDay = deathDate.getDate();
+  const deathYear = deathDate.getUTCFullYear();
+  const deathMonth = deathDate.getUTCMonth() + 1; // 1-based
+  const deathDay = deathDate.getUTCDate();
 
   const results: GeneratedSchedule[] = [];
 
@@ -113,31 +120,89 @@ export function generateNenkaSchedules(
   return results;
 }
 
+// ─── 月参り仮想スケジュール（ルール＋例外パターン） ───
+
 /**
- * 月参りスケジュールを生成（PRD 4.5.5）
- * startDate の月から years 年分（デフォルト50年）、毎月 day 日のスケジュール
- * day が月の末日を超える場合は月末日に補正
+ * テンプレートのルールから日付範囲内の仮想月参りスケジュールを計算する
+ * DBには保存せず、毎回動的に生成する
  */
-export function generateMonthlySchedules(
-  startDate: Date,
-  day: number,
-  years: number = 50
-): GeneratedSchedule[] {
-  const startYear = startDate.getFullYear();
-  const startMonth = startDate.getMonth() + 1; // 1-based
-  const endYear = startYear + years;
-  const schedules: GeneratedSchedule[] = [];
+export function computeVirtualMonthlySchedules(
+  template: {
+    id: string;
+    templeId: string;
+    parishionerId: string | null;
+    repeatDay: number | null;
+    effectiveFrom: Date;
+    effectiveUntil: Date | null;
+    parishioner: {
+      id: string;
+      familyName: string;
+      givenName: string | null;
+      address: string;
+      phoneNumber: string | null;
+    } | null;
+  },
+  from: Date,
+  to: Date
+): VirtualSchedule[] {
+  if (!template.repeatDay) return [];
 
-  let currentYear = startYear;
-  let currentMonth = startMonth;
+  const results: VirtualSchedule[] = [];
+  const day = template.repeatDay;
 
-  while (currentYear < endYear || (currentYear === endYear && currentMonth <= startMonth - 1)) {
+  // effectiveFrom と from の大きい方を開始点とする
+  const rangeStart = template.effectiveFrom > from ? template.effectiveFrom : from;
+  // effectiveUntil と to の小さい方を終了点とする
+  const rangeEnd = template.effectiveUntil
+    ? (template.effectiveUntil < to ? template.effectiveUntil : to)
+    : to;
+
+  if (rangeStart > rangeEnd) return [];
+
+  // 開始月から終了月まで月単位でイテレート（UTC基準で年月を取得）
+  let currentYear = rangeStart.getUTCFullYear();
+  let currentMonth = rangeStart.getUTCMonth() + 1; // 1-based
+
+  const endYear = rangeEnd.getUTCFullYear();
+  const endMonth = rangeEnd.getUTCMonth() + 1;
+
+  while (
+    currentYear < endYear ||
+    (currentYear === endYear && currentMonth <= endMonth)
+  ) {
     const scheduledDate = adjustDateForMonth(currentYear, currentMonth, day);
-    schedules.push({
-      scheduledDate,
-      label: '月忌',
-      scheduleType: 'monthly' as const,
-    });
+
+    // 日付が範囲内にあるかチェック
+    if (scheduledDate >= rangeStart && scheduledDate <= rangeEnd) {
+      const mm = String(currentMonth).padStart(2, '0');
+      const virtualId = `virtual-${template.id}-${currentYear}-${mm}`;
+      const now = new Date();
+
+      results.push({
+        id: virtualId,
+        templateId: template.id,
+        templeId: template.templeId,
+        parishionerId: template.parishionerId,
+        deceasedId: null,
+        scheduledDate,
+        scheduledTime: null,
+        label: '月忌',
+        scheduleType: 'monthly',
+        isActive: true,
+        isCompleted: false,
+        completedAt: null,
+        isModified: false,
+        exceptionType: null,
+        originalDate: null,
+        offeringId: null,
+        memo: null,
+        isVirtual: true,
+        parishioner: template.parishioner,
+        deceased: null,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
 
     // 次の月へ
     currentMonth++;
@@ -145,47 +210,377 @@ export function generateMonthlySchedules(
       currentMonth = 1;
       currentYear++;
     }
-
-    // 50年分の上限チェック
-    if (currentYear > endYear) break;
   }
 
-  return schedules;
+  return results;
 }
 
-// ─── スケジュール管理（CRUD — Phase 2-4 で API と接続） ───
+/**
+ * 仮想スケジュールとDB上の実レコード（完了済み＋例外）をマージする
+ * - 完了レコード → 仮想を実レコードで置き換え
+ * - CANCELLED例外 → isActive=false のレコードとして含める
+ * - RESCHEDULED例外 → 変更後のレコードで置き換え
+ * - DB実レコードの scheduledDate が範囲内だが originalDate が範囲外のものも追加
+ */
+export function mergeVirtualWithExceptions(
+  virtualSchedules: VirtualSchedule[],
+  dbRecords: Array<{
+    id: string;
+    templateId: string | null;
+    scheduledDate: Date;
+    scheduledTime: string | null;
+    label: string;
+    scheduleType: string;
+    isActive: boolean;
+    isCompleted: boolean;
+    completedAt: Date | null;
+    isModified: boolean;
+    exceptionType: string | null;
+    originalDate: Date | null;
+    offeringId: string | null;
+    memo: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    parishioner: { id: string; familyName: string; givenName: string | null } | null;
+    deceased: { id: string; secularName: string; buddhistName: string } | null;
+  }>
+): ScheduleListItem[] {
+  // DBレコードを originalDate（なければ scheduledDate）でMap化
+  // キー: "templateId-yyyy-mm-dd" 形式
+  const dbByOriginalDate = new Map<string, typeof dbRecords[number]>();
+  const extraRecords: typeof dbRecords[number][] = [];
 
-/** スケジュール一覧取得 */
+  for (const rec of dbRecords) {
+    const keyDate = rec.originalDate ?? rec.scheduledDate;
+    const key = `${rec.templateId}-${keyDate.getUTCFullYear()}-${keyDate.getUTCMonth()}-${keyDate.getUTCDate()}`;
+    dbByOriginalDate.set(key, rec);
+
+    // RESCHEDULED例外で originalDate が仮想の範囲外にある場合、追加で含める
+    if (rec.exceptionType === 'RESCHEDULED' && rec.originalDate) {
+      const origKey = `${rec.templateId}-${rec.originalDate.getUTCFullYear()}-${rec.originalDate.getUTCMonth()}-${rec.originalDate.getUTCDate()}`;
+      const schedKey = `${rec.templateId}-${rec.scheduledDate.getUTCFullYear()}-${rec.scheduledDate.getUTCMonth()}-${rec.scheduledDate.getUTCDate()}`;
+      // originalDate で既にマッチする仮想がなく、scheduledDate が範囲内の場合
+      if (origKey !== schedKey) {
+        extraRecords.push(rec);
+      }
+    }
+  }
+
+  const results: ScheduleListItem[] = [];
+  const processedDbIds = new Set<string>();
+
+  for (const vs of virtualSchedules) {
+    const keyDate = vs.scheduledDate;
+    const key = `${vs.templateId}-${keyDate.getUTCFullYear()}-${keyDate.getUTCMonth()}-${keyDate.getUTCDate()}`;
+    const dbRec = dbByOriginalDate.get(key);
+
+    if (dbRec) {
+      // DB実レコードで置き換え
+      processedDbIds.add(dbRec.id);
+      results.push({
+        id: dbRec.id,
+        scheduledDate: dbRec.scheduledDate,
+        scheduledTime: dbRec.scheduledTime,
+        label: dbRec.label,
+        scheduleType: dbRec.scheduleType,
+        isActive: dbRec.isActive,
+        isCompleted: dbRec.isCompleted,
+        isModified: dbRec.isModified,
+        parishioner: dbRec.parishioner,
+        deceased: dbRec.deceased,
+      });
+    } else {
+      // 仮想スケジュールをそのまま返す
+      results.push({
+        id: vs.id,
+        scheduledDate: vs.scheduledDate,
+        scheduledTime: vs.scheduledTime,
+        label: vs.label,
+        scheduleType: vs.scheduleType,
+        isActive: vs.isActive,
+        isCompleted: vs.isCompleted,
+        isModified: vs.isModified,
+        isVirtual: true,
+        parishioner: vs.parishioner
+          ? {
+              id: vs.parishioner.id,
+              familyName: vs.parishioner.familyName,
+              givenName: vs.parishioner.givenName,
+            }
+          : null,
+        deceased: null,
+      });
+    }
+  }
+
+  // RESCHEDULED例外で scheduledDate が範囲内だが originalDate の仮想とマッチしなかったもの追加
+  for (const rec of extraRecords) {
+    if (!processedDbIds.has(rec.id)) {
+      results.push({
+        id: rec.id,
+        scheduledDate: rec.scheduledDate,
+        scheduledTime: rec.scheduledTime,
+        label: rec.label,
+        scheduleType: rec.scheduleType,
+        isActive: rec.isActive,
+        isCompleted: rec.isCompleted,
+        isModified: rec.isModified,
+        parishioner: rec.parishioner,
+        deceased: rec.deceased,
+      });
+    }
+  }
+
+  return results;
+}
+
+/**
+ * 仮想ID "virtual-{templateId}-{yyyy}-{mm}" をパースし、
+ * テンプレートの repeatDay から元の仮想日付（originalDate）を算出する
+ */
+export function resolveVirtualId(virtualId: string): {
+  templateId: string;
+  year: number;
+  month: number;
+} {
+  const match = virtualId.match(/^virtual-(.+)-(\d{4})-(\d{2})$/);
+  if (!match) {
+    throw new Error('不正な仮想スケジュールIDです');
+  }
+  return {
+    templateId: match[1],
+    year: parseInt(match[2], 10),
+    month: parseInt(match[3], 10),
+  };
+}
+
+/** 仮想IDかどうかを判定する */
+export function isVirtualId(id: string): boolean {
+  return id.startsWith('virtual-');
+}
+
+/**
+ * 仮想スケジュールに対する例外レコードを作成する
+ * RESCHEDULED: 日程変更、CANCELLED: キャンセル
+ */
+async function createMonthlyException(params: {
+  templateId: string;
+  originalDate: Date;
+  exceptionType: 'RESCHEDULED' | 'CANCELLED';
+  scheduledDate: Date;
+  scheduledTime?: string | null;
+  memo?: string | null;
+  templeId: string;
+  parishionerId: string | null;
+  userId: string;
+}) {
+  const {
+    templateId, originalDate, exceptionType,
+    scheduledDate, scheduledTime, memo,
+    templeId, parishionerId, userId,
+  } = params;
+
+  // 同一テンプレート・同一元日付の重複チェック
+  const existing = await findExceptionByOriginalDate(templateId, originalDate);
+  if (existing) {
+    throw new Error('この日付には既に例外が設定されています。既存の例外を編集してください');
+  }
+
+  return createSingleSchedule({
+    templateId,
+    templeId,
+    parishionerId: parishionerId ?? undefined,
+    scheduleType: 'monthly',
+    scheduledDate,
+    scheduledTime: scheduledTime ?? null,
+    label: '月忌',
+    isActive: exceptionType !== 'CANCELLED',
+    isModified: exceptionType === 'RESCHEDULED',
+    exceptionType,
+    originalDate,
+    memo: memo ?? null,
+    createdBy: userId,
+    updatedBy: userId,
+  });
+}
+
+/**
+ * 仮想スケジュールをDB上の実レコードとして作成（完了処理の前段として使用）
+ */
+async function materializeVirtualSchedule(
+  virtualId: string,
+  userId: string
+): Promise<string> {
+  const { templateId, year, month } = resolveVirtualId(virtualId);
+  const template = await findScheduleTemplateById(templateId);
+  if (!template || !template.repeatDay) {
+    throw new Error('スケジュールテンプレートが見つかりません');
+  }
+
+  const scheduledDate = adjustDateForMonth(year, month, template.repeatDay);
+
+  // 既に例外/実体化済みかチェック
+  const existing = await findExceptionByOriginalDate(templateId, scheduledDate);
+  if (existing) {
+    return existing.id; // 既に実体化されている場合はそのIDを返す
+  }
+
+  const record = await createSingleSchedule({
+    templateId,
+    templeId: template.templeId,
+    parishionerId: template.parishionerId ?? undefined,
+    scheduleType: 'monthly',
+    scheduledDate,
+    label: '月忌',
+    originalDate: scheduledDate,
+    createdBy: userId,
+    updatedBy: userId,
+  });
+
+  return record.id;
+}
+
+// ─── スケジュール管理（CRUD） ───
+
+/**
+ * スケジュール一覧取得
+ * 月参り以外: 従来通りDB検索
+ * 月参り: テンプレートから仮想生成 → 例外マージ
+ *
+ * パフォーマンス最適化:
+ * - テンプレート: 1クエリ
+ * - 例外レコード: 1クエリ
+ * - 非月参りスケジュール: 1クエリ
+ * 計3クエリでN+1問題を回避
+ */
 export async function getSchedules(params: ScheduleSearchParams): Promise<ScheduleListItem[]> {
-  const schedules = await findSchedulesByDateRange(params);
-  return schedules.map((s) => ({
-    id: s.id,
-    scheduledDate: s.scheduledDate,
-    scheduledTime: s.scheduledTime,
-    label: s.label,
-    scheduleType: s.scheduleType,
-    isActive: s.isActive,
-    isCompleted: s.isCompleted,
-    isModified: s.isModified,
-    parishioner: s.parishioner
-      ? {
-          id: s.parishioner.id,
-          familyName: s.parishioner.familyName,
-          givenName: s.parishioner.givenName,
-        }
-      : null,
-    deceased: s.deceased
-      ? {
-          id: s.deceased.id,
-          secularName: s.deceased.secularName,
-          buddhistName: s.deceased.buddhistName,
-        }
-      : null,
-  }));
+  const { templeId, from, to, scheduleType, isCompleted, isActive, parishionerId } = params;
+
+  // 月参りタイプのみを指定している場合は、非月参りのDB検索をスキップ
+  const isMonthlyOnly = scheduleType === 'monthly';
+  // 月参り以外のタイプを指定している場合は、仮想スケジュール計算をスキップ
+  const isNonMonthlyOnly = scheduleType && scheduleType !== 'monthly';
+
+  // 1. 非月参りスケジュールをDB検索
+  let nonMonthlyItems: ScheduleListItem[] = [];
+  if (!isMonthlyOnly) {
+    const dbSchedules = await findSchedulesByDateRange({
+      templeId,
+      from,
+      to,
+      scheduleType: isNonMonthlyOnly ? scheduleType : undefined,
+      excludeScheduleType: isNonMonthlyOnly ? undefined : 'monthly',
+      isCompleted,
+      isActive,
+      parishionerId,
+    });
+    nonMonthlyItems = dbSchedules.map((s) => ({
+      id: s.id,
+      scheduledDate: s.scheduledDate,
+      scheduledTime: s.scheduledTime,
+      label: s.label,
+      scheduleType: s.scheduleType,
+      isActive: s.isActive,
+      isCompleted: s.isCompleted,
+      isModified: s.isModified,
+      parishioner: s.parishioner
+        ? {
+            id: s.parishioner.id,
+            familyName: s.parishioner.familyName,
+            givenName: s.parishioner.givenName,
+          }
+        : null,
+      deceased: s.deceased
+        ? {
+            id: s.deceased.id,
+            secularName: s.deceased.secularName,
+            buddhistName: s.deceased.buddhistName,
+          }
+        : null,
+    }));
+  }
+
+  // 2. 月参り仮想スケジュール計算（月参り以外を指定していない場合のみ）
+  let monthlyItems: ScheduleListItem[] = [];
+  if (!isNonMonthlyOnly) {
+    // 2a. テンプレート取得
+    const templates = await findMonthlyTemplatesForRange(templeId, from, to, parishionerId);
+
+    if (templates.length > 0) {
+      // 2b. 仮想スケジュール計算
+      const allVirtual: VirtualSchedule[] = [];
+      for (const tmpl of templates) {
+        const virtual = computeVirtualMonthlySchedules(tmpl, from, to);
+        allVirtual.push(...virtual);
+      }
+
+      // 2c. DB上の月参り実レコード取得（完了済み＋例外）
+      const templateIds = templates.map((t) => t.id);
+      const dbRecords = await findMonthlyRecordsByTemplateIds(templateIds, from, to);
+
+      // 2d. マージ
+      const merged = mergeVirtualWithExceptions(allVirtual, dbRecords as Parameters<typeof mergeVirtualWithExceptions>[1]);
+
+      // 2e. isCompleted/isActive フィルタを適用
+      monthlyItems = merged.filter((item) => {
+        if (isCompleted !== undefined && item.isCompleted !== isCompleted) return false;
+        if (isActive !== undefined && item.isActive !== isActive) return false;
+        return true;
+      });
+    }
+  }
+
+  // 3. 結合してソート
+  const allItems = [...nonMonthlyItems, ...monthlyItems];
+  allItems.sort((a, b) => a.scheduledDate.getTime() - b.scheduledDate.getTime());
+
+  return allItems;
 }
 
-/** スケジュール詳細取得 */
+/** スケジュール詳細取得 — 仮想ID対応 */
 export async function getScheduleById(id: string): Promise<ScheduleDetail> {
+  // 仮想IDの場合: テンプレートから詳細を構築
+  if (isVirtualId(id)) {
+    const { templateId, year, month } = resolveVirtualId(id);
+    const template = await findScheduleTemplateById(templateId);
+    if (!template || !template.repeatDay) {
+      throw new Error('スケジュールが見つかりません');
+    }
+
+    const scheduledDate = adjustDateForMonth(year, month, template.repeatDay);
+    const now = new Date();
+
+    return {
+      id,
+      templateId: template.id,
+      scheduledDate,
+      scheduledTime: null,
+      label: '月忌',
+      scheduleType: 'monthly',
+      isActive: true,
+      isCompleted: false,
+      completedAt: null,
+      isModified: false,
+      exceptionType: null,
+      originalDate: null,
+      offeringId: null,
+      memo: null,
+      parishioner: template.parishioner
+        ? {
+            id: template.parishioner.id,
+            familyName: template.parishioner.familyName,
+            givenName: template.parishioner.givenName,
+            address: template.parishioner.address,
+            phoneNumber: template.parishioner.phoneNumber,
+          }
+        : null,
+      deceased: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  // 実IDの場合: 従来通りDB検索
   const schedule = await findScheduleByIdFromRepo(id);
   if (!schedule) {
     throw new Error('スケジュールが見つかりません');
@@ -202,6 +597,8 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
     isCompleted: schedule.isCompleted,
     completedAt: schedule.completedAt,
     isModified: schedule.isModified,
+    exceptionType: schedule.exceptionType,
+    originalDate: schedule.originalDate,
     offeringId: schedule.offeringId,
     memo: schedule.memo,
     parishioner: schedule.parishioner
@@ -228,7 +625,7 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
   };
 }
 
-/** スケジュール単一編集（日付・時刻変更 — isModified = true） */
+/** スケジュール単一編集（日付・時刻変更） — 仮想ID対応 */
 export async function editSchedule(
   id: string,
   scheduledDate: Date,
@@ -237,6 +634,30 @@ export async function editSchedule(
   userId: string,
   clientUpdatedAt?: string
 ) {
+  // 仮想IDの場合: RESCHEDULED例外を作成
+  if (isVirtualId(id)) {
+    const { templateId, year, month } = resolveVirtualId(id);
+    const template = await findScheduleTemplateById(templateId);
+    if (!template || !template.repeatDay) {
+      throw new Error('スケジュールが見つかりません');
+    }
+
+    const originalDate = adjustDateForMonth(year, month, template.repeatDay);
+
+    return createMonthlyException({
+      templateId: template.id,
+      originalDate,
+      exceptionType: 'RESCHEDULED',
+      scheduledDate,
+      scheduledTime: scheduledTime ?? null,
+      memo: memo ?? null,
+      templeId: template.templeId,
+      parishionerId: template.parishionerId,
+      userId,
+    });
+  }
+
+  // 実IDの場合: 従来通りDB更新
   const schedule = await findScheduleByIdFromRepo(id);
   if (!schedule) {
     throw new Error('スケジュールが見つかりません');
@@ -265,8 +686,30 @@ export async function editSchedule(
   });
 }
 
-/** スケジュールキャンセル（isActive = false） */
+/** スケジュールキャンセル（isActive = false） — 仮想ID対応 */
 export async function cancelSchedule(id: string, userId: string, clientUpdatedAt?: string) {
+  // 仮想IDの場合: CANCELLED例外を作成
+  if (isVirtualId(id)) {
+    const { templateId, year, month } = resolveVirtualId(id);
+    const template = await findScheduleTemplateById(templateId);
+    if (!template || !template.repeatDay) {
+      throw new Error('スケジュールが見つかりません');
+    }
+
+    const originalDate = adjustDateForMonth(year, month, template.repeatDay);
+
+    return createMonthlyException({
+      templateId: template.id,
+      originalDate,
+      exceptionType: 'CANCELLED',
+      scheduledDate: originalDate,
+      templeId: template.templeId,
+      parishionerId: template.parishionerId,
+      userId,
+    });
+  }
+
+  // 実IDの場合: 従来通り isActive=false に更新
   const schedule = await findScheduleByIdFromRepo(id);
   if (!schedule) {
     throw new Error('スケジュールが見つかりません');
@@ -284,7 +727,8 @@ export async function cancelSchedule(id: string, userId: string, clientUpdatedAt
 
 /**
  * 月参りスケジュールの一括変更（指定日以降を再生成）
- * PRD 4.5.4: 旧テンプレートの effectiveUntil を設定し、新テンプレートで再生成
+ * PRD 4.5.4: 旧テンプレートの effectiveUntil を設定し、新テンプレートを作成
+ * 仮想化後: 実スケジュールの一括削除・再生成は不要（テンプレート操作のみ）
  */
 export async function rescheduleMonthlyFromDate(
   templateId: string,
@@ -294,11 +738,19 @@ export async function rescheduleMonthlyFromDate(
   parishionerId: string,
   userId: string
 ) {
-  // 1. 旧テンプレートの有効期限を設定
-  // 2. 指定日以降の未完了スケジュールを論理削除
+  // 1. 旧テンプレートの effectiveUntil を設定（effectiveFrom の前日、UTC基準）
+  const effectiveUntil = new Date(effectiveFrom);
+  effectiveUntil.setUTCDate(effectiveUntil.getUTCDate() - 1);
+  await updateScheduleTemplate(templateId, {
+    effectiveUntil,
+    updatedBy: userId,
+  });
+
+  // 2. 旧テンプレートに紐づく例外で effectiveFrom 以降のものを論理削除
+  // （日程変更済みの未完了レコードなど）
   await softDeleteFutureSchedules(templateId, effectiveFrom, userId);
 
-  // 3. 新テンプレート作成
+  // 3. 新テンプレート作成（仮想スケジュールは自動計算される）
   const newTemplate = await createScheduleTemplate({
     templeId,
     parishionerId,
@@ -310,21 +762,6 @@ export async function rescheduleMonthlyFromDate(
     createdBy: userId,
     updatedBy: userId,
   });
-
-  // 4. 新スケジュール生成
-  const schedules = generateMonthlySchedules(effectiveFrom, newDay);
-  await createManySchedules(
-    schedules.map((s) => ({
-      templateId: newTemplate.id,
-      templeId,
-      parishionerId,
-      scheduleType: s.scheduleType,
-      scheduledDate: s.scheduledDate,
-      label: s.label,
-      createdBy: userId,
-      updatedBy: userId,
-    }))
-  );
 
   return newTemplate;
 }
@@ -338,11 +775,12 @@ export async function rescheduleMonthlyFromDate(
  * 1. 七日法要（performSevenDays=true の場合）
  * 2. 百箇日（performHyakkaichi=true の場合）
  * 3. 年回法要（nenkaSettings で isEnabled=true のもの）
- * 4. 月参り（monthlyMemorialDay が設定済みの場合 — 50年分）
+ * 4. 月参り（monthlyMemorialDay が設定済みの場合 — テンプレート作成のみ）
  *
  * 注意:
  * - 月参りスケジュールは門徒に紐づく（deceasedId = NULL）
- * - 七日法要・百箇日・年回は故人に紐づく
+ * - 月参りは仮想化済みのため、テンプレート作成のみ（実スケジュールは動的計算）
+ * - 七日法要・百箇日・年回は故人に紐づき、従来通りDB保存
  */
 export async function generateAllSchedulesForDeceased(params: {
   templeId: string;
@@ -449,32 +887,23 @@ export async function generateAllSchedulesForDeceased(params: {
     }
   }
 
-  // --- 4. 月参り（門徒に紐づく — deceasedId なし） ---
+  // --- 4. 月参り（テンプレート作成のみ — 実スケジュールは仮想化により動的計算） ---
   if (monthlyMemorialDay && monthlyVisitEnabled) {
-    const monthlySchedules = generateMonthlySchedules(deathDate, monthlyMemorialDay);
-    const template = await createScheduleTemplate({
-      templeId,
-      parishionerId,
-      scheduleType: 'monthly',
-      repeatPattern: 'monthly',
-      repeatDay: monthlyMemorialDay,
-      effectiveFrom: deathDate,
-      createdBy: userId,
-      updatedBy: userId,
-    });
-    await createManySchedules(
-      monthlySchedules.map((s) => ({
-        templateId: template.id,
+    // 既にこの門徒に有効な月参りテンプレートがあればスキップ
+    const existingTemplate = await findMonthlyTemplateByParishionerId(parishionerId);
+    if (!existingTemplate) {
+      await createScheduleTemplate({
         templeId,
         parishionerId,
-        // 月参りは門徒に紐づく（PRD 4.5.5: deceasedId = NULL）
-        scheduleType: s.scheduleType,
-        scheduledDate: s.scheduledDate,
-        label: s.label,
+        scheduleType: 'monthly',
+        repeatPattern: 'monthly',
+        repeatDay: monthlyMemorialDay,
+        effectiveFrom: deathDate,
+        isActive: true,
         createdBy: userId,
         updatedBy: userId,
-      }))
-    );
+      });
+    }
   }
 }
 
@@ -482,6 +911,7 @@ export async function generateAllSchedulesForDeceased(params: {
 
 /**
  * スケジュールを完了し、お布施記録を作成する（PRD 4.5.3）
+ * 仮想ID対応: 仮想スケジュールの場合はまず実体化してから完了処理を行う
  *
  * トランザクション内で:
  * 1. 会計年度を計算（scheduledDate + temple の fiscalYearStartMonth）
@@ -498,7 +928,13 @@ export async function completeSchedule(params: {
   memo?: string;
   userId: string;
 }) {
-  const { scheduleId, templeId, offeringTypeId, amount, isCollected, memo, userId } = params;
+  let { scheduleId } = params;
+  const { templeId, offeringTypeId, amount, isCollected, memo, userId } = params;
+
+  // 仮想IDの場合: まず実体化
+  if (isVirtualId(scheduleId)) {
+    scheduleId = await materializeVirtualSchedule(scheduleId, userId);
+  }
 
   const schedule = await findScheduleByIdFromRepo(scheduleId);
   if (!schedule) {

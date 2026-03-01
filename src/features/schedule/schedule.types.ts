@@ -64,6 +64,9 @@ export type ScheduleSearchParams = {
   parishionerId?: string;
 };
 
+/** 例外種別（月参り仮想化用） */
+export type ExceptionType = 'RESCHEDULED' | 'CANCELLED';
+
 /** スケジュール一覧レスポンスの1件 */
 export type ScheduleListItem = {
   id: string;
@@ -74,6 +77,8 @@ export type ScheduleListItem = {
   isActive: boolean;
   isCompleted: boolean;
   isModified: boolean;
+  /** 内部用: 仮想スケジュールかどうか（API応答には含めない） */
+  isVirtual?: boolean;
   parishioner: {
     id: string;
     familyName: string;
@@ -98,6 +103,8 @@ export type ScheduleDetail = {
   isCompleted: boolean;
   completedAt: Date | null;
   isModified: boolean;
+  exceptionType: string | null;
+  originalDate: Date | null;
   offeringId: string | null;
   memo: string | null;
   parishioner: {
@@ -115,6 +122,41 @@ export type ScheduleDetail = {
     graveAddress: string | null;
     graveCemeteryName: string | null;
   } | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+/**
+ * 仮想スケジュール — ScheduleTemplate から動的計算された月参り予定
+ * DBには存在せず、テンプレートのルールから毎回生成される
+ */
+export type VirtualSchedule = {
+  id: string;                // "virtual-{templateId}-{yyyy}-{mm}" 形式
+  templateId: string;
+  templeId: string;
+  parishionerId: string | null;
+  deceasedId: null;          // 月参りは故人に紐づかない
+  scheduledDate: Date;
+  scheduledTime: null;
+  label: string;
+  scheduleType: 'monthly';
+  isActive: true;
+  isCompleted: false;
+  completedAt: null;
+  isModified: false;
+  exceptionType: null;
+  originalDate: null;
+  offeringId: null;
+  memo: null;
+  isVirtual: true;
+  parishioner: {
+    id: string;
+    familyName: string;
+    givenName: string | null;
+    address: string;
+    phoneNumber: string | null;
+  } | null;
+  deceased: null;
   createdAt: Date;
   updatedAt: Date;
 };

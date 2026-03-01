@@ -133,7 +133,8 @@ export async function updateDeceased(
 }
 
 /**
- * 故人を論理削除（NenkaSettings も連鎖して論理削除: PRD 4.4.4）
+ * 故人を論理削除（PRD 4.4.4）
+ * NenkaSettings・ScheduleTemplate・未完了Schedule も連鎖して論理削除
  * トランザクションで同時に実行
  */
 export async function softDeleteDeceased(id: string, deletedBy: string) {
@@ -143,6 +144,16 @@ export async function softDeleteDeceased(id: string, deletedBy: string) {
     // NenkaSettings の論理削除
     prisma.nenkaSettings.updateMany({
       where: { deceasedId: id, deletedAt: null },
+      data: { deletedAt: now, deletedBy },
+    }),
+    // ScheduleTemplate の論理削除（七日法要・百箇日・年回のテンプレート）
+    prisma.scheduleTemplate.updateMany({
+      where: { deceasedId: id, deletedAt: null },
+      data: { deletedAt: now, deletedBy },
+    }),
+    // 未完了 Schedule の論理削除（完了済みは保持）
+    prisma.schedule.updateMany({
+      where: { deceasedId: id, isCompleted: false, deletedAt: null },
       data: { deletedAt: now, deletedBy },
     }),
     // Deceased の論理削除

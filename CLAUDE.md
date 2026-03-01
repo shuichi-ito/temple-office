@@ -185,6 +185,20 @@
 - サードパーティSDK（Resend 等）をモジュールトップレベルで `new` しない。ビルド時に環境変数が未定義でクラッシュするため、遅延初期化パターン（関数内で初回呼び出し時に生成）を使う
 - `postinstall` スクリプトに `prisma generate` が必須（Vercel の npm install 直後に Prisma クライアントを生成するため）
 
+### 月参りスケジュールの仮想化パターン
+- 月参り（`scheduleType = 'monthly'`）は `ScheduleTemplate` のルール（`repeatDay`, `effectiveFrom`, `effectiveUntil`）から動的計算する。将来の月参りはDBに保存しない
+- DBに保存するのは **完了済み**（`isCompleted = true`）と **例外**（`exceptionType = 'RESCHEDULED'` or `'CANCELLED'`）のみ
+- 年回・七日法要・百箇日は従来通りDB保存（仮想化の対象外）
+- **仮想スケジュールID**: `virtual-{templateId}-{yyyy}-{mm}` 形式。`isVirtualId(id)` で判定
+- **仮想スケジュールの編集**: `createMonthlyException({ exceptionType: 'RESCHEDULED' })` で例外レコードを作成
+- **仮想スケジュールのキャンセル**: `createMonthlyException({ exceptionType: 'CANCELLED' })` で例外レコードを作成
+- **仮想スケジュールの完了**: `materializeVirtualSchedule()` でまず実レコード化してから、通常の完了ロジックを実行
+- **フロントエンド**: 仮想IDの場合は楽観的ロック（`updatedAt`）をスキップ。編集/キャンセル/完了後にレスポンスのIDが変わった場合は `router.replace` でリダイレクト
+- **`getSchedules` の3クエリパターン**: (1)月参り以外をDB検索 (2)月参りテンプレート取得 (3)月参り実レコード取得 → 仮想計算＋マージ＋結合ソート。N+1問題を回避
+- **テンプレート範囲検索**: `findMonthlyTemplatesForRange` は `effectiveFrom`/`effectiveUntil` と日付範囲の重なりで検索し、`isActive` でフィルタしない（`effectiveUntil` で制御するため）
+- **門徒の `monthlyVisitEnabled` トグル**: OFF→ON でテンプレートがなければ新規作成、ON→OFF で既存テンプレートの `effectiveUntil` を設定
+- **門徒削除時のスケジュールカウント**: 非月参りDBスケジュール数 + 有効な月参りテンプレート数の合計でチェック（仮想月参りはDBにないため）
+
 ### CLAUDE.md の育て方
 - AIが同じミスを繰り返したら、その対策を **1行でもよいのでこのファイルに追記**する（例：「門徒一覧の取得では必ず論理削除済みを除外する」）。
 - 「こうしてほしかった」がはっきりしたら、具体的なルールとして書く。抽象的な禁止だけより、「〇〇のときは△△する」の形が効く。

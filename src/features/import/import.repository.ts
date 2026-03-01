@@ -111,6 +111,7 @@ function isDateField(key: string): boolean {
     'createdAt', 'updatedAt', 'deletedAt', 'closedAt', 'completedAt',
     'collectedAt', 'lastLoginAt', 'birthDate', 'deathDate',
     'effectiveFrom', 'effectiveUntil', 'scheduledDate', 'offeringDate',
+    'originalDate',
   ].includes(key);
 }
 

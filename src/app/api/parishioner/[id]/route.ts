@@ -13,6 +13,8 @@ import {
 } from '@/features/schedule/schedule.service';
 import {
   findMonthlyTemplateByParishionerId,
+  createScheduleTemplate,
+  updateScheduleTemplate,
 } from '@/features/schedule/schedule.repository';
 
 type RouteParams = { params: Promise<{ id: string }> };
@@ -80,6 +82,40 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
           id,
           session.user.id
         );
+      }
+    }
+
+    // monthlyVisitEnabled 変更時のテンプレート管理（月参り仮想化対応）
+    if (validation.data.monthlyVisitEnabled !== undefined) {
+      const wasEnabled = existing.monthlyVisitEnabled;
+      const isNowEnabled = validation.data.monthlyVisitEnabled;
+      const monthlyDay = parishioner.monthlyMemorialDay;
+
+      if (!wasEnabled && isNowEnabled && monthlyDay) {
+        // OFF → ON: テンプレートがなければ新規作成
+        const existingTemplate = await findMonthlyTemplateByParishionerId(id);
+        if (!existingTemplate) {
+          await createScheduleTemplate({
+            templeId: existing.templeId,
+            parishionerId: id,
+            scheduleType: 'monthly',
+            repeatPattern: 'monthly',
+            repeatDay: monthlyDay,
+            effectiveFrom: new Date(),
+            isActive: true,
+            createdBy: session.user.id,
+            updatedBy: session.user.id,
+          });
+        }
+      } else if (wasEnabled && !isNowEnabled) {
+        // ON → OFF: 既存テンプレートを終了
+        const existingTemplate = await findMonthlyTemplateByParishionerId(id);
+        if (existingTemplate) {
+          await updateScheduleTemplate(existingTemplate.id, {
+            effectiveUntil: new Date(),
+            updatedBy: session.user.id,
+          });
+        }
       }
     }
 

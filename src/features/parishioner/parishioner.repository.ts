@@ -85,11 +85,37 @@ export async function updateParishioner(
   });
 }
 
-/** 門徒に紐づく未完了スケジュール数をカウント（削除制約用） */
+/**
+ * 門徒に紐づく未完了スケジュール数をカウント（削除制約用）
+ * 月参りは仮想化されているためDBに存在しない。
+ * 非月参りのDBカウント + 有効な月参りテンプレートの存在チェックを組み合わせる。
+ */
 export async function countActiveSchedulesByParishioner(parishionerId: string) {
-  return prisma.schedule.count({
-    where: { parishionerId, isCompleted: false, isActive: true },
-  });
+  const [nonMonthlyCount, monthlyTemplateCount] = await Promise.all([
+    // 非月参りの未完了スケジュールをカウント
+    prisma.schedule.count({
+      where: {
+        parishionerId,
+        isCompleted: false,
+        isActive: true,
+        scheduleType: { not: 'monthly' },
+      },
+    }),
+    // 有効な月参りテンプレートの存在チェック
+    prisma.scheduleTemplate.count({
+      where: {
+        parishionerId,
+        scheduleType: 'monthly',
+        isActive: true,
+        deletedAt: null,
+        OR: [
+          { effectiveUntil: null },
+          { effectiveUntil: { gte: new Date() } },
+        ],
+      },
+    }),
+  ]);
+  return nonMonthlyCount + monthlyTemplateCount;
 }
 
 /** 門徒に紐づく未受領記録数をカウント（削除制約用） */

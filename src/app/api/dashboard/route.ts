@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAuth, handleError } from '@/lib/api-utils';
 import { getJSTTodayStart, getJSTMonthStart, getJSTMonthEnd } from '@/lib/date-utils';
 import prisma from '@/lib/prisma';
+import { getSchedules } from '@/features/schedule/schedule.service';
 
 // GET /api/dashboard — ダッシュボード統計 + 直近スケジュール（PRD 5.2.3）
 export async function GET() {
@@ -36,19 +37,12 @@ export async function GET() {
       monthlyUncollectedCount,
     ] = await Promise.all([
       prisma.parishioner.count({ where: { templeId } }),
-      // 今日・明日のスケジュール（アクティブのみ）
-      prisma.schedule.findMany({
-        where: {
-          templeId,
-          scheduledDate: { gte: todayStart, lt: dayAfterTomorrow },
-          isActive: true,
-        },
-        include: {
-          parishioner: { select: { id: true, familyName: true, givenName: true } },
-          deceased: { select: { id: true, secularName: true } },
-        },
-        orderBy: { scheduledDate: 'asc' },
-        take: 20,
+      // 今日・明日のスケジュール（アクティブのみ、仮想月参りを含む）
+      getSchedules({
+        templeId,
+        from: todayStart,
+        to: new Date(dayAfterTomorrow.getTime() - 1), // dayAfterTomorrow の直前まで
+        isActive: true,
       }),
       // 今月の受領済み統計
       prisma.offering.aggregate({
@@ -82,7 +76,7 @@ export async function GET() {
 
     return NextResponse.json({
       parishionerCount,
-      upcomingSchedules: upcomingSchedules.map((s) => ({
+      upcomingSchedules: upcomingSchedules.slice(0, 20).map((s) => ({
         id: s.id,
         scheduledDate: s.scheduledDate,
         label: s.label,

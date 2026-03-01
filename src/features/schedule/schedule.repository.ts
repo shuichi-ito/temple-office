@@ -55,9 +55,11 @@ export async function createManySchedules(
 
 /**
  * 日付範囲でスケジュール検索（PRD: 必ず templeId + 日付範囲のフィルタ付き）
- * 50年分の全件取得を防止するため、from / to は必須
+ * excludeScheduleType を指定すると、そのタイプを除外して検索する（月参り仮想化用）
  */
-export async function findSchedulesByDateRange(params: ScheduleSearchParams) {
+export async function findSchedulesByDateRange(
+  params: ScheduleSearchParams & { excludeScheduleType?: string }
+) {
   const where: Record<string, unknown> = {
     templeId: params.templeId,
     scheduledDate: {
@@ -67,6 +69,7 @@ export async function findSchedulesByDateRange(params: ScheduleSearchParams) {
   };
 
   if (params.scheduleType) where.scheduleType = params.scheduleType;
+  if (params.excludeScheduleType) where.scheduleType = { not: params.excludeScheduleType };
   if (params.isCompleted !== undefined) where.isCompleted = params.isCompleted;
   if (params.isActive !== undefined) where.isActive = params.isActive;
   if (params.parishionerId) where.parishionerId = params.parishionerId;
@@ -85,9 +88,11 @@ export async function findSchedulesByDateRange(params: ScheduleSearchParams) {
   });
 }
 
-/** スケジュールをIDで取得（詳細表示用 — リレーション含む） */
+/** スケジュールをIDで取得（詳細表示用 — リレーション含む）
+ * findFirst を使用: $extends の where 自動付与が確実に動作する（CLAUDE.mdルール）
+ */
 export async function findScheduleById(id: string) {
-  return prisma.schedule.findUnique({
+  return prisma.schedule.findFirst({
     where: { id },
     include: {
       parishioner: {
@@ -199,4 +204,132 @@ export async function findSchedulesByParishionerId(
     orderBy: { scheduledDate: 'asc' },
     take: limit,
   });
+}
+
+// ─── 月参り仮想化用の新規関数 ───
+
+/** テンプレートをIDで1件取得（門徒情報含む） */
+export async function findScheduleTemplateById(id: string) {
+  return prisma.scheduleTemplate.findFirst({
+    where: { id, deletedAt: null },
+    include: {
+      parishioner: {
+        select: {
+          id: true,
+          familyName: true,
+          givenName: true,
+          address: true,
+          phoneNumber: true,
+        },
+      },
+    },
+  });
+}
+
+/**
+ * 日付範囲に重なる月参りテンプレートを取得
+ * effectiveFrom <= to かつ (effectiveUntil >= from OR effectiveUntil IS NULL) で検索
+ * isActive でフィルタしない（effectiveUntil で制御するため）
+ */
+export async function findMonthlyTemplatesForRange(
+  templeId: string,
+  from: Date,
+  to: Date,
+  parishionerId?: string
+) {
+  const where: Record<string, unknown> = {
+    templeId,
+    scheduleType: 'monthly',
+    deletedAt: null,
+    effectiveFrom: { lte: to },
+    OR: [
+      { effectiveUntil: null },
+      { effectiveUntil: { gte: from } },
+    ],
+  };
+  if (parishionerId) where.parishionerId = parishionerId;
+
+  return prisma.scheduleTemplate.findMany({
+    where,
+    include: {
+      parishioner: {
+        select: {
+          id: true,
+          familyName: true,
+          givenName: true,
+          address: true,
+          phoneNumber: true,
+        },
+      },
+    },
+  });
+}
+
+/**
+ * テンプレートに紐づく月参り実レコード（完了済み＋例外）を取得
+ * scheduledDate が範囲内 OR originalDate が範囲内（RESCHEDULED例外の対応）
+ */
+export async function findMonthlyRecordsByTemplateIds(
+  templateIds: string[],
+  from: Date,
+  to: Date
+) {
+  if (templateIds.length === 0) return [];
+
+  return prisma.schedule.findMany({
+    where: {
+      templateId: { in: templateIds },
+      scheduleType: 'monthly',
+      OR: [
+        { scheduledDate: { gte: from, lte: to } },
+        { originalDate: { gte: from, lte: to } },
+      ],
+    },
+    include: {
+      parishioner: {
+        select: { id: true, familyName: true, givenName: true },
+      },
+      deceased: {
+        select: { id: true, secularName: true, buddhistName: true },
+      },
+    },
+    orderBy: { scheduledDate: 'asc' },
+  });
+}
+
+/** 同一テンプレート・同一元日付の例外が既にあるかチェック */
+export async function findExceptionByOriginalDate(
+  templateId: string,
+  originalDate: Date
+) {
+  return prisma.schedule.findFirst({
+    where: {
+      templateId,
+      originalDate,
+      scheduleType: 'monthly',
+    },
+  });
+}
+
+/** 単一スケジュールレコード作成（例外・実体化用） */
+export async function createSingleSchedule(data: {
+  templateId?: string;
+  templeId: string;
+  parishionerId?: string;
+  deceasedId?: string;
+  scheduleType: string;
+  scheduledDate: Date;
+  scheduledTime?: string | null;
+  label: string;
+  isActive?: boolean;
+  isCompleted?: boolean;
+  completedAt?: Date;
+  isModified?: boolean;
+  exceptionType?: string;
+  originalDate?: Date;
+  memo?: string | null;
+  createdBy: string;
+  updatedBy: string;
+}) {
+  return prisma.schedule.create({ data });
 }

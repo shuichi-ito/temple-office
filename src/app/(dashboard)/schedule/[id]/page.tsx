@@ -37,6 +37,11 @@ const scheduleTypeLabels: Record<string, string> = {
   hyakkaichi: '百箇日', custom: 'その他',
 };
 
+/** 仮想スケジュールIDかどうか判定 */
+function isVirtualId(id: string): boolean {
+  return id.startsWith('virtual-');
+}
+
 // スケジュール詳細画面（PRD 4.5.2, 5.2.8）
 export default function ScheduleDetailPage() {
   const router = useRouter();
@@ -108,10 +113,15 @@ export default function ScheduleDetailPage() {
         const data = await res.json();
         throw new Error(data.error || '完了処理に失敗しました');
       }
-      router.refresh();
+      const data = await res.json();
       setShowCompleteModal(false);
       showToast('スケジュールを完了しました');
-      window.location.reload();
+      // 仮想→実体化でIDが変わった場合はリダイレクト
+      if (data.schedule?.id && data.schedule.id !== id) {
+        router.replace(`/schedule/${data.schedule.id}`);
+      } else {
+        window.location.reload();
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
     } finally {
@@ -122,17 +132,28 @@ export default function ScheduleDetailPage() {
   const handleCancel = async () => {
     if (!confirm('このスケジュールをキャンセルしますか？')) return;
     try {
+      // 仮想スケジュールの場合は updatedAt を送らない（楽観的ロックスキップ）
+      const body: Record<string, unknown> = {};
+      if (!isVirtualId(id) && schedule!.updatedAt) {
+        body.updatedAt = schedule!.updatedAt;
+      }
       const res = await fetch(`/api/schedule/${id}/cancel`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ updatedAt: schedule!.updatedAt }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || 'キャンセルに失敗しました');
       }
+      const data = await res.json();
       showToast('スケジュールをキャンセルしました');
-      window.location.reload();
+      // 仮想→実体化でIDが変わった場合はリダイレクト
+      if (data.schedule?.id && data.schedule.id !== id) {
+        router.replace(`/schedule/${data.schedule.id}`);
+      } else {
+        window.location.reload();
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
     }
@@ -140,18 +161,29 @@ export default function ScheduleDetailPage() {
 
   const saveDate = async (date: string) => {
     try {
+      // 仮想スケジュールの場合は updatedAt を送らない
+      const body: Record<string, unknown> = { scheduledDate: date };
+      if (!isVirtualId(id) && schedule!.updatedAt) {
+        body.updatedAt = schedule!.updatedAt;
+      }
       const res = await fetch(`/api/schedule/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scheduledDate: date, updatedAt: schedule!.updatedAt }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || '更新に失敗しました');
       }
+      const data = await res.json();
       setEditingDate(false);
       showToast('日付を変更しました');
-      window.location.reload();
+      // 仮想→実体化でIDが変わった場合はリダイレクト
+      if (data.schedule?.id && data.schedule.id !== id) {
+        router.replace(`/schedule/${data.schedule.id}`);
+      } else {
+        window.location.reload();
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
     }
@@ -205,22 +237,31 @@ export default function ScheduleDetailPage() {
 
   const saveTime = async (time: string | null) => {
     try {
+      // 仮想スケジュールの場合は updatedAt を送らない
+      const body: Record<string, unknown> = {
+        scheduledDate: schedule!.scheduledDate.split('T')[0],
+        scheduledTime: time,
+      };
+      if (!isVirtualId(id) && schedule!.updatedAt) {
+        body.updatedAt = schedule!.updatedAt;
+      }
       const res = await fetch(`/api/schedule/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          scheduledDate: schedule!.scheduledDate.split('T')[0],
-          scheduledTime: time,
-          updatedAt: schedule!.updatedAt,
-        }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || '更新に失敗しました');
       }
+      const data = await res.json();
       setEditingTime(false);
       showToast(time ? '時刻を設定しました' : '時刻をクリアしました');
-      window.location.reload();
+      if (data.schedule?.id && data.schedule.id !== id) {
+        router.replace(`/schedule/${data.schedule.id}`);
+      } else {
+        window.location.reload();
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
     }
@@ -271,22 +312,31 @@ export default function ScheduleDetailPage() {
 
   const saveMemo = async (memo: string) => {
     try {
+      // 仮想スケジュールの場合は updatedAt を送らない
+      const body: Record<string, unknown> = {
+        scheduledDate: schedule!.scheduledDate.split('T')[0],
+        memo: memo || null,
+      };
+      if (!isVirtualId(id) && schedule!.updatedAt) {
+        body.updatedAt = schedule!.updatedAt;
+      }
       const res = await fetch(`/api/schedule/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          scheduledDate: schedule!.scheduledDate.split('T')[0],
-          memo: memo || null,
-          updatedAt: schedule!.updatedAt,
-        }),
+        body: JSON.stringify(body),
       });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || '更新に失敗しました');
       }
+      const data = await res.json();
       setEditingMemo(false);
       showToast('備考を更新しました');
-      window.location.reload();
+      if (data.schedule?.id && data.schedule.id !== id) {
+        router.replace(`/schedule/${data.schedule.id}`);
+      } else {
+        window.location.reload();
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
     }

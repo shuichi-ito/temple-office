@@ -247,6 +247,10 @@ model Schedule {
   completedAt          DateTime? // 実施日時
   isModified           Boolean   @default(false) // テンプレートから修正されたか（例外）
 
+  // 仮想スケジュール例外管理（月参り仮想化用）
+  exceptionType        String?   // "RESCHEDULED" | "CANCELLED" | null
+  originalDate         DateTime? // 例外が置き換える元の仮想スケジュール日付
+
   // 徴収情報（紐づけ）
   offeringId           String?   @unique // 徴収記録ID（1対1）
 
@@ -272,6 +276,7 @@ model Schedule {
   @@index([templeId, scheduledDate])
   @@index([parishionerId, scheduledDate])
   @@index([isActive, isCompleted, scheduledDate])
+  @@index([templateId, originalDate])
 }
 
 // ========================================

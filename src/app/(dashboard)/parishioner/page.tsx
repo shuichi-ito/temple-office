@@ -59,12 +59,68 @@ function groupByKana(parishioners: Parishioner[]) {
   return orderedGroups;
 }
 
+// 門徒行コンポーネント（グループ表示・フラット表示で共用）
+function ParishionerRow({ p }: { p: Parishioner }) {
+  return (
+    <tr className="border-b hover:bg-gray-50">
+      <td className="px-4 py-3">
+        <Link href={`/parishioner/${p.id}`} className="inline text-blue-600 hover:underline">
+          <span className="block">
+            {p.familyName}
+            {p.givenName ? ` ${p.givenName}` : ''}
+            {p.isShared && (
+              <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-700">
+                共有
+              </span>
+            )}
+          </span>
+          <span className="block text-xs text-gray-400">
+            {p.familyNameKana}
+            {p.givenNameKana ? ` ${p.givenNameKana}` : ''}
+          </span>
+        </Link>
+      </td>
+      <td className="px-4 py-3">
+        {p.address ? (
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:underline"
+          >
+            {p.address}
+          </a>
+        ) : (
+          <span className="text-gray-400">—</span>
+        )}
+      </td>
+      <td className="px-4 py-3">
+        {p.monthlyMemorialDay
+          ? `毎月${p.monthlyMemorialDay}日${p.monthlyVisitEnabled ? '' : '（無効）'}`
+          : 'なし'}
+      </td>
+    </tr>
+  );
+}
+
+// ソートアイコン（月忌日ヘッダー用）
+function SortIcon({ sortOrder }: { sortOrder: 'asc' | 'desc' | null }) {
+  return (
+    <span className="ml-1 inline-flex flex-col text-[10px] leading-none">
+      <span className={sortOrder === 'asc' ? 'text-blue-600' : 'text-gray-300'}>▲</span>
+      <span className={sortOrder === 'desc' ? 'text-blue-600' : 'text-gray-300'}>▼</span>
+    </span>
+  );
+}
+
 // 門徒一覧画面（PRD 4.3.1, 5.2.4）
 export default function ParishionerListPage() {
   const [parishioners, setParishioners] = useState<Parishioner[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [filterDay, setFilterDay] = useState<number | ''>('');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | null>(null);
 
   const fetchParishioners = async (searchQuery?: string) => {
     setLoading(true);
@@ -101,7 +157,32 @@ export default function ParishionerListPage() {
     fetchParishioners(query);
   };
 
-  const grouped = groupByKana(parishioners);
+  // ソートトグル: null → asc → desc → null
+  const toggleSort = () => {
+    setSortOrder((prev) => {
+      if (prev === null) return 'asc';
+      if (prev === 'asc') return 'desc';
+      return null;
+    });
+  };
+
+  // フィルタ → ソート/グループのパイプライン
+  const filtered = filterDay !== ''
+    ? parishioners.filter((p) => p.monthlyMemorialDay === filterDay)
+    : parishioners;
+
+  const sorted = sortOrder
+    ? [...filtered].sort((a, b) => {
+        // null（月忌日なし）は常に末尾
+        if (a.monthlyMemorialDay === null) return 1;
+        if (b.monthlyMemorialDay === null) return -1;
+        return sortOrder === 'asc'
+          ? a.monthlyMemorialDay - b.monthlyMemorialDay
+          : b.monthlyMemorialDay - a.monthlyMemorialDay;
+      })
+    : null;
+
+  const grouped = sortOrder ? null : groupByKana(filtered);
 
   return (
     <>
@@ -121,13 +202,25 @@ export default function ParishionerListPage() {
       </div>
 
       <form onSubmit={handleSearch} className="mt-4 flex gap-2">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="名前で検索（ひらがな・カタカナ・漢字）"
-          className="w-full rounded border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none md:w-64"
-        />
+        <div className="relative w-full md:w-64">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="名前で検索（かな入力可）"
+            className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => { setSearch(''); fetchParishioners(); }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              aria-label="検索クリア"
+            >
+              ✕
+            </button>
+          )}
+        </div>
         <button
           type="submit"
           className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
@@ -135,6 +228,32 @@ export default function ParishionerListPage() {
           検索
         </button>
       </form>
+
+      <div className="mt-2 flex items-center gap-2">
+        <label className="text-sm text-gray-600">月忌日:</label>
+        <div className="relative">
+          <select
+            value={filterDay}
+            onChange={(e) => setFilterDay(e.target.value === '' ? '' : Number(e.target.value))}
+            className="rounded border px-3 py-1.5 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+          >
+            <option value="">すべて</option>
+            {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+              <option key={d} value={d}>{d}日</option>
+            ))}
+          </select>
+          {filterDay !== '' && (
+            <button
+              type="button"
+              onClick={() => setFilterDay('')}
+              className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              aria-label="フィルタクリア"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      </div>
 
       {error && (
         <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
@@ -146,6 +265,8 @@ export default function ParishionerListPage() {
         <p className="mt-6 text-gray-500">読み込み中...</p>
       ) : error ? null : parishioners.length === 0 ? (
         <p className="mt-6 text-gray-500">門徒が登録されていません</p>
+      ) : filtered.length === 0 ? (
+        <p className="mt-6 text-gray-500">該当する門徒が見つかりません</p>
       ) : (
         <div className="mt-4">
           <table className="w-full text-left text-sm">
@@ -153,63 +274,38 @@ export default function ParishionerListPage() {
               <tr>
                 <th className="px-4 py-2 font-medium">姓名</th>
                 <th className="px-4 py-2 font-medium">住所</th>
-                <th className="px-4 py-2 font-medium">月忌日</th>
+                <th
+                  className="cursor-pointer select-none px-4 py-2 font-medium hover:bg-gray-100"
+                  onClick={toggleSort}
+                >
+                  <span className="inline-flex items-center">
+                    月忌日
+                    <SortIcon sortOrder={sortOrder} />
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody>
-              {grouped.map(({ group, items }) => (
-                <Fragment key={group}>
-                  {/* 五十音グループ見出し行 */}
-                  <tr className="bg-gray-50">
-                    <td
-                      colSpan={3}
-                      className="border-b border-t px-4 py-1 text-xs font-semibold text-gray-700"
-                    >
-                      【{group}】
-                    </td>
-                  </tr>
-                  {items.map((p) => (
-                    <tr key={p.id} className="border-b hover:bg-gray-50">
-                      <td className="px-4 py-3">
-                        <Link href={`/parishioner/${p.id}`} className="inline text-blue-600 hover:underline">
-                          <span className="block">
-                            {p.familyName}
-                            {p.givenName ? ` ${p.givenName}` : ''}
-                            {p.isShared && (
-                              <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-700">
-                                共有
-                              </span>
-                            )}
-                          </span>
-                          <span className="block text-xs text-gray-400">
-                            {p.familyNameKana}
-                            {p.givenNameKana ? ` ${p.givenNameKana}` : ''}
-                          </span>
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3">
-                        {p.address ? (
-                          <a
-                            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-600 hover:underline"
-                          >
-                            {p.address}
-                          </a>
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {p.monthlyMemorialDay
-                          ? `毎月${p.monthlyMemorialDay}日${p.monthlyVisitEnabled ? '' : '（無効）'}`
-                          : 'なし'}
-                      </td>
-                    </tr>
-                  ))}
-                </Fragment>
-              ))}
+              {sorted
+                ? sorted.map((p) => (
+                    <ParishionerRow key={p.id} p={p} />
+                  ))
+                : grouped!.map(({ group, items }) => (
+                    <Fragment key={group}>
+                      <tr className="bg-gray-50">
+                        <td
+                          colSpan={3}
+                          className="border-b border-t px-4 py-1 text-xs font-semibold text-gray-700"
+                        >
+                          【{group}】
+                        </td>
+                      </tr>
+                      {items.map((p) => (
+                        <ParishionerRow key={p.id} p={p} />
+                      ))}
+                    </Fragment>
+                  ))
+              }
             </tbody>
           </table>
         </div>

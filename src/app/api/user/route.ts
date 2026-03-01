@@ -9,12 +9,15 @@ import {
 } from '@/features/user/user.service';
 
 /** GET /api/user — ユーザー一覧 */
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const authResult = await requireAuth(canViewUsers);
     if (!authResult.ok) return authResult.response;
 
-    const users = await getUsers();
+    const { searchParams } = new URL(request.url);
+    const search = searchParams.get('search')?.trim() || undefined;
+
+    const users = await getUsers({ search });
     return NextResponse.json({ users });
   } catch (error) {
     return handleError(error);

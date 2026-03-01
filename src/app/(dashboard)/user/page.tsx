@@ -19,27 +19,41 @@ type User = {
 // ユーザー一覧画面（PRD 4.10.1, 5.2.11）
 export default function UserListPage() {
   const [users, setUsers] = useState<User[]>([]);
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const fetchUsers = async (searchQuery?: string) => {
+    setLoading(true);
+    setError('');
+    try {
+      const url = searchQuery
+        ? `/api/user?search=${encodeURIComponent(searchQuery)}`
+        : '/api/user';
+      const res = await fetch(url);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || '取得に失敗しました');
+      }
+      const data = await res.json();
+      setUsers(data.users);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '通信エラーが発生しました');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetch('/api/user')
-      .then(async (res) => {
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          throw new Error(data.error || '取得に失敗しました');
-        }
-        return res.json();
-      })
-      .then((data) => {
-        setUsers(data.users);
-        setLoading(false);
-      })
-      .catch((e) => {
-        setError(e instanceof Error ? e.message : '通信エラーが発生しました');
-        setLoading(false);
-      });
+    fetchUsers();
   }, []);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = search.trim();
+    setSearch(trimmed);
+    fetchUsers(trimmed);
+  };
 
   return (
     <>
@@ -47,7 +61,7 @@ export default function UserListPage() {
         ← 設定に戻る
       </Link>
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">ユーザー管理</h1>
+        <h1 className="text-2xl font-bold">ユーザー一覧</h1>
         {!error && (
           <Link
             href="/user/new"
@@ -58,6 +72,34 @@ export default function UserListPage() {
         )}
       </div>
 
+      <form onSubmit={handleSearch} className="mt-4 flex gap-2">
+        <div className="relative w-full md:w-64">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="ユーザー名で検索"
+            className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => { setSearch(''); fetchUsers(); }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              aria-label="検索クリア"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+        <button
+          type="submit"
+          className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
+        >
+          検索
+        </button>
+      </form>
+
       {error && (
         <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
           {error}
@@ -67,7 +109,9 @@ export default function UserListPage() {
       {loading ? (
         <p className="mt-6 text-gray-500">読み込み中...</p>
       ) : error ? null : users.length === 0 ? (
-        <p className="mt-6 text-gray-500">ユーザーが登録されていません</p>
+        <p className="mt-6 text-gray-500">
+          {search ? '該当するユーザーが見つかりません' : 'ユーザーが登録されていません'}
+        </p>
       ) : (
         <div className="mt-4">
           <table className="w-full text-left text-sm">

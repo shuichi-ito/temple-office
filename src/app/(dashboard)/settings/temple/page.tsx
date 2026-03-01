@@ -73,13 +73,25 @@ export default function TempleListPage() {
       </div>
 
       <form onSubmit={handleSearch} className="mt-4 flex gap-2">
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="寺院名で検索"
-          className="w-full rounded border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none md:w-64"
-        />
+        <div className="relative w-full md:w-64">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="寺院名で検索"
+            className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => { setSearch(''); fetchTemples(); }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              aria-label="検索クリア"
+            >
+              ✕
+            </button>
+          )}
+        </div>
         <button
           type="submit"
           className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"

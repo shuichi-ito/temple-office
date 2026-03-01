@@ -23,8 +23,8 @@ import {
 // ─── ユーザー CRUD ───
 
 /** ユーザー一覧取得 */
-export async function getUsers(): Promise<UserListItem[]> {
-  const users = await findUsers();
+export async function getUsers(params: { search?: string } = {}): Promise<UserListItem[]> {
+  const users = await findUsers(params);
   return users.map((u) => ({
     id: u.id,
     email: u.email,

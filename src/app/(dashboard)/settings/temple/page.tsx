@@ -116,13 +116,26 @@ export default function TempleListPage() {
               {temples.map((temple) => (
                 <tr key={temple.id} className="border-b hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <Link href={`/settings/temple/${temple.id}`} className="text-blue-600 hover:underline">
-                      <div>{temple.name}</div>
-                      <div className="text-xs text-gray-400">{temple.nameKana}</div>
+                    <Link href={`/settings/temple/${temple.id}`} className="inline text-blue-600 hover:underline">
+                      <span className="block">{temple.name}</span>
+                      <span className="block text-xs text-gray-400">{temple.nameKana}</span>
                     </Link>
                   </td>
                   <td className="px-4 py-3">{typeLabel(temple.type)}</td>
-                  <td className="px-4 py-3 text-gray-600">{temple.address || '—'}</td>
+                  <td className="px-4 py-3">
+                    {temple.address ? (
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(temple.address)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        {temple.address}
+                      </a>
+                    ) : (
+                      <span className="text-gray-400">—</span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-gray-600">{temple.phoneNumber || '—'}</td>
                   <td className="px-4 py-3">{temple.fiscalYearStartMonth}月</td>
                 </tr>

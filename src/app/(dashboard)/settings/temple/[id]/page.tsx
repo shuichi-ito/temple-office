@@ -132,26 +132,23 @@ export default function TempleDetailPage() {
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">連絡先</h2>
           <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="font-medium text-gray-500">郵便番号</dt>
-              <dd>{temple.postalCode || 'なし'}</dd>
-            </div>
-            <div>
               <dt className="font-medium text-gray-500">住所</dt>
               <dd>
                 {temple.address ? (
-                  <>
-                    {temple.address}
-                    <div className="mt-1">
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(temple.address)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-green-600 hover:underline"
-                      >
-                        Googleマップで開く
-                      </a>
-                    </div>
-                  </>
+                  <div className="flex items-center gap-2">
+                    <span>
+                      {temple.postalCode && <span>〒{temple.postalCode} </span>}
+                      {temple.address}
+                    </span>
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(temple.address)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
+                    >
+                      地図
+                    </a>
+                  </div>
                 ) : (
                   'なし'
                 )}

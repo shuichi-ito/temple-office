@@ -84,9 +84,9 @@ export default function UserListPage() {
               {users.map((u) => (
                 <tr key={u.id} className="border-b hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <Link href={`/user/${u.id}`} className="text-blue-600 hover:underline">
-                      <div>{u.name}</div>
-                      <div className="text-xs text-gray-400">{u.nameKana}</div>
+                    <Link href={`/user/${u.id}`} className="inline text-blue-600 hover:underline">
+                      <span className="block">{u.name}</span>
+                      <span className="block text-xs text-gray-400">{u.nameKana}</span>
                     </Link>
                   </td>
                   <td className="px-4 py-3">

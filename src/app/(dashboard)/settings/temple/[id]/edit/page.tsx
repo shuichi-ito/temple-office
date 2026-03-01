@@ -8,6 +8,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
 import { createTempleSchema, type CreateTempleFormData } from '@/features/temple';
 import { useToast } from '@/components/Toast';
+import { lookupAddress } from '@/lib/postal-code';
 
 // 寺院編集画面（PRD 4.2.3）
 // 編集は全フィールドを送るため createTempleSchema を使用
@@ -19,6 +20,7 @@ export default function TempleEditPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isLookingUp, setIsLookingUp] = useState(false);
   // 楽観的ロック用
   const updatedAtRef = useRef<string>('');
 
@@ -59,6 +61,30 @@ export default function TempleEditPage() {
         setLoading(false);
       });
   }, [id, reset]);
+
+  // 住所フィールドの値を監視（Googleマップボタン表示用）
+  const addressValue = watch('address');
+
+  /** 郵便番号から住所を検索 */
+  const handlePostalCodeLookup = async () => {
+    const postalCode = watch('postalCode');
+    if (!postalCode) {
+      showToast('郵便番号を入力してください', 'error');
+      return;
+    }
+    setIsLookingUp(true);
+    try {
+      const address = await lookupAddress(postalCode);
+      if (address) {
+        setValue('address', address, { shouldValidate: true });
+        showToast('住所を自動入力しました');
+      } else {
+        showToast('該当する住所が見つかりませんでした', 'error');
+      }
+    } finally {
+      setIsLookingUp(false);
+    }
+  };
 
   // カタカナ→ひらがな自動変換
   const nameKanaValue = watch('nameKana');
@@ -182,11 +208,22 @@ export default function TempleEditPage() {
 
             <div>
               <label className="mb-1 block text-sm font-medium">郵便番号</label>
-              <input
-                type="text"
-                {...register('postalCode')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  {...register('postalCode')}
+                  placeholder="例: 123-4567"
+                  className="flex-1 rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handlePostalCodeLookup}
+                  disabled={isLookingUp}
+                  className="whitespace-nowrap rounded border px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+                >
+                  {isLookingUp ? '検索中...' : '住所検索'}
+                </button>
+              </div>
             </div>
 
             <div>
@@ -196,6 +233,18 @@ export default function TempleEditPage() {
                 {...register('address')}
                 className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
               />
+              {addressValue && (
+                <div className="mt-2">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressValue)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded border px-3 py-2 text-sm text-green-600 hover:bg-green-50"
+                  >
+                    Googleマップで開く
+                  </a>
+                </div>
+              )}
             </div>
 
             <div>

@@ -171,8 +171,8 @@ export default function ParishionerListPage() {
                   {items.map((p) => (
                     <tr key={p.id} className="border-b hover:bg-gray-50">
                       <td className="px-4 py-3">
-                        <Link href={`/parishioner/${p.id}`} className="text-blue-600 hover:underline">
-                          <div>
+                        <Link href={`/parishioner/${p.id}`} className="inline text-blue-600 hover:underline">
+                          <span className="block">
                             {p.familyName}
                             {p.givenName ? ` ${p.givenName}` : ''}
                             {p.isShared && (
@@ -180,11 +180,11 @@ export default function ParishionerListPage() {
                                 共有
                               </span>
                             )}
-                          </div>
-                          <div className="text-xs text-gray-400">
+                          </span>
+                          <span className="block text-xs text-gray-400">
                             {p.familyNameKana}
                             {p.givenNameKana ? ` ${p.givenNameKana}` : ''}
-                          </div>
+                          </span>
                         </Link>
                       </td>
                       <td className="px-4 py-3">
@@ -193,7 +193,7 @@ export default function ParishionerListPage() {
                             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-gray-600 hover:text-blue-600 hover:underline"
+                            className="text-blue-600 hover:underline"
                           >
                             {p.address}
                           </a>

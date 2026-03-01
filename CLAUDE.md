@@ -133,7 +133,7 @@
 - テーブルの `<thead>` は `bg-gray-100` を使用（`bg-gray-50` は白カード上で視認性が低いため不可）
 - テーブル行のホバーは `hover:bg-blue-50`（thead の `bg-gray-100` と区別するため薄い青色を使用）
 - 灰色背景（`bg-gray-50`）上のセカンダリボタン: `bg-white hover:bg-gray-100`
-- 灰色背景上の削除ボタン: `bg-white border-red-200 text-red-600 hover:bg-red-50`
+- 灰色背景上の削除ボタン: `bg-white border-red-300 text-red-600 hover:bg-red-50`
 - 白カード内のセカンダリボタン: `hover:bg-gray-100`
 - **`hover:bg-gray-50` は使用禁止**（ページ背景と同色のため視認不可）
 - カード内のエラーアラートは `mx-4 my-4` で上下左右にマージンを確保する（カード端に接触させない）

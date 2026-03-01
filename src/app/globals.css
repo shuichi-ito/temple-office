@@ -19,10 +19,29 @@
   }
 }
 
+html {
+  overscroll-behavior-y: none;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* クリック可能な要素にポインターカーソルを表示 */
+button,
+select,
+label,
+summary,
+[role="button"] {
+  cursor: pointer;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"] {
+  cursor: pointer;
 }
 
 /* トースト通知のスライドインアニメーション */

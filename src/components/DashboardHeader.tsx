@@ -90,8 +90,10 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`rounded px-3 py-2 hover:bg-white/10 ${
-                  pathname.startsWith(item.href) ? 'font-semibold text-white' : 'text-blue-100'
+                className={`rounded px-3 py-2 ${
+                  pathname.startsWith(item.href)
+                    ? 'bg-white/20 font-bold text-white'
+                    : 'text-blue-100 hover:bg-white/10'
                 }`}
               >
                 {item.label}

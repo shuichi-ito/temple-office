@@ -87,7 +87,7 @@ export default function TempleListPage() {
                 <button
                   type="button"
                   onClick={() => { setSearch(''); fetchTemples(); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-gray-400 hover:text-gray-600"
                   aria-label="検索クリア"
                 >
                   ✕

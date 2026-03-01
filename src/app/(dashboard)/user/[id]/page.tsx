@@ -216,7 +216,7 @@ export default function UserDetailPage() {
           </Link>
           <button
             onClick={handleDelete}
-            className="rounded border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+            className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
           >
             削除
           </button>

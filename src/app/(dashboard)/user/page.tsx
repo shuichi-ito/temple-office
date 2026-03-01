@@ -87,7 +87,7 @@ export default function UserListPage() {
                 <button
                   type="button"
                   onClick={() => { setSearch(''); fetchUsers(); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-gray-400 hover:text-gray-600"
                   aria-label="検索クリア"
                 >
                   ✕
@@ -124,7 +124,7 @@ export default function UserListPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-gray-100">
+              <thead className="border-b bg-gray-100">
                 <tr>
                   <th className="px-4 py-2 font-medium">名前</th>
                   <th className="px-4 py-2 font-medium">役割</th>

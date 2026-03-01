@@ -25,16 +25,18 @@ type EditingType = {
 export default function OfferingTypeManagePage() {
   const [types, setTypes] = useState<OfferingType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
   // 編集モード
   const [editing, setEditing] = useState<EditingType | null>(null);
   const [saving, setSaving] = useState(false);
+  const [nameError, setNameError] = useState('');
 
   const fetchTypes = async () => {
     setLoading(true);
-    setError('');
+    setFetchError('');
     try {
       const res = await fetch('/api/offering-type');
       if (!res.ok) {
@@ -44,7 +46,7 @@ export default function OfferingTypeManagePage() {
       const data = await res.json();
       setTypes(data.offeringTypes);
     } catch (e) {
-      setError(e instanceof Error ? e.message : '通信エラーが発生しました');
+      setFetchError(e instanceof Error ? e.message : '通信エラーが発生しました');
     } finally {
       setLoading(false);
     }
@@ -64,6 +66,7 @@ export default function OfferingTypeManagePage() {
       displayOrder: maxOrder + 10,
       memo: '',
     });
+    setNameError('');
     setSuccessMessage('');
   };
 
@@ -76,14 +79,20 @@ export default function OfferingTypeManagePage() {
       memo: type.memo || '',
       updatedAt: type.updatedAt,
     });
+    setNameError('');
     setSuccessMessage('');
   };
 
   // 保存
   const handleSave = async () => {
     if (!editing) return;
+    if (!editing.name.trim()) {
+      setNameError('種別名を入力してください');
+      return;
+    }
     setSaving(true);
     setError('');
+    setNameError('');
     setSuccessMessage('');
 
     try {
@@ -182,7 +191,7 @@ export default function OfferingTypeManagePage() {
       <Breadcrumb items={buildBreadcrumbs('/settings/offering-type')} />
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">お布施種別管理</h1>
-        {!editing && !error && (
+        {!editing && !fetchError && (
           <button
             onClick={handleNew}
             className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
@@ -192,9 +201,9 @@ export default function OfferingTypeManagePage() {
         )}
       </div>
 
-      {error && (
+      {(fetchError || error) && (
         <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {error}
+          {fetchError || error}
         </div>
       )}
 
@@ -218,9 +227,13 @@ export default function OfferingTypeManagePage() {
               <input
                 type="text"
                 value={editing.name}
-                onChange={(e) => setEditing({ ...editing, name: e.target.value })}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                onChange={(e) => {
+                  setEditing({ ...editing, name: e.target.value });
+                  if (nameError) setNameError('');
+                }}
+                className={`w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none ${nameError ? 'border-red-500' : ''}`}
               />
+              {nameError && <p className="mt-1 text-sm text-red-600">{nameError}</p>}
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium">表示順</label>
@@ -249,7 +262,7 @@ export default function OfferingTypeManagePage() {
               </button>
               <button
                 onClick={handleSave}
-                disabled={saving || !editing.name}
+                disabled={saving}
                 className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {saving ? '保存中...' : '保存'}
@@ -257,7 +270,7 @@ export default function OfferingTypeManagePage() {
               {editing.id && (
                 <button
                   onClick={handleDelete}
-                  className="ml-auto rounded border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                  className="ml-auto rounded border border-red-300 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                 >
                   削除
                 </button>
@@ -272,7 +285,7 @@ export default function OfferingTypeManagePage() {
         <div className="mt-4 rounded-lg bg-white p-4 shadow-sm">
           <p className="text-gray-500">読み込み中...</p>
         </div>
-      ) : error ? null : types.length === 0 ? (
+      ) : fetchError ? null : types.length === 0 ? (
         <div className="mt-4 rounded-lg bg-white p-4 shadow-sm">
           <p className="text-gray-500">お布施種別が登録されていません</p>
         </div>
@@ -280,7 +293,7 @@ export default function OfferingTypeManagePage() {
         <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-gray-100">
+              <thead className="border-b bg-gray-100">
                 <tr>
                   <th className="px-4 py-2 font-medium">表示順</th>
                   <th className="px-4 py-2 font-medium">種別名</th>
@@ -314,7 +327,7 @@ export default function OfferingTypeManagePage() {
                         {t.isActive ? (
                           <button
                             onClick={() => handleDeactivate(t)}
-                            className="rounded border border-red-200 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
+                            className="rounded border border-red-300 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
                           >
                             無効化
                           </button>

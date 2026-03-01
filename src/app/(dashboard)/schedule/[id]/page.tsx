@@ -373,7 +373,7 @@ export default function ScheduleDetailPage() {
               </button>
               <button
                 onClick={handleCancel}
-                className="rounded border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
               >
                 キャンセル
               </button>
@@ -542,7 +542,7 @@ export default function ScheduleDetailPage() {
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(schedule.parishioner.address)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="ml-2 text-xs text-green-600 hover:underline"
+                    className="ml-2 rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
                   >
                     地図
                   </a>
@@ -595,7 +595,7 @@ export default function ScheduleDetailPage() {
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(schedule.deceased.graveAddress || schedule.deceased.graveCemeteryName || '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="ml-2 text-xs text-green-600 hover:underline"
+                      className="ml-2 rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
                     >
                       地図
                     </a>

@@ -183,7 +183,7 @@ export default function ParishionerDetailPage() {
           </Link>
           <button
             onClick={handleDelete}
-            className="rounded border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+            className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
           >
             削除
           </button>
@@ -268,38 +268,33 @@ export default function ParishionerDetailPage() {
                     className="flex items-center justify-between rounded border p-3 text-sm"
                   >
                     <div>
-                      <span className="font-medium">
+                      <Link
+                        href={`/parishioner/${id}/deceased/${d.id}`}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
                         {d.secularName}（{d.secularNameKana}）
-                      </span>
-                      <span className="ml-3 text-gray-500">法名: {d.buddhistName}</span>
-                      <span className="ml-3 text-gray-500">命日: {deathDateStr}</span>
+                      </Link>
+                      <span className="ml-6 text-gray-500">法名: {d.buddhistName}</span>
+                      <span className="ml-6 text-gray-500">命日: {deathDateStr}</span>
                       {age !== null && (
-                        <span className="ml-3 text-gray-500">享年{age}歳</span>
+                        <span className="ml-6 text-gray-500">享年{age}歳</span>
                       )}
                       {(d.graveCemeteryName || d.graveAddress) && (
-                        <span className="ml-3 text-gray-500">
+                        <span className="ml-6 text-gray-500">
                           墓: {d.graveCemeteryName || d.graveAddress}
                         </span>
                       )}
                     </div>
-                    <div className="flex gap-2">
-                      {mapUrl && (
-                        <a
-                          href={mapUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
-                        >
-                          地図
-                        </a>
-                      )}
-                      <Link
-                        href={`/parishioner/${id}/deceased/${d.id}`}
-                        className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
+                    {mapUrl && (
+                      <a
+                        href={mapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
                       >
-                        詳細
-                      </Link>
-                    </div>
+                        地図
+                      </a>
+                    )}
                   </div>
                 );
               })}
@@ -315,23 +310,25 @@ export default function ParishionerDetailPage() {
               <p className="text-sm text-gray-400">今後1年間の予定はありません</p>
             ) : (
               schedules.slice(0, 10).map((s) => (
-                <Link
+                <div
                   key={s.id}
-                  href={`/schedule/${s.id}`}
-                  className="flex items-center justify-between rounded border px-3 py-2 text-sm hover:bg-gray-100"
+                  className="flex items-center justify-between rounded border px-3 py-2 text-sm"
                 >
                   <span>
-                    <span className="text-gray-500">
+                    <Link
+                      href={`/schedule/${s.id}`}
+                      className="text-blue-600 hover:underline"
+                    >
                       {formatDate(s.scheduledDate)}
-                    </span>
-                    <span className="ml-3">{s.label}</span>
+                    </Link>
+                    <span className="ml-6">{s.label}</span>
                   </span>
                   {s.isCompleted ? (
                     <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">完了</span>
                   ) : (
                     <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">予定</span>
                   )}
-                </Link>
+                </div>
               ))
             )}
             <Link
@@ -376,7 +373,7 @@ export default function ParishionerDetailPage() {
                         )}
                       </td>
                       <td className="px-3 py-2">
-                        <Link href={`/offering/${o.id}`} className="text-xs text-blue-600 hover:underline">
+                        <Link href={`/offering/${o.id}`} className="rounded border px-3 py-1 text-xs hover:bg-gray-100">
                           詳細
                         </Link>
                       </td>

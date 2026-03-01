@@ -304,7 +304,7 @@ export default function RestorePage() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-gray-100">
+                <thead className="border-b bg-gray-100">
                   <tr>
                     <th className="px-4 py-2 font-medium">テーブル</th>
                     <th className="px-4 py-2 font-medium">件数</th>

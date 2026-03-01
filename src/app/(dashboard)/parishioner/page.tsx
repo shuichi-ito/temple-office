@@ -216,7 +216,7 @@ export default function ParishionerListPage() {
                 <button
                   type="button"
                   onClick={() => { setSearch(''); fetchParishioners(); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-gray-400 hover:text-gray-600"
                   aria-label="検索クリア"
                 >
                   ✕
@@ -250,7 +250,7 @@ export default function ParishionerListPage() {
                 <button
                   type="button"
                   onClick={() => setFilterDay('')}
-                  className="absolute right-5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 px-2 py-1 text-gray-400 hover:text-gray-600"
                   aria-label="フィルタクリア"
                 >
                   ✕
@@ -283,7 +283,7 @@ export default function ParishionerListPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-gray-100">
+              <thead className="border-b bg-gray-100">
                 <tr>
                   <th className="px-4 py-2 font-medium">姓名</th>
                   <th className="px-4 py-2 font-medium">住所</th>

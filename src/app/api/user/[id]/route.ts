@@ -34,13 +34,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     const body = await request.json();
-    const validation = validateBody(body, updateUserSchema);
+    const { updatedAt: clientUpdatedAt, ...updateData } = body;
+    const validation = validateBody(updateData, updateUserSchema);
     if (!validation.ok) return validation.response;
 
-    await editUser(id, validation.data, session.user.id);
+    await editUser(id, validation.data, session.user.id, clientUpdatedAt);
     return NextResponse.json({ message: 'ユーザーを更新しました' });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404], ['変更できません', 403]]);
+    return handleError(error, [['見つかりません', 404], ['変更できません', 403], ['他のユーザー', 409]]);
   }
 }
 

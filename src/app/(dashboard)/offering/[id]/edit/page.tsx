@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
@@ -23,6 +23,8 @@ export default function OfferingEditPage() {
   const [offeringDate, setOfferingDate] = useState('');
   const [isCollected, setIsCollected] = useState(false);
   const [memo, setMemo] = useState('');
+  // 楽観的ロック用
+  const updatedAtRef = useRef<string>('');
 
   useEffect(() => {
     Promise.all([
@@ -36,6 +38,7 @@ export default function OfferingEditPage() {
         setOfferingDate(o.offeringDate.split('T')[0]);
         setIsCollected(o.isCollected);
         setMemo(o.memo || '');
+        updatedAtRef.current = o.updatedAt;
         setOfferingTypes(typesData.offeringTypes ?? []);
       })
       .catch(() => showToast('データの取得に失敗しました', 'error'))
@@ -56,6 +59,7 @@ export default function OfferingEditPage() {
           offeringDate,
           isCollected,
           memo: memo || null,
+          updatedAt: updatedAtRef.current,
         }),
       });
 

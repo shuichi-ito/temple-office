@@ -9,6 +9,7 @@ type OfferingType = {
   displayOrder: number;
   isActive: boolean;
   memo: string | null;
+  updatedAt: string;
 };
 
 type EditingType = {
@@ -16,6 +17,7 @@ type EditingType = {
   name: string;
   displayOrder: number;
   memo: string;
+  updatedAt?: string;
 };
 
 // お布施種別管理画面（PRD 4.6.1）
@@ -71,6 +73,7 @@ export default function OfferingTypeManagePage() {
       name: type.name,
       displayOrder: type.displayOrder,
       memo: type.memo || '',
+      updatedAt: type.updatedAt,
     });
     setSuccessMessage('');
   };
@@ -94,6 +97,7 @@ export default function OfferingTypeManagePage() {
           name: editing.name,
           displayOrder: editing.displayOrder,
           memo: editing.memo || undefined,
+          ...(editing.updatedAt && { updatedAt: editing.updatedAt }),
         }),
       });
 
@@ -120,7 +124,7 @@ export default function OfferingTypeManagePage() {
       const res = await fetch(`/api/offering-type/${type.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isActive: false }),
+        body: JSON.stringify({ isActive: false, updatedAt: type.updatedAt }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -139,7 +143,7 @@ export default function OfferingTypeManagePage() {
       const res = await fetch(`/api/offering-type/${type.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isActive: true }),
+        body: JSON.stringify({ isActive: true, updatedAt: type.updatedAt }),
       });
       if (!res.ok) {
         const data = await res.json();

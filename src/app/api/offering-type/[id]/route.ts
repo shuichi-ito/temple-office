@@ -19,13 +19,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     const body = await request.json();
-    const validation = validateBody(body, updateOfferingTypeSchema);
+    const { updatedAt: clientUpdatedAt, ...updateData } = body;
+    const validation = validateBody(updateData, updateOfferingTypeSchema);
     if (!validation.ok) return validation.response;
 
-    await editOfferingType(id, validation.data, session.user.id);
+    await editOfferingType(id, validation.data, session.user.id, clientUpdatedAt);
     return NextResponse.json({ message: 'お布施種別を更新しました' });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404], ['既に使用', 409]]);
+    return handleError(error, [['見つかりません', 404], ['既に使用', 409], ['他のユーザー', 409]]);
   }
 }
 

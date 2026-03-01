@@ -1,4 +1,5 @@
 // 故人管理 - ビジネスロジック
+import { assertNotStale } from '@/lib/optimistic-lock';
 import type { CreateDeceasedInput, UpdateDeceasedInput } from './deceased.types';
 import {
   findDeceasedByParishionerId,
@@ -135,9 +136,11 @@ export async function editDeceased(
     regenerateSchedules?: boolean;
     effectiveFrom?: string;
     templeId?: string;
+    clientUpdatedAt?: string;
   }
 ) {
   const existing = await getDeceasedById(id);
+  if (options?.clientUpdatedAt) assertNotStale(existing.updatedAt, options.clientUpdatedAt);
 
   const updated = await updateDeceased(id, {
     secularName: input.secularName,

@@ -1,4 +1,5 @@
 // ユーザー管理 - ビジネスロジック（PRD 4.10）
+import { assertNotStale } from '@/lib/optimistic-lock';
 import bcrypt from 'bcrypt';
 import type {
   UserListItem,
@@ -86,12 +87,14 @@ export async function registerUser(input: CreateUserInput, createdBy: string) {
 export async function editUser(
   id: string,
   input: UpdateUserInput,
-  currentUserId: string
+  currentUserId: string,
+  clientUpdatedAt?: string
 ) {
   const user = await findUserByIdFromRepo(id);
   if (!user) {
     throw new Error('ユーザーが見つかりません');
   }
+  if (clientUpdatedAt) assertNotStale(user.updatedAt, clientUpdatedAt);
 
   // 自分自身の役割は変更不可
   if (id === currentUserId && input.role && input.role !== user.role) {

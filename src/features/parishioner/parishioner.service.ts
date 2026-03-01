@@ -1,4 +1,5 @@
 // 門徒管理 - ビジネスロジック
+import { assertNotStale } from '@/lib/optimistic-lock';
 import type { CreateParishionerInput, UpdateParishionerInput, ParishionerSearchParams } from './parishioner.types';
 import {
   findParishioners,
@@ -42,9 +43,11 @@ export async function registerParishioner(
 export async function editParishioner(
   id: string,
   input: UpdateParishionerInput,
-  userId: string
+  userId: string,
+  clientUpdatedAt?: string
 ) {
-  await getParishionerById(id); // 存在確認
+  const existing = await getParishionerById(id);
+  if (clientUpdatedAt) assertNotStale(existing.updatedAt, clientUpdatedAt);
   return updateParishioner(id, {
     ...input,
     updatedBy: userId,

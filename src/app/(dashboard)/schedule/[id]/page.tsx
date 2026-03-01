@@ -19,6 +19,7 @@ type ScheduleDetail = {
   isModified: boolean;
   offeringId: string | null;
   memo: string | null;
+  updatedAt: string;
   parishioner: {
     id: string; familyName: string; givenName: string | null;
     address: string; phoneNumber: string | null;
@@ -121,7 +122,11 @@ export default function ScheduleDetailPage() {
   const handleCancel = async () => {
     if (!confirm('このスケジュールをキャンセルしますか？')) return;
     try {
-      const res = await fetch(`/api/schedule/${id}/cancel`, { method: 'PATCH' });
+      const res = await fetch(`/api/schedule/${id}/cancel`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ updatedAt: schedule!.updatedAt }),
+      });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || 'キャンセルに失敗しました');
@@ -138,7 +143,7 @@ export default function ScheduleDetailPage() {
       const res = await fetch(`/api/schedule/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scheduledDate: date }),
+        body: JSON.stringify({ scheduledDate: date, updatedAt: schedule!.updatedAt }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -206,6 +211,7 @@ export default function ScheduleDetailPage() {
         body: JSON.stringify({
           scheduledDate: schedule!.scheduledDate.split('T')[0],
           scheduledTime: time,
+          updatedAt: schedule!.updatedAt,
         }),
       });
       if (!res.ok) {
@@ -271,6 +277,7 @@ export default function ScheduleDetailPage() {
         body: JSON.stringify({
           scheduledDate: schedule!.scheduledDate.split('T')[0],
           memo: memo || null,
+          updatedAt: schedule!.updatedAt,
         }),
       });
       if (!res.ok) {

@@ -172,6 +172,14 @@
 - `getJSTMonthStart(now?)`: JST基準の「今月1日 00:00:00」
 - `getJSTMonthEnd(now?)`: JST基準の「今月末日 23:59:59」
 
+### 楽観的ロック（Optimistic Locking）の実装パターン
+- 全 PATCH エンドポイントに `updatedAt` ベースの競合検出を適用する（PRD 3.4.9）
+- **サービス層**: edit 関数に `clientUpdatedAt?: string` 引数を追加し、既存レコード取得後に `assertNotStale(existing.updatedAt, clientUpdatedAt)` を呼ぶ（`src/lib/optimistic-lock.ts`）
+- **APIルート層**: リクエストボディから `updatedAt` を **Zod バリデーション前に** 分離（`const { updatedAt: clientUpdatedAt, ...data } = body`）し、サービスに渡す。`handleError` に `['他のユーザー', 409]` マッピングを追加
+- **フロントエンド**: GET レスポンスの `updatedAt` を `useRef` で保持し、PATCH リクエストのボディに `updatedAt` として含める
+- `clientUpdatedAt` が未送信の場合はチェックをスキップする（後方互換性を維持）
+- 新しい編集エンドポイントを追加する場合もこのパターンに従うこと
+
 ### Vercelビルド時の注意
 - `useSearchParams()` を使うコンポーネントは必ず `<Suspense>` で囲む（ビルド時に Suspense 境界を要求するエラーが出る）
 - サードパーティSDK（Resend 等）をモジュールトップレベルで `new` しない。ビルド時に環境変数が未定義でクラッシュするため、遅延初期化パターン（関数内で初回呼び出し時に生成）を使う

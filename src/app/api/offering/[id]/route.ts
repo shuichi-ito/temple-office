@@ -35,14 +35,15 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     const body = await request.json();
-    const validation = validateBody(body, updateOfferingSchema);
+    const { updatedAt: clientUpdatedAt, ...updateData } = body;
+    const validation = validateBody(updateData, updateOfferingSchema);
     if (!validation.ok) return validation.response;
 
-    const offering = await editOffering(id, validation.data, session.user.templeId, session.user.id);
+    const offering = await editOffering(id, validation.data, session.user.templeId, session.user.id, clientUpdatedAt);
 
     return NextResponse.json({ message: 'お布施記録を更新しました', offering });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404], ['締め済み', 403]]);
+    return handleError(error, [['見つかりません', 404], ['締め済み', 403], ['他のユーザー', 409]]);
   }
 }
 

@@ -15,10 +15,20 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (!authResult.ok) return authResult.response;
 
     const { id } = await params;
-    const schedule = await cancelSchedule(id, authResult.session.user.id);
+
+    // 楽観的ロック用 updatedAt を取得（ボディがある場合）
+    let clientUpdatedAt: string | undefined;
+    try {
+      const body = await request.json();
+      clientUpdatedAt = body.updatedAt;
+    } catch {
+      // ボディなしの場合は楽観的ロックをスキップ
+    }
+
+    const schedule = await cancelSchedule(id, authResult.session.user.id, clientUpdatedAt);
 
     return NextResponse.json({ message: 'スケジュールをキャンセルしました', schedule });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404]]);
+    return handleError(error, [['見つかりません', 404], ['他のユーザー', 409]]);
   }
 }

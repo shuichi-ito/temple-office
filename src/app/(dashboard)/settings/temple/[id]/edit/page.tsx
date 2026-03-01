@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
@@ -19,6 +19,8 @@ export default function TempleEditPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  // 楽観的ロック用
+  const updatedAtRef = useRef<string>('');
 
   const {
     register,
@@ -39,6 +41,7 @@ export default function TempleEditPage() {
         return res.json();
       })
       .then((data) => {
+        updatedAtRef.current = data.temple.updatedAt;
         reset({
           name: data.temple.name,
           nameKana: data.temple.nameKana,
@@ -72,7 +75,7 @@ export default function TempleEditPage() {
       const res = await fetch(`/api/temple/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, updatedAt: updatedAtRef.current }),
       });
 
       if (!res.ok) {

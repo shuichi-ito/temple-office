@@ -60,12 +60,12 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
 
     const body = await request.json();
-    // スケジュール再生成オプションを分離
-    const { rescheduleFrom, ...updateData } = body;
+    // スケジュール再生成オプション・楽観的ロック用 updatedAt を分離
+    const { rescheduleFrom, updatedAt: clientUpdatedAt, ...updateData } = body;
     const validation = validateBody(updateData, updateParishionerSchema);
     if (!validation.ok) return validation.response;
 
-    const parishioner = await editParishioner(id, validation.data, session.user.id);
+    const parishioner = await editParishioner(id, validation.data, session.user.id, clientUpdatedAt);
 
     // 月忌日変更時のスケジュール再生成（PRD 4.3.3, 4.5.5）
     // rescheduleFrom が指定されていれば「指定日以降すべて変更」
@@ -85,7 +85,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ message: '門徒情報を更新しました', parishioner });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404]]);
+    return handleError(error, [['見つかりません', 404], ['他のユーザー', 409]]);
   }
 }
 

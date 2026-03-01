@@ -75,8 +75,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
 
     const body = await request.json();
-    // regenerateSchedules / effectiveFrom はスキーマ外パラメータ
-    const { regenerateSchedules, effectiveFrom, ...formData } = body;
+    // regenerateSchedules / effectiveFrom / updatedAt はスキーマ外パラメータ
+    const { regenerateSchedules, effectiveFrom, updatedAt: clientUpdatedAt, ...formData } = body;
     const validation = validateBody(formData, updateDeceasedSchema);
     if (!validation.ok) return validation.response;
 
@@ -84,10 +84,11 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       regenerateSchedules: !!regenerateSchedules,
       effectiveFrom: typeof effectiveFrom === 'string' ? effectiveFrom : undefined,
       templeId: session.user.templeId,
+      clientUpdatedAt,
     });
     return NextResponse.json({ message: '故人情報を更新しました', deceased });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404]]);
+    return handleError(error, [['見つかりません', 404], ['他のユーザー', 409]]);
   }
 }
 

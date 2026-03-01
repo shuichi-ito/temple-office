@@ -34,13 +34,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     const body = await request.json();
-    const validation = validateBody(body, updateTempleSchema);
+    const { updatedAt: clientUpdatedAt, ...updateData } = body;
+    const validation = validateBody(updateData, updateTempleSchema);
     if (!validation.ok) return validation.response;
 
-    const temple = await editTemple(id, validation.data, session.user.id);
+    const temple = await editTemple(id, validation.data, session.user.id, clientUpdatedAt);
     return NextResponse.json({ message: '寺院情報を更新しました', temple });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404]]);
+    return handleError(error, [['見つかりません', 404], ['他のユーザー', 409]]);
   }
 }
 

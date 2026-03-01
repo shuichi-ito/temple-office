@@ -1,4 +1,5 @@
 // 寺院管理 - ビジネスロジック
+import { assertNotStale } from '@/lib/optimistic-lock';
 import type { CreateTempleInput, UpdateTempleInput, TempleSearchParams } from './temple.types';
 import {
   findTemples,
@@ -34,8 +35,9 @@ export async function registerTemple(input: CreateTempleInput, userId: string) {
 }
 
 /** 寺院更新 */
-export async function editTemple(id: string, input: UpdateTempleInput, userId: string) {
-  await getTempleById(id); // 存在確認
+export async function editTemple(id: string, input: UpdateTempleInput, userId: string, clientUpdatedAt?: string) {
+  const existing = await getTempleById(id);
+  if (clientUpdatedAt) assertNotStale(existing.updatedAt, clientUpdatedAt);
   return updateTemple(id, {
     ...input,
     updatedBy: userId,

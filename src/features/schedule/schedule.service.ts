@@ -1,5 +1,6 @@
 // スケジュール管理 - ビジネスロジック
 
+import { assertNotStale } from '@/lib/optimistic-lock';
 import prisma from '@/lib/prisma';
 import { getFiscalYear } from '@/lib/fiscal-year';
 import { findTempleById } from '@/features/temple/temple.repository';
@@ -233,12 +234,14 @@ export async function editSchedule(
   scheduledDate: Date,
   scheduledTime: string | null | undefined,
   memo: string | null | undefined,
-  userId: string
+  userId: string,
+  clientUpdatedAt?: string
 ) {
   const schedule = await findScheduleByIdFromRepo(id);
   if (!schedule) {
     throw new Error('スケジュールが見つかりません');
   }
+  if (clientUpdatedAt) assertNotStale(schedule.updatedAt, clientUpdatedAt);
   if (schedule.isCompleted) {
     throw new Error('完了済みのスケジュールは変更できません');
   }
@@ -263,11 +266,12 @@ export async function editSchedule(
 }
 
 /** スケジュールキャンセル（isActive = false） */
-export async function cancelSchedule(id: string, userId: string) {
+export async function cancelSchedule(id: string, userId: string, clientUpdatedAt?: string) {
   const schedule = await findScheduleByIdFromRepo(id);
   if (!schedule) {
     throw new Error('スケジュールが見つかりません');
   }
+  if (clientUpdatedAt) assertNotStale(schedule.updatedAt, clientUpdatedAt);
   if (schedule.isCompleted) {
     throw new Error('完了済みのスケジュールはキャンセルできません');
   }

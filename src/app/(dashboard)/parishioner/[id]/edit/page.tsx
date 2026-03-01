@@ -23,6 +23,8 @@ export default function ParishionerEditPage() {
 
   // 月忌日変更検出用: 初期ロード時の月忌日を保持
   const originalMemorialDayRef = useRef<number | null>(null);
+  // 楽観的ロック用: データ取得時の updatedAt を保持
+  const updatedAtRef = useRef<string>('');
 
   // 月忌日変更確認ダイアログ
   const [showVisitOffConfirm, setShowVisitOffConfirm] = useState(false);
@@ -51,6 +53,7 @@ export default function ParishionerEditPage() {
       .then((data) => {
         const p = data.parishioner;
         originalMemorialDayRef.current = p.monthlyMemorialDay;
+        updatedAtRef.current = p.updatedAt;
         reset({
           familyName: p.familyName,
           familyNameKana: p.familyNameKana,
@@ -102,6 +105,7 @@ export default function ParishionerEditPage() {
       ...data,
       monthlyMemorialDay: data.monthlyMemorialDay || null,
       givenNameKana: data.givenNameKana || undefined,
+      updatedAt: updatedAtRef.current,
     };
 
     // 「指定日以降すべて変更」の場合、運用開始日を送信

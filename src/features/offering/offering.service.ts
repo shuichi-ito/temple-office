@@ -1,5 +1,6 @@
 // お布施管理 - ビジネスロジック
 
+import { assertNotStale } from '@/lib/optimistic-lock';
 import { getFiscalYear } from '@/lib/fiscal-year';
 import type {
   CreateOfferingInput,
@@ -54,12 +55,14 @@ export async function registerOfferingType(
 export async function editOfferingType(
   id: string,
   input: { name?: string; displayOrder?: number; isActive?: boolean; memo?: string },
-  userId: string
+  userId: string,
+  clientUpdatedAt?: string
 ) {
   const type = await findOfferingTypeById(id);
   if (!type) {
     throw new Error('お布施種別が見つかりません');
   }
+  if (clientUpdatedAt) assertNotStale(type.updatedAt, clientUpdatedAt);
 
   return updateOfferingTypeInRepo(id, {
     ...input,
@@ -281,12 +284,14 @@ export async function editOffering(
   id: string,
   input: UpdateOfferingInput,
   templeId: string,
-  userId: string
+  userId: string,
+  clientUpdatedAt?: string
 ) {
   const offering = await findOfferingByIdFromRepo(id);
   if (!offering) {
     throw new Error('お布施記録が見つかりません');
   }
+  if (clientUpdatedAt) assertNotStale(offering.updatedAt, clientUpdatedAt);
 
   // 締め済みチェック
   await ensureFiscalYearNotClosed(templeId, offering.fiscalYear);

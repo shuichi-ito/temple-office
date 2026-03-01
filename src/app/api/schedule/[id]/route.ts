@@ -33,7 +33,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     const { id } = await params;
     const body = await request.json();
-    const validation = validateBody(body, scheduleEditSchema);
+    const { updatedAt: clientUpdatedAt, ...editData } = body;
+    const validation = validateBody(editData, scheduleEditSchema);
     if (!validation.ok) return validation.response;
 
     const schedule = await editSchedule(
@@ -41,11 +42,12 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       new Date(validation.data.scheduledDate),
       validation.data.scheduledTime,
       validation.data.memo,
-      authResult.session.user.id
+      authResult.session.user.id,
+      clientUpdatedAt
     );
 
     return NextResponse.json({ message: 'スケジュールを更新しました', schedule });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404]]);
+    return handleError(error, [['見つかりません', 404], ['他のユーザー', 409]]);
   }
 }

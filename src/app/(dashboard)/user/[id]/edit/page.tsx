@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
@@ -20,6 +20,8 @@ export default function UserEditPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentRole, setCurrentRole] = useState('');
+  // 楽観的ロック用
+  const updatedAtRef = useRef<string>('');
 
   const {
     register,
@@ -42,6 +44,7 @@ export default function UserEditPage() {
       .then((data) => {
         const u = data.user;
         setCurrentRole(u.role);
+        updatedAtRef.current = u.updatedAt;
         reset({
           name: u.name,
           nameKana: u.nameKana,
@@ -72,7 +75,7 @@ export default function UserEditPage() {
       const res = await fetch(`/api/user/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, updatedAt: updatedAtRef.current }),
       });
 
       if (!res.ok) {

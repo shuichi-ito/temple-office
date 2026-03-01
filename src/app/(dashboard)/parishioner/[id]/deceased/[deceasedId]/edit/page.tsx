@@ -35,6 +35,8 @@ export default function DeceasedEditPage() {
 
   // 初期ロード時の年回設定を保持（変更検知用）
   const initialNenkaRef = useRef<NenkaSetting[]>([]);
+  // 楽観的ロック用
+  const updatedAtRef = useRef<string>('');
 
   const {
     register,
@@ -69,6 +71,7 @@ export default function DeceasedEditPage() {
 
         // 初期値を保持（年回設定の変更検知用）
         initialNenkaRef.current = nenkaSettings.map((ns) => ({ ...ns }));
+        updatedAtRef.current = d.updatedAt;
 
         reset({
           secularName: d.secularName,
@@ -144,7 +147,7 @@ export default function DeceasedEditPage() {
     setIsSubmitting(true);
 
     try {
-      const body: Record<string, unknown> = { ...data };
+      const body: Record<string, unknown> = { ...data, updatedAt: updatedAtRef.current };
       if (regenerate) {
         body.regenerateSchedules = true;
         body.effectiveFrom = effectiveFrom;

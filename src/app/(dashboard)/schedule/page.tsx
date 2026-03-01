@@ -284,32 +284,33 @@ function ScheduleListContent() {
           ) : error ? null : schedules.length === 0 ? (
             <p className="mt-6 text-gray-500">指定期間のスケジュールはありません</p>
           ) : (
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4">
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-gray-50">
                   <tr>
                     <th className="px-4 py-3 font-medium">日付</th>
                     <th className="px-4 py-3 font-medium">種別</th>
-                    <th className="px-4 py-3 font-medium">ラベル</th>
+                    <th className="hidden px-4 py-3 font-medium md:table-cell">ラベル</th>
                     <th className="px-4 py-3 font-medium">門徒</th>
-                    <th className="px-4 py-3 font-medium">故人</th>
+                    <th className="hidden px-4 py-3 font-medium md:table-cell">故人</th>
                     <th className="px-4 py-3 font-medium">状態</th>
-                    <th className="px-4 py-3 font-medium">操作</th>
                   </tr>
                 </thead>
                 <tbody>
                   {schedules.map((s) => (
                     <tr key={s.id} className="border-b hover:bg-gray-50">
                       <td className="px-4 py-3">
-                        {formatDate(s.scheduledDate)}
-                        {s.scheduledTime && (
-                          <span className="ml-1 text-gray-500">{s.scheduledTime}</span>
-                        )}
+                        <Link href={`/schedule/${s.id}`} className="text-blue-600 hover:underline">
+                          {formatDate(s.scheduledDate)}
+                          {s.scheduledTime && (
+                            <span className="ml-1 text-gray-500">{s.scheduledTime}</span>
+                          )}
+                        </Link>
                       </td>
                       <td className="px-4 py-3 text-gray-600">
                         {scheduleTypeLabels[s.scheduleType] || s.scheduleType}
                       </td>
-                      <td className="px-4 py-3">{s.label}</td>
+                      <td className="hidden px-4 py-3 md:table-cell">{s.label}</td>
                       <td className="px-4 py-3">
                         {s.parishioner ? (
                           <Link
@@ -321,7 +322,7 @@ function ScheduleListContent() {
                           </Link>
                         ) : '—'}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="hidden px-4 py-3 md:table-cell">
                         {s.deceased && s.parishioner ? (
                           <Link
                             href={`/parishioner/${s.parishioner.id}/deceased/${s.deceased.id}`}
@@ -344,14 +345,6 @@ function ScheduleListContent() {
                         {s.isModified && (
                           <span className="ml-1 rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">変更</span>
                         )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Link
-                          href={`/schedule/${s.id}`}
-                          className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
-                        >
-                          詳細
-                        </Link>
                       </td>
                     </tr>
                   ))}

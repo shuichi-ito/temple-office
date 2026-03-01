@@ -169,7 +169,7 @@ export default function OfferingStatsPage() {
 
           {/* 種別別テーブル */}
           {activeTab === 'byType' && (
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4">
               {stats.byType.length === 0 ? (
                 <p className="text-gray-500">該当期間のデータがありません</p>
               ) : (
@@ -205,7 +205,7 @@ export default function OfferingStatsPage() {
 
           {/* 月別テーブル */}
           {activeTab === 'byMonth' && (
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4">
               {stats.byMonth.length === 0 ? (
                 <p className="text-gray-500">該当期間のデータがありません</p>
               ) : (
@@ -241,7 +241,7 @@ export default function OfferingStatsPage() {
 
           {/* 門徒別テーブル */}
           {activeTab === 'byParishioner' && (
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4">
               {stats.byParishioner.length === 0 ? (
                 <p className="text-gray-500">該当期間のデータがありません</p>
               ) : (

@@ -22,9 +22,9 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="border-b bg-white px-4 py-4 md:px-6">
+    <header className="sticky top-0 z-10 bg-blue-700 px-4 py-4 md:px-6">
       <nav className="flex items-center justify-between">
-        <Link href="/" className="text-xl font-bold text-blue-600 hover:underline">
+        <Link href="/" className="text-xl font-bold text-white hover:text-blue-100">
           寺院管理システム
         </Link>
 
@@ -37,16 +37,16 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
                 href={item.href}
                 className={`rounded-md px-3 py-1.5 transition-colors ${
                   pathname.startsWith(item.href)
-                    ? 'bg-blue-600 font-semibold text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-white/20 font-semibold text-white'
+                    : 'text-blue-100 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 {item.label}
               </Link>
             ))}
           </div>
-          <div className="flex items-center gap-3 border-l pl-4 text-sm">
-            <span className="text-gray-600">{userName} さん</span>
+          <div className="flex items-center gap-3 border-l border-white/30 pl-4 text-sm">
+            <span className="text-blue-100">{userName} さん</span>
             <LogoutButton />
           </div>
         </div>
@@ -54,7 +54,7 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
         {/* モバイル: ハンバーガーボタン */}
         <button
           type="button"
-          className="md:hidden p-2 text-gray-600 hover:text-gray-900"
+          className="md:hidden p-2 text-blue-100 hover:text-white"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="メニュー"
           aria-expanded={menuOpen}
@@ -75,23 +75,23 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
 
       {/* モバイル: 展開メニュー */}
       {menuOpen && (
-        <div className="mt-4 border-t pt-4 md:hidden">
+        <div className="mt-4 border-t border-white/30 pt-4 md:hidden">
           <div className="flex flex-col gap-3 text-sm">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`rounded px-3 py-2 hover:bg-gray-100 ${
-                  pathname.startsWith(item.href) ? 'font-semibold text-blue-600' : 'text-gray-600'
+                className={`rounded px-3 py-2 hover:bg-white/10 ${
+                  pathname.startsWith(item.href) ? 'font-semibold text-white' : 'text-blue-100'
                 }`}
               >
                 {item.label}
               </Link>
             ))}
           </div>
-          <div className="mt-3 flex items-center justify-between border-t pt-3 text-sm">
-            <span className="text-gray-600">{userName} さん</span>
+          <div className="mt-4 flex items-center justify-between border-t border-white/30 pt-4 text-sm">
+            <span className="text-blue-100">{userName} さん</span>
             <LogoutButton />
           </div>
         </div>
@@ -105,7 +105,7 @@ function LogoutButton() {
     <form action={logout}>
       <button
         type="submit"
-        className="rounded border px-3 py-1 text-sm text-gray-600 hover:bg-gray-100"
+        className="rounded border border-white/30 px-3 py-1 text-sm text-blue-100 hover:bg-white/10 hover:text-white"
       >
         ログアウト
       </button>

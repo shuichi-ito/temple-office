@@ -175,7 +175,7 @@ export default function OfferingListPage() {
       ) : error ? null : offerings.length === 0 ? (
         <p className="mt-6 text-gray-500">お布施記録がありません</p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4">
           <table className="w-full text-left text-sm">
             <thead className="border-b bg-gray-50">
               <tr>
@@ -183,14 +183,17 @@ export default function OfferingListPage() {
                 <th className="px-4 py-3 font-medium">門徒</th>
                 <th className="px-4 py-3 font-medium">種別</th>
                 <th className="px-4 py-3 font-medium">金額</th>
-                <th className="px-4 py-3 font-medium">状態</th>
-                <th className="px-4 py-3 font-medium">操作</th>
+                <th className="hidden px-4 py-3 font-medium md:table-cell">状態</th>
               </tr>
             </thead>
             <tbody>
               {offerings.map((o) => (
                 <tr key={o.id} className="border-b hover:bg-gray-50">
-                  <td className="px-4 py-3">{formatDate(o.offeringDate)}</td>
+                  <td className="px-4 py-3">
+                    <Link href={`/offering/${o.id}`} className="text-blue-600 hover:underline">
+                      {formatDate(o.offeringDate)}
+                    </Link>
+                  </td>
                   <td className="px-4 py-3">
                     <Link
                       href={`/parishioner/${o.parishioner.id}`}
@@ -202,20 +205,12 @@ export default function OfferingListPage() {
                   </td>
                   <td className="px-4 py-3 text-gray-600">{o.offeringType.name}</td>
                   <td className="px-4 py-3">{formatAmount(o.amount)}</td>
-                  <td className="px-4 py-3">
+                  <td className="hidden px-4 py-3 md:table-cell">
                     {o.isCollected ? (
                       <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">受領済み</span>
                     ) : (
                       <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未受領</span>
                     )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/offering/${o.id}`}
-                      className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
-                    >
-                      詳細
-                    </Link>
                   </td>
                 </tr>
               ))}

@@ -134,15 +134,15 @@ export default function FiscalYearPage() {
       ) : error ? null : closings.length === 0 ? (
         <p className="mt-6 text-gray-500">お布施記録がまだありません</p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4">
           <table className="w-full text-left text-sm">
             <thead className="border-b bg-gray-50">
               <tr>
                 <th className="px-4 py-3 font-medium">年度</th>
                 <th className="px-4 py-3 font-medium">状態</th>
                 <th className="px-4 py-3 font-medium text-right">合計金額</th>
-                <th className="px-4 py-3 font-medium text-right">件数</th>
-                <th className="px-4 py-3 font-medium">締め日時</th>
+                <th className="hidden px-4 py-3 font-medium text-right md:table-cell">件数</th>
+                <th className="hidden px-4 py-3 font-medium md:table-cell">締め日時</th>
                 <th className="px-4 py-3 font-medium">操作</th>
               </tr>
             </thead>
@@ -164,10 +164,10 @@ export default function FiscalYearPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">{formatAmount(item.totalAmount)}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="hidden px-4 py-3 text-right md:table-cell">
                       {item.offeringCount !== null ? `${item.offeringCount}件` : '—'}
                     </td>
-                    <td className="px-4 py-3">{formatDate(item.closedAt)}</td>
+                    <td className="hidden px-4 py-3 md:table-cell">{formatDate(item.closedAt)}</td>
                     <td className="px-4 py-3">
                       {!item.isClosed ? (
                         <button

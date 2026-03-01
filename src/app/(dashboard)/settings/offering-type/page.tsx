@@ -274,7 +274,7 @@ export default function OfferingTypeManagePage() {
       ) : error ? null : types.length === 0 ? (
         <p className="mt-6 text-gray-500">お布施種別が登録されていません</p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50">
               <tr>

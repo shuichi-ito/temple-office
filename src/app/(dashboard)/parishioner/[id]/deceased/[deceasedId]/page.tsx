@@ -64,13 +64,24 @@ function calculateAge(birthDate: string, deathDate: string): number {
   return age;
 }
 
-/** 墓のGoogleマップURL生成 */
+/** 墓のGoogleマップURL生成
+ * - 住所+霊園名の両方がある場合: 両方を使用
+ * - 住所のみの場合: 住所を使用
+ * - 霊園名のみの場合: 霊園名を使用
+ * - どちらもない場合: null（ボタン非表示）
+ */
 function getGraveMapUrl(deceased: DeceasedDetail): string | null {
-  if (deceased.graveAddress) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deceased.graveAddress)}`;
+  const address = deceased.graveAddress?.trim();
+  const cemetery = deceased.graveCemeteryName?.trim();
+
+  if (address && cemetery) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address} ${cemetery}`)}`;
   }
-  if (deceased.graveCemeteryName) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deceased.graveCemeteryName)}`;
+  if (address) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  }
+  if (cemetery) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cemetery)}`;
   }
   return null;
 }
@@ -209,42 +220,40 @@ export default function DeceasedDetailPage() {
         {/* 墓の情報 */}
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">墓の情報</h2>
-          {deceased.graveAddress || deceased.graveCemeteryName ? (
-            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-              {deceased.graveCemeteryName && (
-                <div>
-                  <dt className="font-medium text-gray-500">霊園名</dt>
-                  <dd>{deceased.graveCemeteryName}</dd>
-                </div>
-              )}
-              {deceased.graveAddress && (
-                <div>
-                  <dt className="font-medium text-gray-500">墓の住所</dt>
-                  <dd>
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-medium text-gray-500">霊園名</dt>
+              <dd>{deceased.graveCemeteryName?.trim() || 'なし'}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">墓の住所</dt>
+              <dd>
+                {deceased.graveAddress ? (
+                  <>
                     {deceased.gravePostalCode && <span>〒{deceased.gravePostalCode} </span>}
                     {deceased.graveAddress}
-                  </dd>
-                </div>
-              )}
-              {mapUrl && (
-                <div>
-                  <dt className="font-medium text-gray-500">地図</dt>
-                  <dd>
-                    <a
-                      href={mapUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline"
-                    >
-                      Googleマップで開く
-                    </a>
-                  </dd>
-                </div>
-              )}
-            </dl>
-          ) : (
-            <p className="text-sm text-gray-400">墓の情報が登録されていません</p>
-          )}
+                  </>
+                ) : (
+                  'なし'
+                )}
+              </dd>
+            </div>
+            {mapUrl && (
+              <div>
+                <dt className="font-medium text-gray-500">地図</dt>
+                <dd>
+                  <a
+                    href={mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
+                  >
+                    Googleマップで開く
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
         </section>
 
         {/* 法要設定 */}

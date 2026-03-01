@@ -9,6 +9,7 @@ import { toHiragana, isKatakana } from 'wanakana';
 import { toDateInputString } from '@/lib/date-utils';
 import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
 import { useToast } from '@/components/Toast';
+import { lookupAddress } from '@/lib/postal-code';
 
 // 門徒編集画面（PRD 4.3.3）
 // 月忌日変更時は「指定日以降すべて変更」or「今回のみ変更」を選択可能
@@ -20,6 +21,7 @@ export default function ParishionerEditPage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isLookingUp, setIsLookingUp] = useState(false);
 
   // 月忌日変更検出用: 初期ロード時の月忌日を保持
   const originalMemorialDayRef = useRef<number | null>(null);
@@ -90,6 +92,30 @@ export default function ParishionerEditPage() {
       setValue('givenNameKana', toHiragana(givenNameKanaValue));
     }
   }, [givenNameKanaValue, setValue]);
+
+  // 住所フィールドの値を監視（Googleマップボタン表示用）
+  const addressValue = watch('address');
+
+  /** 郵便番号から住所を検索 */
+  const handlePostalCodeLookup = async () => {
+    const postalCode = watch('postalCode');
+    if (!postalCode) {
+      showToast('郵便番号を入力してください', 'error');
+      return;
+    }
+    setIsLookingUp(true);
+    try {
+      const address = await lookupAddress(postalCode);
+      if (address) {
+        setValue('address', address, { shouldValidate: true });
+        showToast('住所を自動入力しました');
+      } else {
+        showToast('該当する住所が見つかりませんでした', 'error');
+      }
+    } finally {
+      setIsLookingUp(false);
+    }
+  };
 
   /** 月忌日が変更されたかどうか判定 */
   function isMemorialDayChanged(data: CreateParishionerFormData): boolean {
@@ -245,11 +271,22 @@ export default function ParishionerEditPage() {
 
             <div>
               <label className="mb-1 block text-sm font-medium">郵便番号</label>
-              <input
-                type="text"
-                {...register('postalCode')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  {...register('postalCode')}
+                  placeholder="例: 123-4567"
+                  className="flex-1 rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handlePostalCodeLookup}
+                  disabled={isLookingUp}
+                  className="whitespace-nowrap rounded border px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+                >
+                  {isLookingUp ? '検索中...' : '住所検索'}
+                </button>
+              </div>
             </div>
 
             <div>
@@ -263,6 +300,18 @@ export default function ParishionerEditPage() {
               />
               {errors.address && (
                 <p className="mt-1 text-sm text-red-500">{errors.address.message}</p>
+              )}
+              {addressValue && (
+                <div className="mt-2">
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressValue)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded border px-3 py-2 text-sm text-green-600 hover:bg-green-50"
+                  >
+                    Googleマップで開く
+                  </a>
+                </div>
               )}
             </div>
 

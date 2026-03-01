@@ -11,7 +11,6 @@ type Parishioner = {
   givenName: string | null;
   givenNameKana: string | null;
   address: string;
-  phoneNumber: string | null;
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   isShared: boolean;
@@ -154,7 +153,6 @@ export default function ParishionerListPage() {
               <tr>
                 <th className="px-4 py-2 font-medium">姓名</th>
                 <th className="px-4 py-2 font-medium">住所</th>
-                <th className="px-4 py-2 font-medium">電話番号</th>
                 <th className="px-4 py-2 font-medium">月忌日</th>
                 <th className="px-4 py-2 font-medium">操作</th>
               </tr>
@@ -165,7 +163,7 @@ export default function ParishionerListPage() {
                   {/* 五十音グループ見出し行 */}
                   <tr className="bg-gray-50">
                     <td
-                      colSpan={5}
+                      colSpan={4}
                       className="border-b border-t px-4 py-1 text-xs font-semibold text-gray-700"
                     >
                       【{group}】
@@ -191,7 +189,6 @@ export default function ParishionerListPage() {
                         </Link>
                       </td>
                       <td className="px-4 py-3 text-gray-600">{p.address}</td>
-                      <td className="px-4 py-3 text-gray-600">{p.phoneNumber || '—'}</td>
                       <td className="px-4 py-3">
                         {p.monthlyMemorialDay
                           ? `毎月${p.monthlyMemorialDay}日${p.monthlyVisitEnabled ? '' : '（無効）'}`

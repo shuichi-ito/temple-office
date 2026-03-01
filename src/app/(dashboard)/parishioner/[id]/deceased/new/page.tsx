@@ -12,6 +12,7 @@ import {
   NENKA_TYPES,
 } from '@/features/deceased';
 import { useToast } from '@/components/Toast';
+import { lookupAddress } from '@/lib/postal-code';
 
 type MonthlyDayStatus = {
   hasExistingDeceased: boolean;
@@ -27,6 +28,7 @@ export default function DeceasedNewPage() {
 
   const { showToast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLookingUp, setIsLookingUp] = useState(false);
   const [monthlyDayStatus, setMonthlyDayStatus] = useState<MonthlyDayStatus | null>(null);
   const [showMonthlyDayConfirm, setShowMonthlyDayConfirm] = useState(false);
   const [pendingData, setPendingData] = useState<CreateDeceasedFormData | null>(null);
@@ -68,6 +70,47 @@ export default function DeceasedNewPage() {
       setValue('secularNameKana', toHiragana(secularNameKanaValue));
     }
   }, [secularNameKanaValue, setValue]);
+
+  // 墓の住所・霊園名を監視（Googleマップボタン表示用）
+  const graveAddressValue = watch('graveAddress');
+  const graveCemeteryNameValue = watch('graveCemeteryName');
+
+  /** 墓のGoogleマップURL生成 */
+  function getGraveMapUrl(): string | null {
+    const address = graveAddressValue?.trim();
+    const cemetery = graveCemeteryNameValue?.trim();
+    if (address && cemetery) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address} ${cemetery}`)}`;
+    }
+    if (address) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+    }
+    if (cemetery) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cemetery)}`;
+    }
+    return null;
+  }
+
+  /** 墓の郵便番号から住所を検索 */
+  const handleGravePostalCodeLookup = async () => {
+    const postalCode = watch('gravePostalCode');
+    if (!postalCode) {
+      showToast('墓の郵便番号を入力してください', 'error');
+      return;
+    }
+    setIsLookingUp(true);
+    try {
+      const address = await lookupAddress(postalCode);
+      if (address) {
+        setValue('graveAddress', address, { shouldValidate: true });
+        showToast('墓の住所を自動入力しました');
+      } else {
+        showToast('該当する住所が見つかりませんでした', 'error');
+      }
+    } finally {
+      setIsLookingUp(false);
+    }
+  };
 
   const submitDeceased = useCallback(async (data: CreateDeceasedFormData, updateMonthlyDay: boolean) => {
     setIsSubmitting(true);
@@ -230,11 +273,22 @@ export default function DeceasedNewPage() {
 
             <div>
               <label className="mb-1 block text-sm font-medium">墓の郵便番号</label>
-              <input
-                type="text"
-                {...register('gravePostalCode')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
-              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  {...register('gravePostalCode')}
+                  placeholder="例: 123-4567"
+                  className="flex-1 rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleGravePostalCodeLookup}
+                  disabled={isLookingUp}
+                  className="whitespace-nowrap rounded border px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 disabled:opacity-50"
+                >
+                  {isLookingUp ? '検索中...' : '住所検索'}
+                </button>
+              </div>
             </div>
 
             <div>
@@ -254,6 +308,19 @@ export default function DeceasedNewPage() {
                 className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
               />
             </div>
+
+            {getGraveMapUrl() && (
+              <div>
+                <a
+                  href={getGraveMapUrl()!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded border px-3 py-2 text-sm text-green-600 hover:bg-green-50"
+                >
+                  Googleマップで開く
+                </a>
+              </div>
+            )}
           </fieldset>
 
           <fieldset className="space-y-4">

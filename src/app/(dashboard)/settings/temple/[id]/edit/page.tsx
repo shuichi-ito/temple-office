@@ -85,7 +85,7 @@ export default function TempleEditPage() {
       }
 
       showToast('寺院情報を更新しました');
-      router.push('/settings/temple');
+      router.push(`/settings/temple/${id}`);
     } catch {
       showToast('通信エラーが発生しました', 'error');
     } finally {
@@ -99,8 +99,8 @@ export default function TempleEditPage() {
 
   return (
     <>
-      <Link href="/settings/temple" className="text-sm text-blue-600 hover:underline">
-        ← 寺院一覧に戻る
+      <Link href={`/settings/temple/${id}`} className="text-sm text-blue-600 hover:underline">
+        ← 寺院詳細に戻る
       </Link>
       <h1 className="mt-2 text-2xl font-bold">寺院編集</h1>
 
@@ -220,7 +220,7 @@ export default function TempleEditPage() {
           <div className="flex gap-3">
             <button
               type="button"
-              onClick={() => router.push('/settings/temple')}
+              onClick={() => router.push(`/settings/temple/${id}`)}
               className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
             >
               キャンセル

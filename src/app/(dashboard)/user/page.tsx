@@ -69,7 +69,7 @@ export default function UserListPage() {
       ) : error ? null : users.length === 0 ? (
         <p className="mt-6 text-gray-500">ユーザーが登録されていません</p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4">
           <table className="w-full text-left text-sm">
             <thead className="bg-gray-50">
               <tr>
@@ -78,15 +78,16 @@ export default function UserListPage() {
                 <th className="px-4 py-2 font-medium">所属寺院</th>
                 <th className="px-4 py-2 font-medium">状態</th>
                 <th className="px-4 py-2 font-medium">最終ログイン</th>
-                <th className="px-4 py-2 font-medium">操作</th>
               </tr>
             </thead>
             <tbody>
               {users.map((u) => (
                 <tr key={u.id} className="border-b hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <div>{u.name}</div>
-                    <div className="text-xs text-gray-400">{u.nameKana}</div>
+                    <Link href={`/user/${u.id}`} className="text-blue-600 hover:underline">
+                      <div>{u.name}</div>
+                      <div className="text-xs text-gray-400">{u.nameKana}</div>
+                    </Link>
                   </td>
                   <td className="px-4 py-3">
                     <span
@@ -109,14 +110,6 @@ export default function UserListPage() {
                     {u.lastLoginAt
                       ? formatDate(u.lastLoginAt)
                       : '未ログイン'}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/user/${u.id}`}
-                      className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
-                    >
-                      詳細
-                    </Link>
                   </td>
                 </tr>
               ))}

@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useToast } from '@/components/Toast';
 
 type Temple = {
   id: string;
@@ -18,8 +16,6 @@ type Temple = {
 
 // 寺院一覧画面（PRD 4.2.1）
 export default function TempleListPage() {
-  const router = useRouter();
-  const { showToast } = useToast();
   const [temples, setTemples] = useState<Temple[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -55,22 +51,6 @@ export default function TempleListPage() {
     const trimmed = search.trim();
     setSearch(trimmed);
     fetchTemples(trimmed);
-  };
-
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`「${name}」を削除しますか？`)) return;
-
-    try {
-      const res = await fetch(`/api/temple/${id}`, { method: 'DELETE' });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || '削除に失敗しました');
-      }
-      showToast('寺院を削除しました');
-      fetchTemples(search);
-    } catch (e) {
-      showToast(e instanceof Error ? e.message : '通信エラーが発生しました', 'error');
-    }
   };
 
   const typeLabel = (type: string) => (type === 'temple' ? '寺院' : '個人事業');
@@ -121,45 +101,30 @@ export default function TempleListPage() {
           {search ? '該当する寺院が見つかりません' : '寺院が登録されていません'}
         </p>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4">
           <table className="w-full text-left text-sm">
             <thead className="border-b bg-gray-50">
               <tr>
-                <th className="px-4 py-3 font-medium">寺院名</th>
-                <th className="px-4 py-3 font-medium">種別</th>
-                <th className="px-4 py-3 font-medium">住所</th>
-                <th className="px-4 py-3 font-medium">電話番号</th>
-                <th className="px-4 py-3 font-medium">会計年度</th>
-                <th className="px-4 py-3 font-medium">操作</th>
+                <th className="px-4 py-2 font-medium">寺院名</th>
+                <th className="px-4 py-2 font-medium">種別</th>
+                <th className="px-4 py-2 font-medium">住所</th>
+                <th className="px-4 py-2 font-medium">電話番号</th>
+                <th className="px-4 py-2 font-medium">年度</th>
               </tr>
             </thead>
             <tbody>
               {temples.map((temple) => (
                 <tr key={temple.id} className="border-b hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <div>{temple.name}</div>
-                    <div className="text-xs text-gray-400">{temple.nameKana}</div>
+                    <Link href={`/settings/temple/${temple.id}`} className="text-blue-600 hover:underline">
+                      <div>{temple.name}</div>
+                      <div className="text-xs text-gray-400">{temple.nameKana}</div>
+                    </Link>
                   </td>
                   <td className="px-4 py-3">{typeLabel(temple.type)}</td>
                   <td className="px-4 py-3 text-gray-600">{temple.address || '—'}</td>
                   <td className="px-4 py-3 text-gray-600">{temple.phoneNumber || '—'}</td>
-                  <td className="px-4 py-3">{temple.fiscalYearStartMonth}月開始</td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => router.push(`/settings/temple/${temple.id}/edit`)}
-                        className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
-                      >
-                        編集
-                      </button>
-                      <button
-                        onClick={() => handleDelete(temple.id, temple.name)}
-                        className="rounded border border-red-200 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
-                      >
-                        削除
-                      </button>
-                    </div>
-                  </td>
+                  <td className="px-4 py-3">{temple.fiscalYearStartMonth}月</td>
                 </tr>
               ))}
             </tbody>

@@ -94,7 +94,7 @@ export default function TempleListPage() {
         </div>
         <button
           type="submit"
-          className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
+          className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
         >
           検索
         </button>
@@ -148,7 +148,7 @@ export default function TempleListPage() {
                       <span className="text-gray-400">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{temple.phoneNumber || '—'}</td>
+                  <td className="break-all px-4 py-3 text-gray-600">{temple.phoneNumber || '—'}</td>
                   <td className="px-4 py-3">{temple.fiscalYearStartMonth}月</td>
                 </tr>
               ))}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/(dashboard)/actions';
@@ -20,6 +20,14 @@ const navItems = [
 export function DashboardHeader({ userName }: DashboardHeaderProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // スクロール時にモバイルメニューを閉じる
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  useEffect(() => {
+    if (!menuOpen) return;
+    window.addEventListener('scroll', closeMenu, { passive: true });
+    return () => window.removeEventListener('scroll', closeMenu);
+  }, [menuOpen, closeMenu]);
 
   return (
     <header className="sticky top-0 z-10 bg-blue-700 px-4 py-4 md:px-6">

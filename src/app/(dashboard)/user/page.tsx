@@ -94,7 +94,7 @@ export default function UserListPage() {
         </div>
         <button
           type="submit"
-          className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
+          className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
         >
           検索
         </button>
@@ -150,7 +150,7 @@ export default function UserListPage() {
                       <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-700">無効</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-gray-600">
+                  <td className="break-all px-4 py-3 text-gray-600">
                     {u.lastLoginAt
                       ? formatDate(u.lastLoginAt)
                       : '未ログイン'}

@@ -96,7 +96,7 @@ function ParishionerRow({ p }: { p: Parishioner }) {
       </td>
       <td className="px-4 py-3">
         {p.monthlyMemorialDay
-          ? `毎月${p.monthlyMemorialDay}日${p.monthlyVisitEnabled ? '' : '（無効）'}`
+          ? `${p.monthlyMemorialDay}日${p.monthlyVisitEnabled ? '' : '（無効）'}`
           : 'なし'}
       </td>
     </tr>
@@ -223,7 +223,7 @@ export default function ParishionerListPage() {
         </div>
         <button
           type="submit"
-          className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
+          className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
         >
           検索
         </button>
@@ -235,7 +235,7 @@ export default function ParishionerListPage() {
           <select
             value={filterDay}
             onChange={(e) => setFilterDay(e.target.value === '' ? '' : Number(e.target.value))}
-            className="rounded border px-3 py-1.5 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+            className="w-28 rounded border px-3 py-1.5 pr-10 text-sm focus:border-blue-500 focus:outline-none"
           >
             <option value="">すべて</option>
             {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
@@ -246,7 +246,7 @@ export default function ParishionerListPage() {
             <button
               type="button"
               onClick={() => setFilterDay('')}
-              className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600"
               aria-label="フィルタクリア"
             >
               ✕

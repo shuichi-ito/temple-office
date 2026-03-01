@@ -68,7 +68,7 @@ export default function TempleNewPage() {
       <Breadcrumb items={buildBreadcrumbs('/settings/temple/new')} />
       <h1 className="mt-2 text-2xl font-bold">寺院登録</h1>
 
-      <div className="mt-6 max-w-lg">
+      <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
@@ -185,7 +185,7 @@ export default function TempleNewPage() {
             <button
               type="button"
               onClick={() => router.push('/settings/temple')}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
             >
               キャンセル
             </button>

@@ -78,7 +78,7 @@ export default function OfferingNewPage() {
       <Breadcrumb items={buildBreadcrumbs('/offering/new')} />
       <h1 className="mt-2 text-2xl font-bold">お布施記録 手動登録</h1>
 
-      <div className="mt-6 max-w-lg">
+      <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium">
@@ -168,7 +168,7 @@ export default function OfferingNewPage() {
           </div>
 
           <div className="flex gap-3">
-            <Link href="/offering" className="rounded border px-4 py-2 text-sm hover:bg-gray-50">
+            <Link href="/offering" className="rounded border px-4 py-2 text-sm hover:bg-gray-100">
               キャンセル
             </Link>
             <button

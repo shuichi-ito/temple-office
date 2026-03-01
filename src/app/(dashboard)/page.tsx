@@ -71,7 +71,7 @@ export default function DashboardPage() {
             <div className="p-4">
               <div className="space-y-2">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-10 animate-pulse rounded bg-gray-50" />
+                  <div key={i} className="h-10 animate-pulse rounded bg-gray-100" />
                 ))}
               </div>
             </div>
@@ -89,7 +89,7 @@ export default function DashboardPage() {
                   return (
                     <tr
                       key={s.id}
-                      className="cursor-pointer transition-colors hover:bg-gray-50"
+                      className="cursor-pointer transition-colors hover:bg-blue-50"
                       onClick={() => router.push(`/schedule/${s.id}`)}
                     >
                       <td className="w-16 py-3 pl-4 pr-2">

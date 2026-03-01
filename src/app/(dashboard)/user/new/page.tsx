@@ -80,7 +80,7 @@ export default function UserNewPage() {
       <Breadcrumb items={buildBreadcrumbs('/user/new')} />
       <h1 className="mt-2 text-2xl font-bold">ユーザー登録</h1>
 
-      <div className="mt-6 max-w-lg">
+      <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">アカウント情報</legend>
@@ -202,7 +202,7 @@ export default function UserNewPage() {
             <button
               type="button"
               onClick={() => router.push('/user')}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
             >
               キャンセル
             </button>

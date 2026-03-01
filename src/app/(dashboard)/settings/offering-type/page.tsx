@@ -243,7 +243,7 @@ export default function OfferingTypeManagePage() {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setEditing(null)}
-                className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+                className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
               >
                 キャンセル
               </button>
@@ -269,64 +269,70 @@ export default function OfferingTypeManagePage() {
 
       {/* 種別一覧テーブル */}
       {loading ? (
-        <p className="mt-6 text-gray-500">読み込み中...</p>
+        <div className="mt-4 rounded-lg bg-white p-4 shadow-sm">
+          <p className="text-gray-500">読み込み中...</p>
+        </div>
       ) : error ? null : types.length === 0 ? (
-        <p className="mt-6 text-gray-500">お布施種別が登録されていません</p>
+        <div className="mt-4 rounded-lg bg-white p-4 shadow-sm">
+          <p className="text-gray-500">お布施種別が登録されていません</p>
+        </div>
       ) : (
-        <div className="mt-4">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 py-2 font-medium">表示順</th>
-                <th className="px-4 py-2 font-medium">種別名</th>
-                <th className="px-4 py-2 font-medium">状態</th>
-                <th className="px-4 py-2 font-medium">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {types.map((t) => (
-                <tr
-                  key={t.id}
-                  className={`border-b ${!t.isActive ? 'bg-gray-50 text-gray-400' : 'hover:bg-gray-50'}`}
-                >
-                  <td className="px-4 py-3">{t.displayOrder}</td>
-                  <td className="px-4 py-3 font-medium">{t.name}</td>
-                  <td className="px-4 py-3">
-                    {t.isActive ? (
-                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">有効</span>
-                    ) : (
-                      <span className="rounded bg-gray-200 px-2 py-0.5 text-xs text-gray-600">無効</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleEdit(t)}
-                        className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
-                      >
-                        編集
-                      </button>
-                      {t.isActive ? (
-                        <button
-                          onClick={() => handleDeactivate(t)}
-                          className="rounded border border-red-200 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
-                        >
-                          無効化
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleActivate(t)}
-                          className="rounded border border-green-200 px-3 py-1 text-xs text-green-600 hover:bg-green-50"
-                        >
-                          有効化
-                        </button>
-                      )}
-                    </div>
-                  </td>
+        <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th className="px-4 py-2 font-medium">表示順</th>
+                  <th className="px-4 py-2 font-medium">種別名</th>
+                  <th className="px-4 py-2 font-medium">状態</th>
+                  <th className="px-4 py-2 font-medium">操作</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {types.map((t) => (
+                  <tr
+                    key={t.id}
+                    className={`border-b ${!t.isActive ? 'bg-gray-100 text-gray-400' : 'hover:bg-blue-50'}`}
+                  >
+                    <td className="px-4 py-3">{t.displayOrder}</td>
+                    <td className="px-4 py-3 font-medium">{t.name}</td>
+                    <td className="px-4 py-3">
+                      {t.isActive ? (
+                        <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">有効</span>
+                      ) : (
+                        <span className="rounded bg-gray-200 px-2 py-0.5 text-xs text-gray-600">無効</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleEdit(t)}
+                          className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
+                        >
+                          編集
+                        </button>
+                        {t.isActive ? (
+                          <button
+                            onClick={() => handleDeactivate(t)}
+                            className="rounded border border-red-200 px-3 py-1 text-xs text-red-600 hover:bg-red-50"
+                          >
+                            無効化
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleActivate(t)}
+                            className="rounded border border-green-200 px-3 py-1 text-xs text-green-600 hover:bg-green-50"
+                          >
+                            有効化
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

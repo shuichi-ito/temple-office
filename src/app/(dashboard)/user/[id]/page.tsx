@@ -210,21 +210,22 @@ export default function UserDetailPage() {
         <div className="flex gap-2">
           <Link
             href={`/user/${id}/edit`}
-            className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+            className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
           >
             編集
           </Link>
           <button
             onClick={handleDelete}
-            className="rounded border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+            className="rounded border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
           >
             削除
           </button>
         </div>
       </div>
 
+      <div className="mt-4 rounded-lg bg-white p-6 shadow-sm">
       {/* タブ切り替え */}
-      <div className="mt-6 border-b">
+      <div className="border-b">
         <nav className="flex gap-4">
           <button
             onClick={() => setTab('info')}
@@ -348,7 +349,7 @@ export default function UserDetailPage() {
           <div className="mt-6 flex gap-3">
             <button
               onClick={() => setEditingPermission(permission)}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
             >
               リセット
             </button>
@@ -362,6 +363,7 @@ export default function UserDetailPage() {
           </div>
         </div>
       )}
+      </div>
 
     </>
   );

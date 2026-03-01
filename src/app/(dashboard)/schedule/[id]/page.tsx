@@ -373,7 +373,7 @@ export default function ScheduleDetailPage() {
               </button>
               <button
                 onClick={handleCancel}
-                className="rounded border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                className="rounded border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
               >
                 キャンセル
               </button>
@@ -382,7 +382,8 @@ export default function ScheduleDetailPage() {
         </div>
       </div>
 
-      <div className="mt-6 space-y-6">
+      <div className="mt-4 rounded-lg bg-white p-6 shadow-sm">
+        <div className="space-y-6">
         {/* スケジュール情報 */}
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">スケジュール情報</h2>
@@ -617,6 +618,7 @@ export default function ScheduleDetailPage() {
             </Link>
           </section>
         )}
+        </div>
       </div>
 
       {/* 完了モーダル（PRD 4.5.3） */}
@@ -682,7 +684,7 @@ export default function ScheduleDetailPage() {
             <div className="mt-6 flex justify-end gap-2">
               <button
                 onClick={() => setShowCompleteModal(false)}
-                className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+                className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
               >
                 キャンセル
               </button>

@@ -206,7 +206,7 @@ export default function ParishionerEditPage() {
       <Breadcrumb items={buildBreadcrumbs('/parishioner/[id]/edit', { id })} />
       <h1 className="mt-2 text-2xl font-bold">門徒編集</h1>
 
-      <div className="mt-6 max-w-lg">
+      <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
@@ -377,7 +377,7 @@ export default function ParishionerEditPage() {
             <button
               type="button"
               onClick={() => router.push(`/parishioner/${id}`)}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
             >
               キャンセル
             </button>
@@ -404,7 +404,7 @@ export default function ParishionerEditPage() {
               <button
                 type="button"
                 onClick={() => setShowVisitOffConfirm(false)}
-                className="flex-1 rounded border px-3 py-2 text-sm hover:bg-gray-50"
+                className="flex-1 rounded border px-3 py-2 text-sm hover:bg-gray-100"
               >
                 戻る
               </button>
@@ -469,7 +469,7 @@ export default function ParishionerEditPage() {
                   type="button"
                   onClick={handleNoReschedule}
                   disabled={isSubmitting}
-                  className="mt-2 w-full rounded border px-3 py-2 text-sm hover:bg-gray-50 disabled:opacity-50"
+                  className="mt-2 w-full rounded border px-3 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
                 >
                   {isSubmitting ? '更新中...' : 'スケジュールは変更せず更新'}
                 </button>

@@ -129,7 +129,7 @@ export default function TempleEditPage() {
       <Breadcrumb items={buildBreadcrumbs('/settings/temple/[id]/edit', { id })} />
       <h1 className="mt-2 text-2xl font-bold">寺院編集</h1>
 
-      <div className="mt-6 max-w-lg">
+      <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
@@ -269,7 +269,7 @@ export default function TempleEditPage() {
             <button
               type="button"
               onClick={() => router.push(`/settings/temple/${id}`)}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
             >
               キャンセル
             </button>

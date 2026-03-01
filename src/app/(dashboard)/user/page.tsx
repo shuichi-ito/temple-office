@@ -72,95 +72,105 @@ export default function UserListPage() {
         )}
       </div>
 
-      <form onSubmit={handleSearch} className="mt-4 flex gap-2">
-        <div className="relative w-full md:w-64">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="ユーザー名で検索"
-            className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
-          />
-          {search && (
+      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+        <div className="border-b p-4">
+          <form onSubmit={handleSearch} className="flex gap-2">
+            <div className="relative w-full md:w-64">
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="ユーザー名で検索"
+                className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => { setSearch(''); fetchUsers(); }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  aria-label="検索クリア"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
             <button
-              type="button"
-              onClick={() => { setSearch(''); fetchUsers(); }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              aria-label="検索クリア"
+              type="submit"
+              className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
             >
-              ✕
+              検索
             </button>
-          )}
+          </form>
         </div>
-        <button
-          type="submit"
-          className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
-        >
-          検索
-        </button>
-      </form>
 
-      {error && (
-        <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+        {error && (
+          <div className="p-4">
+            <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </div>
+          </div>
+        )}
 
-      {loading ? (
-        <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : error ? null : users.length === 0 ? (
-        <p className="mt-6 text-gray-500">
-          {search ? '該当するユーザーが見つかりません' : 'ユーザーが登録されていません'}
-        </p>
-      ) : (
-        <div className="mt-4">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 py-2 font-medium">名前</th>
-                <th className="px-4 py-2 font-medium">役割</th>
-                <th className="px-4 py-2 font-medium">所属寺院</th>
-                <th className="px-4 py-2 font-medium">状態</th>
-                <th className="px-4 py-2 font-medium">最終ログイン</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((u) => (
-                <tr key={u.id} className="border-b hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <Link href={`/user/${u.id}`} className="inline text-blue-600 hover:underline">
-                      <span className="block">{u.name}</span>
-                      <span className="block text-xs text-gray-400">{u.nameKana}</span>
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded px-2 py-0.5 text-xs ${
-                        ROLE_BADGE_STYLES[u.role as Role] ?? 'bg-gray-100 text-gray-700'
-                      }`}
-                    >
-                      {ROLE_LABELS[u.role as Role] ?? u.role}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-gray-600">{u.templeName}</td>
-                  <td className="px-4 py-3">
-                    {u.isActive ? (
-                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">有効</span>
-                    ) : (
-                      <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-700">無効</span>
-                    )}
-                  </td>
-                  <td className="break-all px-4 py-3 text-gray-600">
-                    {u.lastLoginAt
-                      ? formatDate(u.lastLoginAt)
-                      : '未ログイン'}
-                  </td>
+        {loading ? (
+          <div className="p-4">
+            <p className="text-gray-500">読み込み中...</p>
+          </div>
+        ) : error ? null : users.length === 0 ? (
+          <div className="p-4">
+            <p className="text-gray-500">
+              {search ? '該当するユーザーが見つかりません' : 'ユーザーが登録されていません'}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th className="px-4 py-2 font-medium">名前</th>
+                  <th className="px-4 py-2 font-medium">役割</th>
+                  <th className="px-4 py-2 font-medium">所属寺院</th>
+                  <th className="px-4 py-2 font-medium">状態</th>
+                  <th className="px-4 py-2 font-medium">最終ログイン</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {users.map((u) => (
+                  <tr key={u.id} className="border-b hover:bg-blue-50">
+                    <td className="px-4 py-3">
+                      <Link href={`/user/${u.id}`} className="inline text-blue-600 hover:underline">
+                        <span className="block">{u.name}</span>
+                        <span className="block text-xs text-gray-400">{u.nameKana}</span>
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`rounded px-2 py-0.5 text-xs ${
+                          ROLE_BADGE_STYLES[u.role as Role] ?? 'bg-gray-100 text-gray-700'
+                        }`}
+                      >
+                        {ROLE_LABELS[u.role as Role] ?? u.role}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">{u.templeName}</td>
+                    <td className="px-4 py-3">
+                      {u.isActive ? (
+                        <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">有効</span>
+                      ) : (
+                        <span className="rounded bg-red-100 px-2 py-0.5 text-xs text-red-700">無効</span>
+                      )}
+                    </td>
+                    <td className="break-all px-4 py-3 text-gray-600">
+                      {u.lastLoginAt
+                        ? formatDate(u.lastLoginAt)
+                        : '未ログイン'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </>
   );
 }

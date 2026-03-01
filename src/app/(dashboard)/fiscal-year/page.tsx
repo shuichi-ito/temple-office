@@ -128,73 +128,79 @@ export default function FiscalYearPage() {
         </div>
       )}
 
-      {loading ? (
-        <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : error ? null : closings.length === 0 ? (
-        <p className="mt-6 text-gray-500">お布施記録がまだありません</p>
-      ) : (
-        <div className="mt-4">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-gray-50">
-              <tr>
-                <th className="px-4 py-3 font-medium">年度</th>
-                <th className="px-4 py-3 font-medium">状態</th>
-                <th className="px-4 py-3 font-medium text-right">合計金額</th>
-                <th className="hidden px-4 py-3 font-medium text-right md:table-cell">件数</th>
-                <th className="hidden px-4 py-3 font-medium md:table-cell">締め日時</th>
-                <th className="px-4 py-3 font-medium">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {closings.map((item) => {
-                const status = getStatus(item);
-                return (
-                  <tr key={item.fiscalYear} className="border-b hover:bg-gray-50">
-                    <td className="px-4 py-3 font-medium">{item.fiscalYear}年度</td>
-                    <td className="px-4 py-3">
-                      {status === '未締め' && (
-                        <span className="rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">未締め</span>
-                      )}
-                      {status === '締め済み' && (
-                        <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">締め済み</span>
-                      )}
-                      {status === '閲覧解除中' && (
-                        <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">閲覧解除中</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right">{formatAmount(item.totalAmount)}</td>
-                    <td className="hidden px-4 py-3 text-right md:table-cell">
-                      {item.offeringCount !== null ? `${item.offeringCount}件` : '—'}
-                    </td>
-                    <td className="hidden px-4 py-3 md:table-cell">{formatDate(item.closedAt)}</td>
-                    <td className="px-4 py-3">
-                      {!item.isClosed ? (
-                        <button
-                          onClick={() => { setConfirmTarget(item); setConfirmType('close'); }}
-                          className="rounded bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700"
-                        >
-                          締める
-                        </button>
-                      ) : !unlockedYears.has(item.fiscalYear) ? (
-                        <button
-                          onClick={() => { setConfirmTarget(item); setConfirmType('unlock'); }}
-                          className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
-                        >
-                          一時解除
-                        </button>
-                      ) : (
-                        <span className="text-xs text-blue-600">
-                          閲覧解除中（タブを閉じると再ロック）
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+        {loading ? (
+          <div className="p-4">
+            <p className="text-gray-500">読み込み中...</p>
+          </div>
+        ) : error ? null : closings.length === 0 ? (
+          <div className="p-4">
+            <p className="text-gray-500">お布施記録がまだありません</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b bg-gray-100">
+                <tr>
+                  <th className="px-4 py-3 font-medium">年度</th>
+                  <th className="px-4 py-3 font-medium">状態</th>
+                  <th className="px-4 py-3 font-medium text-right">合計金額</th>
+                  <th className="hidden px-4 py-3 font-medium text-right md:table-cell">件数</th>
+                  <th className="hidden px-4 py-3 font-medium md:table-cell">締め日時</th>
+                  <th className="px-4 py-3 font-medium">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {closings.map((item) => {
+                  const status = getStatus(item);
+                  return (
+                    <tr key={item.fiscalYear} className="border-b hover:bg-blue-50">
+                      <td className="px-4 py-3 font-medium">{item.fiscalYear}年度</td>
+                      <td className="px-4 py-3">
+                        {status === '未締め' && (
+                          <span className="rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">未締め</span>
+                        )}
+                        {status === '締め済み' && (
+                          <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">締め済み</span>
+                        )}
+                        {status === '閲覧解除中' && (
+                          <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">閲覧解除中</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">{formatAmount(item.totalAmount)}</td>
+                      <td className="hidden px-4 py-3 text-right md:table-cell">
+                        {item.offeringCount !== null ? `${item.offeringCount}件` : '—'}
+                      </td>
+                      <td className="hidden px-4 py-3 md:table-cell">{formatDate(item.closedAt)}</td>
+                      <td className="px-4 py-3">
+                        {!item.isClosed ? (
+                          <button
+                            onClick={() => { setConfirmTarget(item); setConfirmType('close'); }}
+                            className="rounded bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700"
+                          >
+                            締める
+                          </button>
+                        ) : !unlockedYears.has(item.fiscalYear) ? (
+                          <button
+                            onClick={() => { setConfirmTarget(item); setConfirmType('unlock'); }}
+                            className="rounded border px-3 py-1 text-xs hover:bg-gray-100"
+                          >
+                            一時解除
+                          </button>
+                        ) : (
+                          <span className="text-xs text-blue-600">
+                            閲覧解除中（タブを閉じると再ロック）
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       {/* 確認ダイアログ */}
       {confirmTarget && confirmType && (

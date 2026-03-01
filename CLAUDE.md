@@ -121,6 +121,25 @@
 - エラー時はアクションボタン（新規登録・編集・削除等）を非表示にする
 - エラー時に「データが登録されていません」等の空データメッセージを表示しない
 
+### ダッシュボード画面のカード・配色規約
+- ページ背景は `bg-gray-50`（`src/app/layout.tsx` の `<body>` で設定）
+- **テーブル・フォーム・詳細コンテンツは白カード内に配置する**（背景から浮き上がらせる）
+- 一覧ページのカード: `<div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">`
+  - `overflow-hidden` 必須（テーブル最終行の `border-b` がカード角丸を突き破るのを防止）
+  - 検索・フィルタエリア: カード内上部に `<div className="p-4">` で配置。複数のフィルタセクションを並べる場合、セクション間に `border-b` は不要（最後のセクションのみ `border-b` を付ける）
+  - テーブル: `<div className="overflow-x-auto">` でカード内に配置（モバイルスクロール対応）
+- 詳細ページのカード: `<div className="mt-4 rounded-lg bg-white p-6 shadow-sm">`
+- フォームページのカード: `<div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">`
+- テーブルの `<thead>` は `bg-gray-100` を使用（`bg-gray-50` は白カード上で視認性が低いため不可）
+- テーブル行のホバーは `hover:bg-blue-50`（thead の `bg-gray-100` と区別するため薄い青色を使用）
+- 灰色背景（`bg-gray-50`）上のセカンダリボタン: `bg-white hover:bg-gray-100`
+- 灰色背景上の削除ボタン: `bg-white border-red-200 text-red-600 hover:bg-red-50`
+- 白カード内のセカンダリボタン: `hover:bg-gray-100`
+- **`hover:bg-gray-50` は使用禁止**（ページ背景と同色のため視認不可）
+- カード内のエラーアラートは `mx-4 my-4` で上下左右にマージンを確保する（カード端に接触させない）
+- カードの二重ネストを避ける（既に `bg-white` コンテナがある場合は追加しない）
+- 設定ページ（`settings/page.tsx`）とバックアップページは既にカードパターン実装済み — 変更不要
+
 ### 詳細画面の共通UIパターン
 - 備考（memo）は基本情報セクションの `<dl>` グリッド内にインライン表示する（独立した `<section>` にしない）
 - 備考は常に表示する（条件付きレンダリング `{xxx.memo && ...}` にしない）

@@ -64,7 +64,7 @@ function groupByKana(parishioners: Parishioner[]) {
 // 門徒行コンポーネント（グループ表示・フラット表示で共用）
 function ParishionerRow({ p }: { p: Parishioner }) {
   return (
-    <tr className="border-b hover:bg-gray-50">
+    <tr className="border-b hover:bg-blue-50">
       <td className="px-4 py-3">
         <Link href={`/parishioner/${p.id}`} className="inline text-blue-600 hover:underline">
           <span className="block">
@@ -201,115 +201,129 @@ export default function ParishionerListPage() {
         )}
       </div>
 
-      <form onSubmit={handleSearch} className="mt-4 flex gap-2">
-        <div className="relative w-full md:w-64">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="名前で検索（かな入力可）"
-            className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => { setSearch(''); fetchParishioners(); }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              aria-label="検索クリア"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-        <button
-          type="submit"
-          className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
-        >
-          検索
-        </button>
-      </form>
-
-      <div className="mt-2 flex items-center gap-2">
-        <label className="text-sm text-gray-600">月忌日:</label>
-        <div className="relative">
-          <select
-            value={filterDay}
-            onChange={(e) => setFilterDay(e.target.value === '' ? '' : Number(e.target.value))}
-            className="w-28 rounded border px-3 py-1.5 pr-10 text-sm focus:border-blue-500 focus:outline-none"
-          >
-            <option value="">すべて</option>
-            {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-              <option key={d} value={d}>{d}日</option>
-            ))}
-          </select>
-          {filterDay !== '' && (
-            <button
-              type="button"
-              onClick={() => setFilterDay('')}
-              className="absolute right-5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600"
-              aria-label="フィルタクリア"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-      </div>
-
-      {error && (
-        <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      {loading ? (
-        <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : error ? null : parishioners.length === 0 ? (
-        <p className="mt-6 text-gray-500">門徒が登録されていません</p>
-      ) : filtered.length === 0 ? (
-        <p className="mt-6 text-gray-500">該当する門徒が見つかりません</p>
-      ) : (
-        <div className="mt-4">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-4 py-2 font-medium">姓名</th>
-                <th className="px-4 py-2 font-medium">住所</th>
-                <th
-                  className="cursor-pointer select-none px-4 py-2 font-medium hover:bg-gray-100"
-                  onClick={toggleSort}
+      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+        <div className="p-4">
+          <form onSubmit={handleSearch} className="flex gap-2">
+            <div className="relative w-full md:w-64">
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="名前で検索（かな入力可）"
+                className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => { setSearch(''); fetchParishioners(); }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  aria-label="検索クリア"
                 >
-                  <span className="inline-flex items-center">
-                    月忌日
-                    <SortIcon sortOrder={sortOrder} />
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {sorted
-                ? sorted.map((p) => (
-                    <ParishionerRow key={p.id} p={p} />
-                  ))
-                : grouped!.map(({ group, items }) => (
-                    <Fragment key={group}>
-                      <tr className="bg-gray-50">
-                        <td
-                          colSpan={3}
-                          className="border-b border-t px-4 py-1 text-xs font-semibold text-gray-700"
-                        >
-                          【{group}】
-                        </td>
-                      </tr>
-                      {items.map((p) => (
-                        <ParishionerRow key={p.id} p={p} />
-                      ))}
-                    </Fragment>
-                  ))
-              }
-            </tbody>
-          </table>
+                  ✕
+                </button>
+              )}
+            </div>
+            <button
+              type="submit"
+              className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
+            >
+              検索
+            </button>
+          </form>
         </div>
-      )}
+
+        <div className="border-b px-4 py-3">
+          <div className="flex items-center gap-2">
+            <label className="text-sm text-gray-600">月忌日:</label>
+            <div className="relative">
+              <select
+                value={filterDay}
+                onChange={(e) => setFilterDay(e.target.value === '' ? '' : Number(e.target.value))}
+                className="w-28 rounded border px-3 py-1.5 pr-10 text-sm focus:border-blue-500 focus:outline-none"
+              >
+                <option value="">すべて</option>
+                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                  <option key={d} value={d}>{d}日</option>
+                ))}
+              </select>
+              {filterDay !== '' && (
+                <button
+                  type="button"
+                  onClick={() => setFilterDay('')}
+                  className="absolute right-5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600"
+                  aria-label="フィルタクリア"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {error && (
+          <div className="p-4">
+            <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </div>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="p-4">
+            <p className="text-gray-500">読み込み中...</p>
+          </div>
+        ) : error ? null : parishioners.length === 0 ? (
+          <div className="p-4">
+            <p className="text-gray-500">門徒が登録されていません</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-4">
+            <p className="text-gray-500">該当する門徒が見つかりません</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th className="px-4 py-2 font-medium">姓名</th>
+                  <th className="px-4 py-2 font-medium">住所</th>
+                  <th
+                    className="cursor-pointer select-none px-4 py-2 font-medium hover:bg-gray-200"
+                    onClick={toggleSort}
+                  >
+                    <span className="inline-flex items-center">
+                      月忌日
+                      <SortIcon sortOrder={sortOrder} />
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sorted
+                  ? sorted.map((p) => (
+                      <ParishionerRow key={p.id} p={p} />
+                    ))
+                  : grouped!.map(({ group, items }) => (
+                      <Fragment key={group}>
+                        <tr className="bg-gray-100">
+                          <td
+                            colSpan={3}
+                            className="border-b border-t px-4 py-1 text-xs font-semibold text-gray-700"
+                          >
+                            【{group}】
+                          </td>
+                        </tr>
+                        {items.map((p) => (
+                          <ParishionerRow key={p.id} p={p} />
+                        ))}
+                      </Fragment>
+                    ))
+                }
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </>
   );
 }

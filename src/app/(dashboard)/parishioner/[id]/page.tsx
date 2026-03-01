@@ -177,20 +177,21 @@ export default function ParishionerDetailPage() {
         <div className="flex gap-2">
           <Link
             href={`/parishioner/${id}/edit`}
-            className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+            className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
           >
             編集
           </Link>
           <button
             onClick={handleDelete}
-            className="rounded border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+            className="rounded border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
           >
             削除
           </button>
         </div>
       </div>
 
-      <div className="mt-6 space-y-8">
+      <div className="mt-4 rounded-lg bg-white p-6 shadow-sm">
+        <div className="space-y-8">
         {/* 基本情報セクション */}
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">基本情報</h2>
@@ -317,7 +318,7 @@ export default function ParishionerDetailPage() {
                 <Link
                   key={s.id}
                   href={`/schedule/${s.id}`}
-                  className="flex items-center justify-between rounded border px-3 py-2 text-sm hover:bg-gray-50"
+                  className="flex items-center justify-between rounded border px-3 py-2 text-sm hover:bg-gray-100"
                 >
                   <span>
                     <span className="text-gray-500">
@@ -350,7 +351,7 @@ export default function ParishionerDetailPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b bg-gray-50">
+                <thead className="border-b bg-gray-100">
                   <tr>
                     <th className="px-3 py-2 font-medium">日付</th>
                     <th className="px-3 py-2 font-medium">種別</th>
@@ -394,6 +395,7 @@ export default function ParishionerDetailPage() {
             </div>
           )}
         </section>
+        </div>
       </div>
 
     </>

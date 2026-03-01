@@ -78,20 +78,20 @@ export default function OfferingDetailPage() {
         <div className="flex gap-2">
           <Link
             href={`/offering/${id}/edit`}
-            className="rounded border px-4 py-2 text-sm hover:bg-gray-50"
+            className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
           >
             編集
           </Link>
           <button
             onClick={handleDelete}
-            className="rounded border border-red-200 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+            className="rounded border border-red-200 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
           >
             削除
           </button>
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-4 rounded-lg bg-white p-6 shadow-sm">
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="font-medium text-gray-500">日付</dt>

@@ -203,7 +203,7 @@ export default function SchedulePrintPage() {
             <div className="flex gap-2">
               <button
                 onClick={() => setPreviewMode(false)}
-                className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+                className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
               >
                 戻る
               </button>
@@ -232,97 +232,101 @@ export default function SchedulePrintPage() {
       <h1 className="mt-2 text-2xl font-bold">ハガキ印刷</h1>
       <p className="mt-1 text-sm text-gray-500">年回法要のスケジュールを選択して、法要案内ハガキを印刷します</p>
 
-      {/* 月ナビゲーション */}
-      <div className="mt-4 flex items-center gap-3">
-        <button onClick={prevMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-50">
-          前月
-        </button>
-        <button onClick={thisMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-50">
-          今月
-        </button>
-        <button onClick={nextMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-50">
-          翌月
-        </button>
-        <span className="text-lg font-semibold">{monthLabel}</span>
-      </div>
-
-      {error && (
-        <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {error}
+      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+        {/* 月ナビゲーション */}
+        <div className="border-b p-4">
+          <div className="flex items-center gap-3">
+            <button onClick={prevMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-100">
+              前月
+            </button>
+            <button onClick={thisMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-100">
+              今月
+            </button>
+            <button onClick={nextMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-100">
+              翌月
+            </button>
+            <span className="text-lg font-semibold">{monthLabel}</span>
+          </div>
         </div>
-      )}
 
-      {loading ? (
-        <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : error ? null : schedules.length === 0 ? (
-        <p className="mt-6 text-gray-500">この月の年回法要スケジュールはありません</p>
-      ) : (
-        <>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.size === schedules.length && schedules.length > 0}
-                      onChange={toggleAll}
-                    />
-                  </th>
-                  <th className="px-4 py-3 font-medium">日付</th>
-                  <th className="px-4 py-3 font-medium">年回</th>
-                  <th className="px-4 py-3 font-medium">門徒</th>
-                  <th className="px-4 py-3 font-medium">故人</th>
-                  <th className="px-4 py-3 font-medium">状態</th>
-                </tr>
-              </thead>
-              <tbody>
-                {schedules.map((s) => (
-                  <tr key={s.id} className="border-b hover:bg-gray-50">
-                    <td className="px-4 py-3">
+        {error && (
+          <div className="mx-4 my-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {loading ? (
+          <p className="p-4 text-gray-500">読み込み中...</p>
+        ) : error ? null : schedules.length === 0 ? (
+          <p className="p-4 text-gray-500">この月の年回法要スケジュールはありません</p>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-gray-100">
+                  <tr>
+                    <th className="px-4 py-3">
                       <input
                         type="checkbox"
-                        checked={selectedIds.has(s.id)}
-                        onChange={() => toggleSelect(s.id)}
+                        checked={selectedIds.size === schedules.length && schedules.length > 0}
+                        onChange={toggleAll}
                       />
-                    </td>
-                    <td className="px-4 py-3">{formatDate(s.scheduledDate)}</td>
-                    <td className="px-4 py-3">{s.label}</td>
-                    <td className="px-4 py-3">
-                      {s.parishioner
-                        ? `${s.parishioner.familyName}${s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}`
-                        : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-gray-600">
-                      {s.deceased ? s.deceased.secularName : '—'}
-                    </td>
-                    <td className="px-4 py-3">
-                      {s.isCompleted ? (
-                        <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">完了</span>
-                      ) : (
-                        <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">予定</span>
-                      )}
-                    </td>
+                    </th>
+                    <th className="px-4 py-3 font-medium">日付</th>
+                    <th className="px-4 py-3 font-medium">年回</th>
+                    <th className="px-4 py-3 font-medium">門徒</th>
+                    <th className="px-4 py-3 font-medium">故人</th>
+                    <th className="px-4 py-3 font-medium">状態</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {schedules.map((s) => (
+                    <tr key={s.id} className="border-b hover:bg-blue-50">
+                      <td className="px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(s.id)}
+                          onChange={() => toggleSelect(s.id)}
+                        />
+                      </td>
+                      <td className="px-4 py-3">{formatDate(s.scheduledDate)}</td>
+                      <td className="px-4 py-3">{s.label}</td>
+                      <td className="px-4 py-3">
+                        {s.parishioner
+                          ? `${s.parishioner.familyName}${s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}`
+                          : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">
+                        {s.deceased ? s.deceased.secularName : '—'}
+                      </td>
+                      <td className="px-4 py-3">
+                        {s.isCompleted ? (
+                          <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">完了</span>
+                        ) : (
+                          <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">予定</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-          <div className="mt-4 flex items-center gap-3">
-            <button
-              onClick={handlePreview}
-              disabled={selectedIds.size === 0 || preparing}
-              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-            >
-              {preparing ? '準備中...' : `印刷プレビュー（${selectedIds.size}件）`}
-            </button>
-            <span className="text-sm text-gray-500">
-              {selectedIds.size}件選択中
-            </span>
-          </div>
-        </>
-      )}
+            <div className="flex items-center gap-3 p-4">
+              <button
+                onClick={handlePreview}
+                disabled={selectedIds.size === 0 || preparing}
+                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {preparing ? '準備中...' : `印刷プレビュー（${selectedIds.size}件）`}
+              </button>
+              <span className="text-sm text-gray-500">
+                {selectedIds.size}件選択中
+              </span>
+            </div>
+          </>
+        )}
+      </div>
     </>
   );
 }

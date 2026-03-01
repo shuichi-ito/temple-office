@@ -72,90 +72,100 @@ export default function TempleListPage() {
         )}
       </div>
 
-      <form onSubmit={handleSearch} className="mt-4 flex gap-2">
-        <div className="relative w-full md:w-64">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="寺院名で検索"
-            className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
-          />
-          {search && (
+      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+        <div className="border-b p-4">
+          <form onSubmit={handleSearch} className="flex gap-2">
+            <div className="relative w-full md:w-64">
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="寺院名で検索"
+                className="w-full rounded border px-3 py-2 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => { setSearch(''); fetchTemples(); }}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  aria-label="検索クリア"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
             <button
-              type="button"
-              onClick={() => { setSearch(''); fetchTemples(); }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-              aria-label="検索クリア"
+              type="submit"
+              className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
             >
-              ✕
+              検索
             </button>
-          )}
+          </form>
         </div>
-        <button
-          type="submit"
-          className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50"
-        >
-          検索
-        </button>
-      </form>
 
-      {error && (
-        <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+        {error && (
+          <div className="p-4">
+            <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </div>
+          </div>
+        )}
 
-      {loading ? (
-        <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : error ? null : temples.length === 0 ? (
-        <p className="mt-6 text-gray-500">
-          {search ? '該当する寺院が見つかりません' : '寺院が登録されていません'}
-        </p>
-      ) : (
-        <div className="mt-4">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-gray-50">
-              <tr>
-                <th className="px-4 py-2 font-medium">寺院名</th>
-                <th className="px-4 py-2 font-medium">種別</th>
-                <th className="px-4 py-2 font-medium">住所</th>
-                <th className="px-4 py-2 font-medium">電話番号</th>
-                <th className="px-4 py-2 font-medium">年度</th>
-              </tr>
-            </thead>
-            <tbody>
-              {temples.map((temple) => (
-                <tr key={temple.id} className="border-b hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <Link href={`/settings/temple/${temple.id}`} className="inline text-blue-600 hover:underline">
-                      <span className="block">{temple.name}</span>
-                      <span className="block text-xs text-gray-400">{temple.nameKana}</span>
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">{typeLabel(temple.type)}</td>
-                  <td className="px-4 py-3">
-                    {temple.address ? (
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(temple.address)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 hover:underline"
-                      >
-                        {temple.address}
-                      </a>
-                    ) : (
-                      <span className="text-gray-400">—</span>
-                    )}
-                  </td>
-                  <td className="break-all px-4 py-3 text-gray-600">{temple.phoneNumber || '—'}</td>
-                  <td className="px-4 py-3">{temple.fiscalYearStartMonth}月</td>
+        {loading ? (
+          <div className="p-4">
+            <p className="text-gray-500">読み込み中...</p>
+          </div>
+        ) : error ? null : temples.length === 0 ? (
+          <div className="p-4">
+            <p className="text-gray-500">
+              {search ? '該当する寺院が見つかりません' : '寺院が登録されていません'}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b bg-gray-100">
+                <tr>
+                  <th className="px-4 py-2 font-medium">寺院名</th>
+                  <th className="px-4 py-2 font-medium">種別</th>
+                  <th className="px-4 py-2 font-medium">住所</th>
+                  <th className="px-4 py-2 font-medium">電話番号</th>
+                  <th className="px-4 py-2 font-medium">年度</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {temples.map((temple) => (
+                  <tr key={temple.id} className="border-b hover:bg-blue-50">
+                    <td className="px-4 py-3">
+                      <Link href={`/settings/temple/${temple.id}`} className="inline text-blue-600 hover:underline">
+                        <span className="block">{temple.name}</span>
+                        <span className="block text-xs text-gray-400">{temple.nameKana}</span>
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3">{typeLabel(temple.type)}</td>
+                    <td className="px-4 py-3">
+                      {temple.address ? (
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(temple.address)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:underline"
+                        >
+                          {temple.address}
+                        </a>
+                      ) : (
+                        <span className="text-gray-400">--</span>
+                      )}
+                    </td>
+                    <td className="break-all px-4 py-3 text-gray-600">{temple.phoneNumber || '—'}</td>
+                    <td className="px-4 py-3">{temple.fiscalYearStartMonth}月</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </>
   );
 }

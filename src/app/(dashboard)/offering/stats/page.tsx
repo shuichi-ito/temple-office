@@ -100,199 +100,203 @@ export default function OfferingStatsPage() {
       <Breadcrumb items={buildBreadcrumbs('/offering/stats')} />
       <h1 className="mt-2 text-2xl font-bold">お布施集計</h1>
 
-      {/* 期間選択 */}
-      <div className="mt-4 flex flex-wrap items-end gap-3 text-sm">
-        <div>
-          <label className="mb-1 block text-xs text-gray-500">開始日</label>
-          <input
-            type="date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            className="rounded border px-2 py-1"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs text-gray-500">終了日</label>
-          <input
-            type="date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            className="rounded border px-2 py-1"
-          />
-        </div>
-        <button
-          onClick={handleSearch}
-          disabled={loading}
-          className="rounded bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-        >
-          {loading ? '集計中...' : '集計実行'}
-        </button>
-      </div>
-
-      {error && (
-        <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      {stats && (
-        <>
-          {/* 合計サマリー */}
-          <div className="mt-6 flex gap-6 text-sm">
-            <span className="text-gray-600">
-              合計金額: <strong className="text-lg">{formatAmount(stats.summary.totalAmount)}</strong>
-            </span>
-            <span className="text-gray-600">
-              件数: <strong>{stats.summary.count}件</strong>
-            </span>
-            <span className="text-gray-600">
-              平均: <strong>{formatAmount(stats.summary.averageAmount)}</strong>
-            </span>
-          </div>
-
-          {/* タブ切替 */}
-          <div className="mt-4 flex border-b">
-            {tabs.map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`px-4 py-2 text-sm font-medium ${
-                  activeTab === tab.key
-                    ? 'border-b-2 border-blue-600 text-blue-600'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* 種別別テーブル */}
-          {activeTab === 'byType' && (
-            <div className="mt-4">
-              {stats.byType.length === 0 ? (
-                <p className="text-gray-500">該当期間のデータがありません</p>
-              ) : (
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">種別</th>
-                      <th className="px-4 py-3 font-medium text-right">件数</th>
-                      <th className="px-4 py-3 font-medium text-right">合計金額</th>
-                      <th className="px-4 py-3 font-medium text-right">平均金額</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stats.byType.map((t) => (
-                      <tr key={t.offeringTypeId} className="border-b hover:bg-gray-50">
-                        <td className="px-4 py-3">{t.name}</td>
-                        <td className="px-4 py-3 text-right">{t.count}件</td>
-                        <td className="px-4 py-3 text-right">{formatAmount(t.totalAmount)}</td>
-                        <td className="px-4 py-3 text-right">{formatAmount(t.averageAmount)}</td>
-                      </tr>
-                    ))}
-                    <tr className="border-t-2 bg-gray-50 font-semibold">
-                      <td className="px-4 py-3">合計</td>
-                      <td className="px-4 py-3 text-right">{stats.summary.count}件</td>
-                      <td className="px-4 py-3 text-right">{formatAmount(stats.summary.totalAmount)}</td>
-                      <td className="px-4 py-3 text-right">{formatAmount(stats.summary.averageAmount)}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              )}
+      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+        {/* 期間選択 */}
+        <div className="p-4">
+          <div className="flex flex-wrap items-end gap-3 text-sm">
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">開始日</label>
+              <input
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+                className="rounded border px-2 py-1"
+              />
             </div>
-          )}
-
-          {/* 月別テーブル */}
-          {activeTab === 'byMonth' && (
-            <div className="mt-4">
-              {stats.byMonth.length === 0 ? (
-                <p className="text-gray-500">該当期間のデータがありません</p>
-              ) : (
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">月</th>
-                      <th className="px-4 py-3 font-medium text-right">件数</th>
-                      <th className="px-4 py-3 font-medium text-right">合計金額</th>
-                      <th className="px-4 py-3 font-medium text-right">平均金額</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stats.byMonth.map((m) => (
-                      <tr key={m.month} className="border-b hover:bg-gray-50">
-                        <td className="px-4 py-3">{formatMonth(m.month)}</td>
-                        <td className="px-4 py-3 text-right">{m.count}件</td>
-                        <td className="px-4 py-3 text-right">{formatAmount(m.totalAmount)}</td>
-                        <td className="px-4 py-3 text-right">{formatAmount(m.averageAmount)}</td>
-                      </tr>
-                    ))}
-                    <tr className="border-t-2 bg-gray-50 font-semibold">
-                      <td className="px-4 py-3">合計</td>
-                      <td className="px-4 py-3 text-right">{stats.summary.count}件</td>
-                      <td className="px-4 py-3 text-right">{formatAmount(stats.summary.totalAmount)}</td>
-                      <td className="px-4 py-3 text-right">{formatAmount(stats.summary.averageAmount)}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              )}
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">終了日</label>
+              <input
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                className="rounded border px-2 py-1"
+              />
             </div>
-          )}
-
-          {/* 門徒別テーブル */}
-          {activeTab === 'byParishioner' && (
-            <div className="mt-4">
-              {stats.byParishioner.length === 0 ? (
-                <p className="text-gray-500">該当期間のデータがありません</p>
-              ) : (
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b bg-gray-50">
-                    <tr>
-                      <th className="px-4 py-3 font-medium">門徒名</th>
-                      <th className="px-4 py-3 font-medium text-right">件数</th>
-                      <th className="px-4 py-3 font-medium text-right">合計金額</th>
-                      <th className="px-4 py-3 font-medium text-right">平均金額</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stats.byParishioner.map((p) => (
-                      <tr key={p.parishionerId} className="border-b hover:bg-gray-50">
-                        <td className="px-4 py-3">
-                          <Link
-                            href={`/parishioner/${p.parishionerId}`}
-                            className="text-blue-600 hover:underline"
-                          >
-                            {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-3 text-right">{p.count}件</td>
-                        <td className="px-4 py-3 text-right">{formatAmount(p.totalAmount)}</td>
-                        <td className="px-4 py-3 text-right">{formatAmount(p.averageAmount)}</td>
-                      </tr>
-                    ))}
-                    <tr className="border-t-2 bg-gray-50 font-semibold">
-                      <td className="px-4 py-3">合計</td>
-                      <td className="px-4 py-3 text-right">{stats.summary.count}件</td>
-                      <td className="px-4 py-3 text-right">{formatAmount(stats.summary.totalAmount)}</td>
-                      <td className="px-4 py-3 text-right">{formatAmount(stats.summary.averageAmount)}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              )}
-            </div>
-          )}
-
-          {/* CSV出力ボタン */}
-          <div className="mt-4">
             <button
-              onClick={handleCsvDownload}
-              className="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100"
+              onClick={handleSearch}
+              disabled={loading}
+              className="rounded bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              CSV出力
+              {loading ? '集計中...' : '集計実行'}
             </button>
           </div>
-        </>
-      )}
+        </div>
+
+        {error && (
+          <div className="mx-4 my-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {stats && (
+          <>
+            {/* 合計サマリー */}
+            <div className="flex gap-6 p-4 text-sm">
+              <span className="text-gray-600">
+                合計金額: <strong className="text-lg">{formatAmount(stats.summary.totalAmount)}</strong>
+              </span>
+              <span className="text-gray-600">
+                件数: <strong>{stats.summary.count}件</strong>
+              </span>
+              <span className="text-gray-600">
+                平均: <strong>{formatAmount(stats.summary.averageAmount)}</strong>
+              </span>
+            </div>
+
+            {/* タブ切替 */}
+            <div className="flex border-b px-4">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`px-4 py-2 text-sm font-medium ${
+                    activeTab === tab.key
+                      ? 'border-b-2 border-blue-600 text-blue-600'
+                      : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* 種別別テーブル */}
+            {activeTab === 'byType' && (
+              <div>
+                {stats.byType.length === 0 ? (
+                  <p className="p-4 text-gray-500">該当期間のデータがありません</p>
+                ) : (
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b bg-gray-100">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">種別</th>
+                        <th className="px-4 py-3 font-medium text-right">件数</th>
+                        <th className="px-4 py-3 font-medium text-right">合計金額</th>
+                        <th className="px-4 py-3 font-medium text-right">平均金額</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {stats.byType.map((t) => (
+                        <tr key={t.offeringTypeId} className="border-b hover:bg-blue-50">
+                          <td className="px-4 py-3">{t.name}</td>
+                          <td className="px-4 py-3 text-right">{t.count}件</td>
+                          <td className="px-4 py-3 text-right">{formatAmount(t.totalAmount)}</td>
+                          <td className="px-4 py-3 text-right">{formatAmount(t.averageAmount)}</td>
+                        </tr>
+                      ))}
+                      <tr className="border-t-2 bg-gray-100 font-semibold">
+                        <td className="px-4 py-3">合計</td>
+                        <td className="px-4 py-3 text-right">{stats.summary.count}件</td>
+                        <td className="px-4 py-3 text-right">{formatAmount(stats.summary.totalAmount)}</td>
+                        <td className="px-4 py-3 text-right">{formatAmount(stats.summary.averageAmount)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+
+            {/* 月別テーブル */}
+            {activeTab === 'byMonth' && (
+              <div>
+                {stats.byMonth.length === 0 ? (
+                  <p className="p-4 text-gray-500">該当期間のデータがありません</p>
+                ) : (
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b bg-gray-100">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">月</th>
+                        <th className="px-4 py-3 font-medium text-right">件数</th>
+                        <th className="px-4 py-3 font-medium text-right">合計金額</th>
+                        <th className="px-4 py-3 font-medium text-right">平均金額</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {stats.byMonth.map((m) => (
+                        <tr key={m.month} className="border-b hover:bg-blue-50">
+                          <td className="px-4 py-3">{formatMonth(m.month)}</td>
+                          <td className="px-4 py-3 text-right">{m.count}件</td>
+                          <td className="px-4 py-3 text-right">{formatAmount(m.totalAmount)}</td>
+                          <td className="px-4 py-3 text-right">{formatAmount(m.averageAmount)}</td>
+                        </tr>
+                      ))}
+                      <tr className="border-t-2 bg-gray-100 font-semibold">
+                        <td className="px-4 py-3">合計</td>
+                        <td className="px-4 py-3 text-right">{stats.summary.count}件</td>
+                        <td className="px-4 py-3 text-right">{formatAmount(stats.summary.totalAmount)}</td>
+                        <td className="px-4 py-3 text-right">{formatAmount(stats.summary.averageAmount)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+
+            {/* 門徒別テーブル */}
+            {activeTab === 'byParishioner' && (
+              <div>
+                {stats.byParishioner.length === 0 ? (
+                  <p className="p-4 text-gray-500">該当期間のデータがありません</p>
+                ) : (
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b bg-gray-100">
+                      <tr>
+                        <th className="px-4 py-3 font-medium">門徒名</th>
+                        <th className="px-4 py-3 font-medium text-right">件数</th>
+                        <th className="px-4 py-3 font-medium text-right">合計金額</th>
+                        <th className="px-4 py-3 font-medium text-right">平均金額</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {stats.byParishioner.map((p) => (
+                        <tr key={p.parishionerId} className="border-b hover:bg-blue-50">
+                          <td className="px-4 py-3">
+                            <Link
+                              href={`/parishioner/${p.parishionerId}`}
+                              className="text-blue-600 hover:underline"
+                            >
+                              {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
+                            </Link>
+                          </td>
+                          <td className="px-4 py-3 text-right">{p.count}件</td>
+                          <td className="px-4 py-3 text-right">{formatAmount(p.totalAmount)}</td>
+                          <td className="px-4 py-3 text-right">{formatAmount(p.averageAmount)}</td>
+                        </tr>
+                      ))}
+                      <tr className="border-t-2 bg-gray-100 font-semibold">
+                        <td className="px-4 py-3">合計</td>
+                        <td className="px-4 py-3 text-right">{stats.summary.count}件</td>
+                        <td className="px-4 py-3 text-right">{formatAmount(stats.summary.totalAmount)}</td>
+                        <td className="px-4 py-3 text-right">{formatAmount(stats.summary.averageAmount)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            )}
+
+            {/* CSV出力ボタン */}
+            <div className="p-4">
+              <button
+                onClick={handleCsvDownload}
+                className="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100"
+              >
+                CSV出力
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </>
   );
 }

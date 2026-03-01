@@ -92,7 +92,7 @@ export default function OfferingListPage() {
           <div className="flex gap-2">
             <Link
               href="/offering/stats"
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+              className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
             >
               集計
             </Link>
@@ -106,118 +106,130 @@ export default function OfferingListPage() {
         )}
       </div>
 
-      {/* フィルタ */}
-      <div className="mt-4 flex flex-wrap items-end gap-3 text-sm">
-        <div>
-          <label className="mb-1 block text-xs text-gray-500">開始日</label>
-          <input
-            type="date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            className="rounded border px-2 py-1"
-          />
+      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+        {/* フィルタ */}
+        <div className="p-4">
+          <div className="flex flex-wrap items-end gap-3 text-sm">
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">開始日</label>
+              <input
+                type="date"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+                className="rounded border px-2 py-1"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">終了日</label>
+              <input
+                type="date"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                className="rounded border px-2 py-1"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">種別</label>
+              <select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+                className="rounded border px-2 py-1"
+              >
+                <option value="">すべて</option>
+                {offeringTypes.map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">受領状態</label>
+              <select
+                value={collectedFilter}
+                onChange={(e) => setCollectedFilter(e.target.value)}
+                className="rounded border px-2 py-1"
+              >
+                <option value="">すべて</option>
+                <option value="true">受領済み</option>
+                <option value="false">未受領</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <div>
-          <label className="mb-1 block text-xs text-gray-500">終了日</label>
-          <input
-            type="date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            className="rounded border px-2 py-1"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-xs text-gray-500">種別</label>
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="rounded border px-2 py-1"
-          >
-            <option value="">すべて</option>
-            {offeringTypes.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="mb-1 block text-xs text-gray-500">受領状態</label>
-          <select
-            value={collectedFilter}
-            onChange={(e) => setCollectedFilter(e.target.value)}
-            className="rounded border px-2 py-1"
-          >
-            <option value="">すべて</option>
-            <option value="true">受領済み</option>
-            <option value="false">未受領</option>
-          </select>
-        </div>
-      </div>
 
-      {error && (
-        <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+        {error && (
+          <div className="p-4">
+            <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </div>
+          </div>
+        )}
 
-      {/* 集計 */}
-      {!loading && offerings.length > 0 && (
-        <div className="mt-4 flex gap-4 text-sm">
-          <span className="text-gray-600">合計: <strong>{formatAmount(totalAmount)}</strong></span>
-          <span className="text-gray-600">件数: <strong>{offerings.length}件</strong></span>
-          {uncollectedCount > 0 && (
-            <span className="text-orange-600">未受領: <strong>{uncollectedCount}件</strong></span>
-          )}
-        </div>
-      )}
+        {/* 集計 */}
+        {!loading && offerings.length > 0 && (
+          <div className="border-b px-4 py-3">
+            <div className="flex gap-4 text-sm">
+              <span className="text-gray-600">合計: <strong>{formatAmount(totalAmount)}</strong></span>
+              <span className="text-gray-600">件数: <strong>{offerings.length}件</strong></span>
+              {uncollectedCount > 0 && (
+                <span className="text-orange-600">未受領: <strong>{uncollectedCount}件</strong></span>
+              )}
+            </div>
+          </div>
+        )}
 
-      {loading ? (
-        <p className="mt-6 text-gray-500">読み込み中...</p>
-      ) : error ? null : offerings.length === 0 ? (
-        <p className="mt-6 text-gray-500">お布施記録がありません</p>
-      ) : (
-        <div className="mt-4">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b bg-gray-50">
-              <tr>
-                <th className="px-4 py-3 font-medium">日付</th>
-                <th className="px-4 py-3 font-medium">門徒</th>
-                <th className="px-4 py-3 font-medium">種別</th>
-                <th className="px-4 py-3 font-medium">金額</th>
-                <th className="hidden px-4 py-3 font-medium md:table-cell">状態</th>
-              </tr>
-            </thead>
-            <tbody>
-              {offerings.map((o) => (
-                <tr key={o.id} className="border-b hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <Link href={`/offering/${o.id}`} className="text-blue-600 hover:underline">
-                      {formatDate(o.offeringDate)}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/parishioner/${o.parishioner.id}`}
-                      className="text-blue-600 hover:underline"
-                    >
-                      {o.parishioner.familyName}
-                      {o.parishioner.givenName ? ` ${o.parishioner.givenName}` : ''}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 text-gray-600">{o.offeringType.name}</td>
-                  <td className="px-4 py-3">{formatAmount(o.amount)}</td>
-                  <td className="hidden px-4 py-3 md:table-cell">
-                    {o.isCollected ? (
-                      <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">受領済み</span>
-                    ) : (
-                      <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未受領</span>
-                    )}
-                  </td>
+        {loading ? (
+          <div className="p-4">
+            <p className="text-gray-500">読み込み中...</p>
+          </div>
+        ) : error ? null : offerings.length === 0 ? (
+          <div className="p-4">
+            <p className="text-gray-500">お布施記録がありません</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b bg-gray-100">
+                <tr>
+                  <th className="px-4 py-3 font-medium">日付</th>
+                  <th className="px-4 py-3 font-medium">門徒</th>
+                  <th className="px-4 py-3 font-medium">種別</th>
+                  <th className="px-4 py-3 font-medium">金額</th>
+                  <th className="hidden px-4 py-3 font-medium md:table-cell">状態</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {offerings.map((o) => (
+                  <tr key={o.id} className="border-b hover:bg-blue-50">
+                    <td className="px-4 py-3">
+                      <Link href={`/offering/${o.id}`} className="text-blue-600 hover:underline">
+                        {formatDate(o.offeringDate)}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/parishioner/${o.parishioner.id}`}
+                        className="text-blue-600 hover:underline"
+                      >
+                        {o.parishioner.familyName}
+                        {o.parishioner.givenName ? ` ${o.parishioner.givenName}` : ''}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">{o.offeringType.name}</td>
+                    <td className="px-4 py-3">{formatAmount(o.amount)}</td>
+                    <td className="hidden px-4 py-3 md:table-cell">
+                      {o.isCollected ? (
+                        <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">受領済み</span>
+                      ) : (
+                        <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未受領</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </>
   );
 }

@@ -170,13 +170,13 @@ function ScheduleListContent() {
           <div className="flex gap-2">
             <Link
               href="/schedule/print"
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+              className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
             >
               ハガキ印刷
             </Link>
             <button
               onClick={() => setViewMode(viewMode === 'list' ? 'calendar' : 'list')}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+              className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
             >
               {viewMode === 'list' ? 'カレンダー表示に切替' : 'リスト表示に切替'}
             </button>
@@ -184,176 +184,186 @@ function ScheduleListContent() {
         )}
       </div>
 
-      {/* 期間指定（リスト表示時のみ表示。カレンダーは内蔵ナビを使用） */}
-      {viewMode === 'list' && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-medium text-gray-600">期間:</span>
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            className="rounded border px-2 py-1"
-          />
-          <span className="text-gray-500">〜</span>
-          <input
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            className="rounded border px-2 py-1"
-          />
-        </div>
-      )}
-
-      {/* フィルタ */}
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-        {/* 門徒絞り込み */}
-        <select
-          value={parishionerId}
-          onChange={(e) => setParishionerId(e.target.value)}
-          className="rounded border px-2 py-1"
-        >
-          <option value="">すべての門徒</option>
-          {parishioners.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
-            </option>
-          ))}
-        </select>
-
-        {/* 種別 */}
-        <select
-          value={scheduleType}
-          onChange={(e) => setScheduleType(e.target.value)}
-          className="rounded border px-2 py-1"
-        >
-          <option value="">すべての種別</option>
-          <option value="monthly">月参り</option>
-          <option value="nenka">年回法要</option>
-          <option value="sevendays">七日法要</option>
-          <option value="hyakkaichi">百箇日</option>
-          <option value="custom">その他</option>
-        </select>
-
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={showCompleted}
-            onChange={(e) => setShowCompleted(e.target.checked)}
-          />
-          完了済みも表示
-        </label>
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={showCancelled}
-            onChange={(e) => setShowCancelled(e.target.checked)}
-          />
-          キャンセル済みも表示
-        </label>
-      </div>
-
-      {error && (
-        <div className="mt-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      {/* カレンダー表示 */}
-      {viewMode === 'calendar' && (
-        <div className="mt-4">
-          {loading ? (
-            <p className="text-gray-500">読み込み中...</p>
-          ) : error ? null : (
-            <ScheduleCalendar
-              schedules={schedules}
-              currentDate={currentDate}
-              onNavigate={handleCalendarNavigate}
-              onSelectEvent={handleSelectEvent}
-              view={calendarView}
-              onViewChange={setCalendarView}
-            />
-          )}
-        </div>
-      )}
-
-      {/* リスト表示 */}
-      {viewMode === 'list' && (
-        <>
-          {loading ? (
-            <p className="mt-6 text-gray-500">読み込み中...</p>
-          ) : error ? null : schedules.length === 0 ? (
-            <p className="mt-6 text-gray-500">指定期間のスケジュールはありません</p>
-          ) : (
-            <div className="mt-4">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">日付</th>
-                    <th className="px-4 py-3 font-medium">種別</th>
-                    <th className="hidden px-4 py-3 font-medium md:table-cell">ラベル</th>
-                    <th className="px-4 py-3 font-medium">門徒</th>
-                    <th className="hidden px-4 py-3 font-medium md:table-cell">故人</th>
-                    <th className="px-4 py-3 font-medium">状態</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {schedules.map((s) => (
-                    <tr key={s.id} className="border-b hover:bg-gray-50">
-                      <td className="px-4 py-3">
-                        <Link href={`/schedule/${s.id}`} className="text-blue-600 hover:underline">
-                          {formatDate(s.scheduledDate)}
-                          {s.scheduledTime && (
-                            <span className="ml-1 text-gray-500">{s.scheduledTime}</span>
-                          )}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3 text-gray-600">
-                        {scheduleTypeLabels[s.scheduleType] || s.scheduleType}
-                      </td>
-                      <td className="hidden px-4 py-3 md:table-cell">{s.label}</td>
-                      <td className="px-4 py-3">
-                        {s.parishioner ? (
-                          <Link
-                            href={`/parishioner/${s.parishioner.id}`}
-                            className="text-blue-600 hover:underline"
-                          >
-                            {s.parishioner.familyName}
-                            {s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}
-                          </Link>
-                        ) : '—'}
-                      </td>
-                      <td className="hidden px-4 py-3 md:table-cell">
-                        {s.deceased && s.parishioner ? (
-                          <Link
-                            href={`/parishioner/${s.parishioner.id}/deceased/${s.deceased.id}`}
-                            className="text-blue-600 hover:underline"
-                          >
-                            {s.deceased.secularName}
-                          </Link>
-                        ) : s.deceased ? (
-                          s.deceased.secularName
-                        ) : '—'}
-                      </td>
-                      <td className="px-4 py-3">
-                        {!s.isActive ? (
-                          <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">キャンセル</span>
-                        ) : s.isCompleted ? (
-                          <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">完了</span>
-                        ) : (
-                          <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">予定</span>
-                        )}
-                        {s.isModified && (
-                          <span className="ml-1 rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">変更</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+        {/* 期間指定（リスト表示時のみ表示。カレンダーは内蔵ナビを使用） */}
+        <div className="border-b p-4">
+          {viewMode === 'list' && (
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-medium text-gray-600">期間:</span>
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                className="rounded border px-2 py-1"
+              />
+              <span className="text-gray-500">〜</span>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                className="rounded border px-2 py-1"
+              />
             </div>
           )}
-        </>
-      )}
+
+          {/* フィルタ */}
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            {/* 門徒絞り込み */}
+            <select
+              value={parishionerId}
+              onChange={(e) => setParishionerId(e.target.value)}
+              className="rounded border px-2 py-1"
+            >
+              <option value="">すべての門徒</option>
+              {parishioners.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
+                </option>
+              ))}
+            </select>
+
+            {/* 種別 */}
+            <select
+              value={scheduleType}
+              onChange={(e) => setScheduleType(e.target.value)}
+              className="rounded border px-2 py-1"
+            >
+              <option value="">すべての種別</option>
+              <option value="monthly">月参り</option>
+              <option value="nenka">年回法要</option>
+              <option value="sevendays">七日法要</option>
+              <option value="hyakkaichi">百箇日</option>
+              <option value="custom">その他</option>
+            </select>
+
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={showCompleted}
+                onChange={(e) => setShowCompleted(e.target.checked)}
+              />
+              完了済みも表示
+            </label>
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={showCancelled}
+                onChange={(e) => setShowCancelled(e.target.checked)}
+              />
+              キャンセル済みも表示
+            </label>
+          </div>
+        </div>
+
+        {error && (
+          <div className="p-4">
+            <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </div>
+          </div>
+        )}
+
+        {/* カレンダー表示 */}
+        {viewMode === 'calendar' && (
+          <div className="p-4">
+            {loading ? (
+              <p className="text-gray-500">読み込み中...</p>
+            ) : error ? null : (
+              <ScheduleCalendar
+                schedules={schedules}
+                currentDate={currentDate}
+                onNavigate={handleCalendarNavigate}
+                onSelectEvent={handleSelectEvent}
+                view={calendarView}
+                onViewChange={setCalendarView}
+              />
+            )}
+          </div>
+        )}
+
+        {/* リスト表示 */}
+        {viewMode === 'list' && (
+          <>
+            {loading ? (
+              <div className="p-4">
+                <p className="text-gray-500">読み込み中...</p>
+              </div>
+            ) : error ? null : schedules.length === 0 ? (
+              <div className="p-4">
+                <p className="text-gray-500">指定期間のスケジュールはありません</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b bg-gray-100">
+                    <tr>
+                      <th className="px-4 py-3 font-medium">日付</th>
+                      <th className="px-4 py-3 font-medium">種別</th>
+                      <th className="hidden px-4 py-3 font-medium md:table-cell">ラベル</th>
+                      <th className="px-4 py-3 font-medium">門徒</th>
+                      <th className="hidden px-4 py-3 font-medium md:table-cell">故人</th>
+                      <th className="px-4 py-3 font-medium">状態</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {schedules.map((s) => (
+                      <tr key={s.id} className="border-b hover:bg-blue-50">
+                        <td className="px-4 py-3">
+                          <Link href={`/schedule/${s.id}`} className="text-blue-600 hover:underline">
+                            {formatDate(s.scheduledDate)}
+                            {s.scheduledTime && (
+                              <span className="ml-1 text-gray-500">{s.scheduledTime}</span>
+                            )}
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3 text-gray-600">
+                          {scheduleTypeLabels[s.scheduleType] || s.scheduleType}
+                        </td>
+                        <td className="hidden px-4 py-3 md:table-cell">{s.label}</td>
+                        <td className="px-4 py-3">
+                          {s.parishioner ? (
+                            <Link
+                              href={`/parishioner/${s.parishioner.id}`}
+                              className="text-blue-600 hover:underline"
+                            >
+                              {s.parishioner.familyName}
+                              {s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}
+                            </Link>
+                          ) : '—'}
+                        </td>
+                        <td className="hidden px-4 py-3 md:table-cell">
+                          {s.deceased && s.parishioner ? (
+                            <Link
+                              href={`/parishioner/${s.parishioner.id}/deceased/${s.deceased.id}`}
+                              className="text-blue-600 hover:underline"
+                            >
+                              {s.deceased.secularName}
+                            </Link>
+                          ) : s.deceased ? (
+                            s.deceased.secularName
+                          ) : '—'}
+                        </td>
+                        <td className="px-4 py-3">
+                          {!s.isActive ? (
+                            <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">キャンセル</span>
+                          ) : s.isCompleted ? (
+                            <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">完了</span>
+                          ) : (
+                            <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">予定</span>
+                          )}
+                          {s.isModified && (
+                            <span className="ml-1 rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-700">変更</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </>
   );
 }

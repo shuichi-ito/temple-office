@@ -306,9 +306,9 @@ export default function RestorePage() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-gray-100">
                   <tr>
-                    <th className="px-4 py-2 font-medium">テーブル</th>
-                    <th className="px-4 py-2 font-medium">件数</th>
-                    <th className="px-4 py-2 font-medium">状態</th>
+                    <th className="px-4 py-3 font-medium">テーブル</th>
+                    <th className="px-4 py-3 font-medium">件数</th>
+                    <th className="px-4 py-3 font-medium">状態</th>
                   </tr>
                 </thead>
                 <tbody>

@@ -126,11 +126,11 @@ export default function UserListPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-gray-100">
                 <tr>
-                  <th className="px-4 py-2 font-medium">名前</th>
-                  <th className="px-4 py-2 font-medium">役割</th>
-                  <th className="px-4 py-2 font-medium">所属寺院</th>
-                  <th className="px-4 py-2 font-medium">状態</th>
-                  <th className="px-4 py-2 font-medium">最終ログイン</th>
+                  <th className="px-4 py-3 font-medium">名前</th>
+                  <th className="px-4 py-3 font-medium">役割</th>
+                  <th className="px-4 py-3 font-medium">所属寺院</th>
+                  <th className="px-4 py-3 font-medium">状態</th>
+                  <th className="px-4 py-3 font-medium">最終ログイン</th>
                 </tr>
               </thead>
               <tbody>

@@ -285,10 +285,10 @@ export default function ParishionerListPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-gray-100">
                 <tr>
-                  <th className="px-4 py-2 font-medium">姓名</th>
-                  <th className="px-4 py-2 font-medium">住所</th>
+                  <th className="px-4 py-3 font-medium">姓名</th>
+                  <th className="px-4 py-3 font-medium">住所</th>
                   <th
-                    className="cursor-pointer select-none px-4 py-2 font-medium hover:bg-gray-200"
+                    className="cursor-pointer select-none px-4 py-3 font-medium hover:bg-gray-200"
                     onClick={toggleSort}
                   >
                     <span className="inline-flex items-center">

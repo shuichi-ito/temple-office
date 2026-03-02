@@ -126,11 +126,11 @@ export default function TempleListPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-gray-100">
                 <tr>
-                  <th className="px-4 py-2 font-medium">寺院名</th>
-                  <th className="px-4 py-2 font-medium">種別</th>
-                  <th className="px-4 py-2 font-medium">住所</th>
-                  <th className="px-4 py-2 font-medium">電話番号</th>
-                  <th className="px-4 py-2 font-medium">年度</th>
+                  <th className="px-4 py-3 font-medium">寺院名</th>
+                  <th className="px-4 py-3 font-medium">種別</th>
+                  <th className="px-4 py-3 font-medium">住所</th>
+                  <th className="px-4 py-3 font-medium">電話番号</th>
+                  <th className="px-4 py-3 font-medium">年度</th>
                 </tr>
               </thead>
               <tbody>

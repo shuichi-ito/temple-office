@@ -295,10 +295,10 @@ export default function OfferingTypeManagePage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-gray-100">
                 <tr>
-                  <th className="px-4 py-2 font-medium">表示順</th>
-                  <th className="px-4 py-2 font-medium">種別名</th>
-                  <th className="px-4 py-2 font-medium">状態</th>
-                  <th className="px-4 py-2 font-medium">操作</th>
+                  <th className="px-4 py-3 font-medium">表示順</th>
+                  <th className="px-4 py-3 font-medium">種別名</th>
+                  <th className="px-4 py-3 font-medium">状態</th>
+                  <th className="px-4 py-3 font-medium">操作</th>
                 </tr>
               </thead>
               <tbody>

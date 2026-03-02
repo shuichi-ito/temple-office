@@ -20,7 +20,10 @@
 }
 
 html {
-  background: var(--background);
+  /* iOS Safari overscroll対策: CSS変数ではなく固定値を使用
+     （Safari がオーバースクロール領域の色を決定する際に
+       CSS変数が未解決になる場合があるため） */
+  background-color: #f9fafb;
 }
 
 body {

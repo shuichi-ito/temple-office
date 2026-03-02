@@ -66,7 +66,7 @@ export default function DashboardPage() {
           <h2 className="text-lg font-semibold">今日・明日のスケジュール</h2>
           <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-500">{dateRangeStr}</span>
         </div>
-        <div className="mt-3 rounded-lg border bg-white shadow-sm">
+        <div className="mt-3 overflow-hidden rounded-lg border bg-white shadow-sm">
           {loading ? (
             <div className="p-4">
               <div className="space-y-2">
@@ -117,7 +117,7 @@ export default function DashboardPage() {
                             <CheckIcon /> 完了
                           </span>
                         ) : (
-                          <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600">
+                          <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700">
                             予定
                           </span>
                         )}
@@ -137,28 +137,28 @@ export default function DashboardPage() {
         <div className="mt-3 grid grid-cols-3 gap-4">
           <Link
             href="/parishioner"
-            className="group flex flex-col items-center gap-2 rounded-lg border bg-white p-5 shadow-sm transition-all hover:border-blue-300 hover:shadow-md"
+            className="flex flex-col items-center gap-2 rounded-lg border bg-white p-5 shadow-sm hover:bg-blue-50"
           >
-            <div className="rounded-full bg-blue-50 p-3 transition-colors group-hover:bg-blue-100">
-              <UsersIcon className="h-6 w-6 text-blue-600" />
+            <div className="rounded-full bg-blue-100 p-3">
+              <UsersIcon className="h-6 w-6 text-blue-700" />
             </div>
             <span className="text-sm font-medium text-gray-700">門徒一覧</span>
           </Link>
           <Link
             href="/schedule"
-            className="group flex flex-col items-center gap-2 rounded-lg border bg-white p-5 shadow-sm transition-all hover:border-blue-300 hover:shadow-md"
+            className="flex flex-col items-center gap-2 rounded-lg border bg-white p-5 shadow-sm hover:bg-blue-50"
           >
-            <div className="rounded-full bg-indigo-50 p-3 transition-colors group-hover:bg-indigo-100">
-              <CalendarIcon className="h-6 w-6 text-indigo-600" />
+            <div className="rounded-full bg-blue-100 p-3">
+              <CalendarIcon className="h-6 w-6 text-blue-700" />
             </div>
             <span className="text-sm font-medium text-gray-700">スケジュール</span>
           </Link>
           <Link
             href="/offering/new"
-            className="group flex flex-col items-center gap-2 rounded-lg border bg-white p-5 shadow-sm transition-all hover:border-blue-300 hover:shadow-md"
+            className="flex flex-col items-center gap-2 rounded-lg border bg-white p-5 shadow-sm hover:bg-blue-50"
           >
-            <div className="rounded-full bg-emerald-50 p-3 transition-colors group-hover:bg-emerald-100">
-              <YenIcon className="h-6 w-6 text-emerald-600" />
+            <div className="rounded-full bg-blue-100 p-3">
+              <YenIcon className="h-6 w-6 text-blue-700" />
             </div>
             <span className="text-sm font-medium text-gray-700">お布施登録</span>
           </Link>
@@ -214,11 +214,11 @@ export default function DashboardPage() {
 // ─── 統計カード ───
 
 const colorMap = {
-  blue: { bg: 'bg-blue-50', icon: 'text-blue-500', value: 'text-blue-700', border: 'border-l-blue-500' },
-  emerald: { bg: 'bg-emerald-50', icon: 'text-emerald-500', value: 'text-emerald-700', border: 'border-l-emerald-500' },
-  yellow: { bg: 'bg-yellow-50', icon: 'text-yellow-500', value: 'text-yellow-700', border: 'border-l-yellow-400' },
-  pink: { bg: 'bg-pink-50/60', icon: 'text-pink-400', value: 'text-pink-600', border: 'border-l-pink-300' },
-  gray: { bg: 'bg-gray-50', icon: 'text-gray-400', value: 'text-gray-700', border: 'border-l-gray-300' },
+  blue: { bg: 'bg-blue-50', icon: 'text-blue-500', value: 'text-blue-700', border: 'border-l-blue-500', ring: 'border-blue-500' },
+  emerald: { bg: 'bg-emerald-50', icon: 'text-emerald-500', value: 'text-emerald-700', border: 'border-l-emerald-500', ring: 'border-emerald-500' },
+  yellow: { bg: 'bg-yellow-50', icon: 'text-yellow-500', value: 'text-yellow-700', border: 'border-l-yellow-400', ring: 'border-yellow-400' },
+  pink: { bg: 'bg-pink-50/60', icon: 'text-pink-400', value: 'text-pink-600', border: 'border-l-pink-300', ring: 'border-pink-300' },
+  gray: { bg: 'bg-gray-50', icon: 'text-gray-400', value: 'text-gray-700', border: 'border-l-gray-300', ring: 'border-gray-300' },
 };
 
 function StatCard({
@@ -236,7 +236,7 @@ function StatCard({
 }) {
   const c = colorMap[color];
   return (
-    <div className={`rounded-lg border border-l-4 ${c.border} ${c.bg} p-4 shadow-sm`}>
+    <div className={`rounded-lg border ${c.ring} border-l-4 ${c.border} ${c.bg} p-4 shadow-sm`}>
       <div className="flex items-center gap-2">
         <span className={c.icon}>{icon}</span>
         <p className="text-xs font-medium text-gray-500">{label}</p>

@@ -92,7 +92,7 @@ export default function OfferingDetailPage() {
       </div>
 
       <div className="mt-4 rounded-lg bg-white p-6 shadow-sm">
-        <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <div>
             <dt className="font-medium text-gray-500">日付</dt>
             <dd>{formatDate(offering.offeringDate)}</dd>

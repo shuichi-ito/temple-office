@@ -251,7 +251,7 @@ export default function UserDetailPage() {
         <div className="mt-6 space-y-8">
           <section>
             <h2 className="mb-3 border-b pb-1 text-lg font-semibold">基本情報</h2>
-            <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <div>
                 <dt className="font-medium text-gray-500">名前</dt>
                 <dd>{user.name}（{user.nameKana}）</dd>

@@ -111,7 +111,7 @@ export default function TempleDetailPage() {
         <div className="space-y-8">
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">基本情報</h2>
-          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-medium text-gray-500">寺院名</dt>
               <dd>{temple.name}（{temple.nameKana}）</dd>
@@ -129,7 +129,7 @@ export default function TempleDetailPage() {
 
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">連絡先</h2>
-          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-medium text-gray-500">住所</dt>
               <dd>
@@ -161,7 +161,7 @@ export default function TempleDetailPage() {
         </section>
 
         <section>
-          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-medium text-gray-500">作成日時</dt>
               <dd>{formatDateTime(temple.createdAt)}</dd>

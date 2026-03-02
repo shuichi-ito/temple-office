@@ -182,7 +182,7 @@ export default function DeceasedDetailPage() {
         {/* 基本情報 */}
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">基本情報</h2>
-          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-medium text-gray-500">俗名</dt>
               <dd>{deceased.secularName}（{deceased.secularNameKana}）</dd>
@@ -218,7 +218,7 @@ export default function DeceasedDetailPage() {
         {/* 墓の情報 */}
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">墓の情報</h2>
-          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-medium text-gray-500">霊園名</dt>
               <dd>{deceased.graveCemeteryName?.trim() || 'なし'}</dd>
@@ -257,7 +257,7 @@ export default function DeceasedDetailPage() {
         {/* 法要設定 */}
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">法要設定</h2>
-          <dl className="space-y-2 text-sm">
+          <dl className="space-y-3 text-sm">
             <div className="flex gap-4">
               <dt className="font-medium text-gray-500">初七日〜四十九日</dt>
               <dd>{deceased.performSevenDays ? '実施する' : '実施しない'}</dd>

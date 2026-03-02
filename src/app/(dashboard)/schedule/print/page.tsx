@@ -261,7 +261,7 @@ export default function SchedulePrintPage() {
           <p className="p-4 text-gray-500">この月の年回法要スケジュールはありません</p>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div>
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-gray-100">
                   <tr>

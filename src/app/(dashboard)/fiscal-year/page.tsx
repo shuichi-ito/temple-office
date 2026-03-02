@@ -138,7 +138,7 @@ export default function FiscalYearPage() {
             <p className="text-gray-500">お布施記録がまだありません</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div>
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-gray-100">
                 <tr>

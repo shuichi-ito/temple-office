@@ -195,7 +195,7 @@ export default function ParishionerDetailPage() {
         {/* 基本情報セクション */}
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">基本情報</h2>
-          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-medium text-gray-500">姓名</dt>
               <dd>{fullName}（{fullNameKana}）</dd>
@@ -267,7 +267,7 @@ export default function ParishionerDetailPage() {
                     key={d.id}
                     className="flex items-center justify-between rounded border p-3 text-sm"
                   >
-                    <div>
+                    <div className="leading-relaxed">
                       <Link
                         href={`/parishioner/${id}/deceased/${d.id}`}
                         className="font-medium text-blue-600 hover:underline"
@@ -333,7 +333,7 @@ export default function ParishionerDetailPage() {
             )}
             <Link
               href={`/schedule?parishionerId=${id}`}
-              className="block text-sm text-blue-600 hover:underline"
+              className="mt-3 block text-sm text-blue-600 hover:underline"
             >
               スケジュール一覧を見る
             </Link>
@@ -346,7 +346,7 @@ export default function ParishionerDetailPage() {
           {offerings.length === 0 ? (
             <p className="text-sm text-gray-400">お布施記録はありません</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div>
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-gray-100">
                   <tr>

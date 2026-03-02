@@ -281,7 +281,7 @@ export default function ParishionerListPage() {
             <p className="text-gray-500">該当する門徒が見つかりません</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div>
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-gray-100">
                 <tr>

@@ -302,7 +302,7 @@ export default function RestorePage() {
               {resultMessage}
             </div>
 
-            <div className="overflow-x-auto">
+            <div>
               <table className="w-full text-left text-sm">
                 <thead className="border-b bg-gray-100">
                   <tr>

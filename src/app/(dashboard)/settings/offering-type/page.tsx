@@ -291,7 +291,7 @@ export default function OfferingTypeManagePage() {
         </div>
       ) : (
         <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
-          <div className="overflow-x-auto">
+          <div>
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-gray-100">
                 <tr>

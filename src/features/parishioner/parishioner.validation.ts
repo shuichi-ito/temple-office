@@ -22,6 +22,8 @@ export const createParishionerSchema = z.object({
   postalCode: z.string().trim().optional(),
   address: z.string().trim().min(1, '住所を入力してください'),
   phoneNumber: z.string().trim().optional(),
+  successorName: z.string().trim().optional(),
+  successorPhone: z.string().trim().optional(),
   monthlyMemorialDay: z
     .union([
       z.number().int().min(1, '1〜31の範囲で入力してください').max(31, '1〜31の範囲で入力してください'),

@@ -51,6 +51,8 @@ export async function createParishioner(data: {
   postalCode?: string;
   address: string;
   phoneNumber?: string;
+  successorName?: string;
+  successorPhone?: string;
   monthlyMemorialDay?: number | null;
   monthlyVisitEnabled?: boolean;
   isShared?: boolean;
@@ -72,6 +74,8 @@ export async function updateParishioner(
     postalCode?: string;
     address?: string;
     phoneNumber?: string;
+    successorName?: string;
+    successorPhone?: string;
     monthlyMemorialDay?: number | null;
     monthlyVisitEnabled?: boolean;
     isShared?: boolean;

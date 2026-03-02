@@ -18,6 +18,8 @@ type ParishionerDetail = {
   postalCode: string | null;
   address: string;
   phoneNumber: string | null;
+  successorName: string | null;
+  successorPhone: string | null;
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   isShared: boolean;
@@ -238,6 +240,21 @@ export default function ParishionerDetailPage() {
             <div>
               <dt className="font-medium text-gray-500">備考</dt>
               <dd className="whitespace-pre-wrap">{parishioner.memo?.trim() || 'なし'}</dd>
+            </div>
+          </dl>
+        </section>
+
+        {/* 継承者情報セクション */}
+        <section>
+          <h2 className="mb-3 border-b pb-1 text-lg font-semibold">継承者情報</h2>
+          <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-medium text-gray-500">継承者名</dt>
+              <dd>{parishioner.successorName?.trim() || 'なし'}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">継承者電話番号</dt>
+              <dd>{parishioner.successorPhone?.trim() || 'なし'}</dd>
             </div>
           </dl>
         </section>

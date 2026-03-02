@@ -9,6 +9,8 @@ export type CreateParishionerInput = {
   postalCode?: string;
   address: string;
   phoneNumber?: string;
+  successorName?: string;
+  successorPhone?: string;
   monthlyMemorialDay?: number | null;
   monthlyVisitEnabled?: boolean;
   isShared?: boolean;
@@ -43,6 +45,8 @@ export type ParishionerDetail = {
   postalCode: string | null;
   address: string;
   phoneNumber: string | null;
+  successorName: string | null;
+  successorPhone: string | null;
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   isShared: boolean;

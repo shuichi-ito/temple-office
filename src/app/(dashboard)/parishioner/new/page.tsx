@@ -266,6 +266,28 @@ export default function ParishionerNewPage() {
           </fieldset>
 
           <fieldset className="space-y-4">
+            <legend className="text-lg font-semibold">継承者情報</legend>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">継承者名</label>
+              <input
+                type="text"
+                {...register('successorName')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">継承者電話番号</label>
+              <input
+                type="text"
+                {...register('successorPhone')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">その他</legend>
 
             <div>

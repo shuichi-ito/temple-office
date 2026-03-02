@@ -304,8 +304,16 @@ model Deceased {
   graveAddress          String?   // 墓の住所
   graveCemeteryName     String?   // 霊園名
 
+  // 七日法要設定（個別）
+  performShonichi       Boolean   @default(false) // 初七日を実施するか
+  performFutananoka     Boolean   @default(false) // 二七日を実施するか
+  performMinanoka       Boolean   @default(false) // 三七日を実施するか
+  performYonanoka       Boolean   @default(false) // 四七日を実施するか
+  performItsunanoka     Boolean   @default(false) // 五七日を実施するか
+  performMunanoka       Boolean   @default(false) // 六七日を実施するか
+  performNanananoka     Boolean   @default(false) // 七七日（四十九日）を実施するか
+
   // 法要設定
-  performSevenDays      Boolean   @default(false) // 初七日〜四十九日を実施するか
   performHyakkaichi     Boolean   @default(false) // 百箇日を実施するか
 
   // その他
@@ -952,7 +960,8 @@ model PasswordResetToken {
 - 両方入力 → 「住所 霊園名」で検索、片方のみ → その値で検索
 
 **法要設定**:
-- 初七日〜四十九日を実施するか（チェックボックス）
+- 七日法要（初七日〜七七日の7項目を個別チェックボックスで選択）
+  - 初七日 / 二七日 / 三七日 / 四七日 / 五七日 / 六七日 / 七七日（四十九日）
 - 百箇日を実施するか（チェックボックス）
 - 年回設定（1周忌 / 3回忌 / 7回忌 / 13回忌 / 17回忌 / 23回忌 / 27回忌 / 33回忌 / 50回忌）
   - 各年回ごとにチェックボックスで選択
@@ -960,7 +969,7 @@ model PasswordResetToken {
 **スケジュール自動生成**:
 故人登録完了時に以下を自動生成:
 
-1. **初七日〜四十九日**（チェックONの場合）
+1. **七日法要**（各チェックボックスがONのもののみ生成）
    - 数え日計算（命日を1日目と数える）= 命日に加算日数を足す
    - 初七日（初七）  → 命日 + **6日**
    - 二七日（二七）  → 命日 + **13日**
@@ -1741,13 +1750,14 @@ flowchart TD
               [Googleマップで開く]  ※住所・霊園名のいずれかが入力済みの場合表示
 
 【法要設定】
-[ ] 初七日〜四十九日を実施する
-[ ] 百箇日を実施する
+[x] 初七日   [x] 二七日   [x] 三七日   [x] 四七日
+[x] 五七日   [x] 六七日   [x] 七七日（四十九日）
 
-年回設定:
-[ ] 1周忌   [ ] 3回忌   [ ] 7回忌   [ ] 13回忌
-[ ] 17回忌  [ ] 23回忌  [ ] 27回忌  [ ] 33回忌
-[ ] 50回忌
+[x] 百箇日
+
+[x] 1周忌   [x] 3回忌   [x] 7回忌   [x] 13回忌
+[x] 17回忌  [x] 23回忌  [x] 27回忌  [x] 33回忌
+[x] 50回忌
 
 【備考】
 [_________________________________]

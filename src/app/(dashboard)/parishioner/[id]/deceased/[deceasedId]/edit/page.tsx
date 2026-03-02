@@ -13,6 +13,7 @@ import {
   type CreateDeceasedFormData,
   NENKA_TYPES,
 } from '@/features/deceased';
+import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
 
@@ -86,7 +87,13 @@ export default function DeceasedEditPage() {
           gravePostalCode: d.gravePostalCode || '',
           graveAddress: d.graveAddress || '',
           graveCemeteryName: d.graveCemeteryName || '',
-          performSevenDays: d.performSevenDays,
+          performShonichi: d.performShonichi,
+          performFutananoka: d.performFutananoka,
+          performMinanoka: d.performMinanoka,
+          performYonanoka: d.performYonanoka,
+          performItsunanoka: d.performItsunanoka,
+          performMunanoka: d.performMunanoka,
+          performNanananoka: d.performNanananoka,
           performHyakkaichi: d.performHyakkaichi,
           memo: d.memo || '',
           nenkaSettings,
@@ -377,41 +384,41 @@ export default function DeceasedEditPage() {
             )}
           </fieldset>
 
-          <fieldset className="space-y-4">
+          <fieldset className="space-y-6">
             <legend className="text-lg font-semibold">法要設定</legend>
 
-            <div>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" {...register('performSevenDays')} />
-                <span className="text-sm">初七日〜四十九日を実施する</span>
-              </label>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {SEVEN_DAYS_TYPES.map((t) => (
+                <label key={t.type} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    {...register(t.field as keyof CreateDeceasedFormData)}
+                  />
+                  <span className="text-sm">{t.label}</span>
+                </label>
+              ))}
             </div>
 
-            <div>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" {...register('performHyakkaichi')} />
-                <span className="text-sm">百箇日を実施する</span>
-              </label>
-            </div>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" {...register('performHyakkaichi')} />
+              <span className="text-sm">百箇日</span>
+            </label>
 
-            <div>
-              <p className="mb-2 text-sm font-medium">年回設定</p>
-              <div className="grid grid-cols-3 gap-2">
-                {NENKA_TYPES.map((nt, index) => (
-                  <label key={nt.value} className="flex items-center gap-1 text-sm">
-                    <input
-                      type="checkbox"
-                      {...register(`nenkaSettings.${index}.isEnabled`)}
-                    />
-                    <input
-                      type="hidden"
-                      {...register(`nenkaSettings.${index}.nenkaType`)}
-                      value={nt.value}
-                    />
-                    {nt.label}
-                  </label>
-                ))}
-              </div>
+            <div className="grid grid-cols-3 gap-2">
+              {NENKA_TYPES.map((nt, index) => (
+                <label key={nt.value} className="flex items-center gap-1 text-sm">
+                  <input
+                    type="checkbox"
+                    {...register(`nenkaSettings.${index}.isEnabled`)}
+                  />
+                  <input
+                    type="hidden"
+                    {...register(`nenkaSettings.${index}.nenkaType`)}
+                    value={nt.value}
+                  />
+                  {nt.label}
+                </label>
+              ))}
             </div>
           </fieldset>
 

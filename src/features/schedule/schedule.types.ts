@@ -13,16 +13,30 @@ export type SevenDaysType =
   | 'munanoka'    // 六七日
   | 'nanananoka'; // 七七日（四十九日）
 
-/** 七日法要の定義（日数加算・ラベル対応表） */
-export const SEVEN_DAYS_TYPES: { type: SevenDaysType; daysOffset: number; label: string }[] = [
-  { type: 'shonichi',   daysOffset: 6,  label: '初七日' },
-  { type: 'futananoka', daysOffset: 13, label: '二七日' },
-  { type: 'minanoka',   daysOffset: 20, label: '三七日' },
-  { type: 'yonanoka',   daysOffset: 27, label: '四七日' },
-  { type: 'itsunanoka', daysOffset: 34, label: '五七日' },
-  { type: 'munanoka',   daysOffset: 41, label: '六七日' },
-  { type: 'nanananoka', daysOffset: 48, label: '七七日（四十九日）' },
+/** 七日法要の定義（日数加算・ラベル・Deceasedカラム名の対応表） */
+export const SEVEN_DAYS_TYPES: {
+  type: SevenDaysType;
+  daysOffset: number;
+  label: string;
+  field: string; // Deceased テーブルのカラム名
+}[] = [
+  { type: 'shonichi',   daysOffset: 6,  label: '初七日',          field: 'performShonichi' },
+  { type: 'futananoka', daysOffset: 13, label: '二七日',          field: 'performFutananoka' },
+  { type: 'minanoka',   daysOffset: 20, label: '三七日',          field: 'performMinanoka' },
+  { type: 'yonanoka',   daysOffset: 27, label: '四七日',          field: 'performYonanoka' },
+  { type: 'itsunanoka', daysOffset: 34, label: '五七日',          field: 'performItsunanoka' },
+  { type: 'munanoka',   daysOffset: 41, label: '六七日',          field: 'performMunanoka' },
+  { type: 'nanananoka', daysOffset: 48, label: '七七日（四十九日）', field: 'performNanananoka' },
 ];
+
+/** 有効な七日法要タイプを取得する（Booleanフラグ→種別配列に変換） */
+export function getEnabledSevenDaysTypes(
+  settings: Record<string, unknown>
+): SevenDaysType[] {
+  return SEVEN_DAYS_TYPES
+    .filter((t) => settings[t.field] === true)
+    .map((t) => t.type);
+}
 
 /** 年回種別（deceased.types.ts の NenkaType を再利用） */
 export type { NenkaType } from '../deceased/deceased.types';

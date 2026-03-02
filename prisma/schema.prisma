@@ -123,8 +123,16 @@ model Deceased {
   graveAddress         String?   // 墓の住所
   graveCemeteryName    String?   // 霊園名
 
+  // 七日法要設定（個別）
+  performShonichi      Boolean   @default(false) // 初七日を実施するか
+  performFutananoka    Boolean   @default(false) // 二七日を実施するか
+  performMinanoka      Boolean   @default(false) // 三七日を実施するか
+  performYonanoka      Boolean   @default(false) // 四七日を実施するか
+  performItsunanoka    Boolean   @default(false) // 五七日を実施するか
+  performMunanoka      Boolean   @default(false) // 六七日を実施するか
+  performNanananoka    Boolean   @default(false) // 七七日（四十九日）を実施するか
+
   // 法要設定
-  performSevenDays     Boolean   @default(false) // 初七日〜四十九日を実施するか
   performHyakkaichi    Boolean   @default(false) // 百箇日を実施するか
 
   // その他

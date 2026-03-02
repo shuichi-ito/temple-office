@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate } from '@/lib/date-utils';
+import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
 
 type NenkaSetting = {
   id: string;
@@ -26,7 +27,13 @@ type DeceasedDetail = {
   gravePostalCode: string | null;
   graveAddress: string | null;
   graveCemeteryName: string | null;
-  performSevenDays: boolean;
+  performShonichi: boolean;
+  performFutananoka: boolean;
+  performMinanoka: boolean;
+  performYonanoka: boolean;
+  performItsunanoka: boolean;
+  performMunanoka: boolean;
+  performNanananoka: boolean;
   performHyakkaichi: boolean;
   memo: string | null;
   nenkaSettings: NenkaSetting[];
@@ -258,9 +265,29 @@ export default function DeceasedDetailPage() {
         <section>
           <h2 className="mb-3 border-b pb-1 text-lg font-semibold">法要設定</h2>
           <dl className="space-y-3 text-sm">
-            <div className="flex gap-4">
-              <dt className="font-medium text-gray-500">初七日〜四十九日</dt>
-              <dd>{deceased.performSevenDays ? '実施する' : '実施しない'}</dd>
+            <div>
+              <dt className="mb-1 font-medium text-gray-500">七日法要</dt>
+              <dd>
+                {(() => {
+                  const enabled = SEVEN_DAYS_TYPES.filter(
+                    (t) => deceased[t.field as keyof DeceasedDetail] === true
+                  );
+                  return enabled.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {enabled.map((t) => (
+                        <span
+                          key={t.type}
+                          className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
+                        >
+                          {t.label}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-gray-400">設定なし</span>
+                  );
+                })()}
+              </dd>
             </div>
             <div className="flex gap-4">
               <dt className="font-medium text-gray-500">百箇日</dt>

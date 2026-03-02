@@ -11,6 +11,7 @@ import type { NenkaSettingInput } from '../deceased/deceased.types';
 import {
   SEVEN_DAYS_TYPES,
   NENKA_YEAR_OFFSETS,
+  type SevenDaysType,
   type GeneratedSchedule,
   type ScheduleSearchParams,
   type ScheduleListItem,
@@ -63,9 +64,16 @@ function addDays(date: Date, days: number): Date {
 /**
  * 七日法要スケジュールを生成（PRD 8.1.3）
  * 命日を1日目として数える: 初七日 = 命日 + 6日, ... 七七日 = 命日 + 48日
+ * enabledTypes が指定された場合、そのタイプだけ生成する
  */
-export function generateSevenDaysSchedules(deathDate: Date): GeneratedSchedule[] {
-  return SEVEN_DAYS_TYPES.map((entry) => ({
+export function generateSevenDaysSchedules(
+  deathDate: Date,
+  enabledTypes?: SevenDaysType[]
+): GeneratedSchedule[] {
+  const types = enabledTypes
+    ? SEVEN_DAYS_TYPES.filter((entry) => enabledTypes.includes(entry.type))
+    : SEVEN_DAYS_TYPES;
+  return types.map((entry) => ({
     scheduledDate: addDays(deathDate, entry.daysOffset),
     label: entry.label,
     scheduleType: 'sevendays' as const,
@@ -772,7 +780,7 @@ export async function rescheduleMonthlyFromDate(
  * 故人登録時にスケジュールを一括生成する（PRD 4.4.2, 4.5.5）
  *
  * 生成対象:
- * 1. 七日法要（performSevenDays=true の場合）
+ * 1. 七日法要（個別の perform フラグが true のもののみ）
  * 2. 百箇日（performHyakkaichi=true の場合）
  * 3. 年回法要（nenkaSettings で isEnabled=true のもの）
  * 4. 月参り（monthlyMemorialDay が設定済みの場合 — テンプレート作成のみ）
@@ -787,7 +795,7 @@ export async function generateAllSchedulesForDeceased(params: {
   parishionerId: string;
   deceasedId: string;
   deathDate: Date;
-  performSevenDays: boolean;
+  enabledSevenDaysTypes: SevenDaysType[];
   performHyakkaichi: boolean;
   nenkaSettings: NenkaSettingInput[];
   monthlyMemorialDay: number | null;
@@ -799,7 +807,7 @@ export async function generateAllSchedulesForDeceased(params: {
     parishionerId,
     deceasedId,
     deathDate,
-    performSevenDays,
+    enabledSevenDaysTypes,
     performHyakkaichi,
     nenkaSettings,
     monthlyMemorialDay,
@@ -807,9 +815,9 @@ export async function generateAllSchedulesForDeceased(params: {
     userId,
   } = params;
 
-  // --- 1. 七日法要 ---
-  if (performSevenDays) {
-    const sevenDays = generateSevenDaysSchedules(deathDate);
+  // --- 1. 七日法要（個別に有効化されたもののみ生成） ---
+  if (enabledSevenDaysTypes.length > 0) {
+    const sevenDays = generateSevenDaysSchedules(deathDate, enabledSevenDaysTypes);
     for (const s of sevenDays) {
       const template = await createScheduleTemplate({
         templeId,

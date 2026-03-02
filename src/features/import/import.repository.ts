@@ -119,7 +119,9 @@ function isBooleanField(key: string): boolean {
   return [
     'isActive', 'isShared', 'monthlyVisitEnabled', 'isEnabled',
     'isClosed', 'isCompleted', 'isModified', 'isCollected',
-    'performSevenDays', 'performHyakkaichi',
+    'performShonichi', 'performFutananoka', 'performMinanoka',
+    'performYonanoka', 'performItsunanoka', 'performMunanoka',
+    'performNanananoka', 'performHyakkaichi',
   ].includes(key);
 }
 

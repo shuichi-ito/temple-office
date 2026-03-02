@@ -13,6 +13,7 @@ import {
   generateAllSchedulesForDeceased,
   regenerateNenkaSchedules,
 } from '@/features/schedule/schedule.service';
+import { getEnabledSevenDaysTypes } from '@/features/schedule/schedule.types';
 
 /** 故人一覧取得（門徒に紐づく） */
 export async function getDeceasedByParishioner(parishionerId: string) {
@@ -71,7 +72,13 @@ export async function registerDeceased(
     gravePostalCode: input.gravePostalCode,
     graveAddress: input.graveAddress,
     graveCemeteryName: input.graveCemeteryName,
-    performSevenDays: input.performSevenDays,
+    performShonichi: input.performShonichi,
+    performFutananoka: input.performFutananoka,
+    performMinanoka: input.performMinanoka,
+    performYonanoka: input.performYonanoka,
+    performItsunanoka: input.performItsunanoka,
+    performMunanoka: input.performMunanoka,
+    performNanananoka: input.performNanananoka,
     performHyakkaichi: input.performHyakkaichi,
     memo: input.memo,
     nenkaSettings: input.nenkaSettings,
@@ -112,7 +119,7 @@ export async function registerDeceased(
     parishionerId,
     deceasedId: deceased.id,
     deathDate,
-    performSevenDays: input.performSevenDays ?? false,
+    enabledSevenDaysTypes: getEnabledSevenDaysTypes(input),
     performHyakkaichi: input.performHyakkaichi ?? false,
     nenkaSettings: input.nenkaSettings ?? [],
     monthlyMemorialDay,
@@ -152,7 +159,13 @@ export async function editDeceased(
     gravePostalCode: input.gravePostalCode,
     graveAddress: input.graveAddress,
     graveCemeteryName: input.graveCemeteryName,
-    performSevenDays: input.performSevenDays,
+    performShonichi: input.performShonichi,
+    performFutananoka: input.performFutananoka,
+    performMinanoka: input.performMinanoka,
+    performYonanoka: input.performYonanoka,
+    performItsunanoka: input.performItsunanoka,
+    performMunanoka: input.performMunanoka,
+    performNanananoka: input.performNanananoka,
     performHyakkaichi: input.performHyakkaichi,
     memo: input.memo,
     nenkaSettings: input.nenkaSettings,

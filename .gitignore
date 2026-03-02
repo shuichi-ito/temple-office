@@ -62,6 +62,7 @@ next-env.d.ts
 # OS (Windows)
 Thumbs.db
 Desktop.ini
+*.stackdump
 
 # Log files
 *.log

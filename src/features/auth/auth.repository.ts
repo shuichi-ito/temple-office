@@ -23,6 +23,48 @@ export async function updateLastLoginAt(userId: string) {
   });
 }
 
+/** ログイン試行用: メールアドレスでユーザーを検索（ロック情報含む） */
+export async function findUserForLogin(email: string) {
+  return prisma.user.findFirst({
+    where: { email },
+    select: {
+      id: true,
+      email: true,
+      passwordHash: true,
+      name: true,
+      role: true,
+      templeId: true,
+      isActive: true,
+      failedLoginAttempts: true,
+      lockedUntil: true,
+    },
+  });
+}
+
+/** 失敗カウンターをインクリメント */
+export async function incrementFailedAttempts(userId: string) {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { failedLoginAttempts: { increment: 1 } },
+  });
+}
+
+/** 失敗カウンターをリセット（ログイン成功時） */
+export async function resetFailedAttempts(userId: string) {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { failedLoginAttempts: 0, lockedUntil: null },
+  });
+}
+
+/** アカウントをロック */
+export async function lockAccount(userId: string, minutes: number) {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { lockedUntil: new Date(Date.now() + minutes * 60 * 1000) },
+  });
+}
+
 /** 初期セットアップ: 寺院 + 管理者をトランザクションで作成 */
 export async function createTempleAndOwner(params: {
   temple: {

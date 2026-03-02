@@ -414,6 +414,10 @@ model User {
   isActive             Boolean   @default(true)
   lastLoginAt          DateTime?
 
+  // アカウントロック（ブルートフォース防御）
+  failedLoginAttempts  Int       @default(0)
+  lockedUntil          DateTime?
+
   memo                 String?
 
   // リレーション

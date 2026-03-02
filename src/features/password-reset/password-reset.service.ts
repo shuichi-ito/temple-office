@@ -7,6 +7,7 @@ import {
   findResetToken,
   markTokenAsUsed,
   updateUserPassword,
+  clearAccountLock,
 } from './password-reset.repository';
 
 /** リセット申請（メールアドレスが存在しなくても成功を返す: 情報漏洩防止） */
@@ -61,4 +62,7 @@ export async function resetPassword(token: string, newPassword: string) {
 
   // トークンを使用済みにする
   await markTokenAsUsed(resetToken.id);
+
+  // アカウントロックをクリア（ロック中でもパスワードリセットで復旧可能にする）
+  await clearAccountLock(resetToken.userId);
 }

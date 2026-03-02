@@ -108,10 +108,17 @@ async function main() {
     });
 
     if (existing) {
-      // パスワードのみリセット（テスト後のパスワード変更を元に戻す）
+      // パスワード・ロック状態をリセット（テスト後のパスワード変更やロックを元に戻す）
       await prisma.user.update({
         where: { id: existing.id },
-        data: { passwordHash, isActive: true, deletedAt: null, deletedBy: null },
+        data: {
+          passwordHash,
+          isActive: true,
+          deletedAt: null,
+          deletedBy: null,
+          failedLoginAttempts: 0,
+          lockedUntil: null,
+        },
       });
       console.log(`  ユーザーを更新: ${userData.email} (${userData.role})`);
     } else {

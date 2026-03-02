@@ -37,6 +37,31 @@ function LoginForm() {
     setServerError('');
 
     try {
+      // 1. カスタムログインAPI（ロックアウト判定 + 失敗カウント付き）
+      const loginRes = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: data.email, password: data.password }),
+      });
+
+      if (!loginRes.ok) {
+        const errorData = await loginRes.json();
+
+        if (loginRes.status === 423 && errorData.lockedUntil) {
+          // アカウントロック: 残り時間を計算して表示
+          const lockedUntil = new Date(errorData.lockedUntil);
+          const remainingMs = lockedUntil.getTime() - Date.now();
+          const remainingMin = Math.max(1, Math.ceil(remainingMs / 60000));
+          setServerError(
+            `アカウントがロックされています。${remainingMin}分後に再度お試しください。`,
+          );
+        } else {
+          setServerError(errorData.error || 'メールアドレスまたはパスワードが正しくありません');
+        }
+        return;
+      }
+
+      // 2. 認証成功 → Auth.js でセッション作成
       const result = await signIn('credentials', {
         email: data.email,
         password: data.password,
@@ -44,7 +69,7 @@ function LoginForm() {
       });
 
       if (result?.error) {
-        setServerError('メールアドレスまたはパスワードが正しくありません');
+        setServerError('セッションの作成に失敗しました');
         return;
       }
 

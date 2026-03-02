@@ -40,6 +40,14 @@ export async function updateUserPassword(userId: string, passwordHash: string) {
   });
 }
 
+/** アカウントロックをクリア（パスワードリセット成功時） */
+export async function clearAccountLock(userId: string) {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { failedLoginAttempts: 0, lockedUntil: null },
+  });
+}
+
 /** メールアドレスでユーザーを検索（論理削除含めず） */
 export async function findUserByEmail(email: string) {
   return prisma.user.findFirst({

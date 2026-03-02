@@ -19,6 +19,7 @@ import {
   findPermission,
   countActiveManagersByTemple,
 } from './user.repository';
+import { updateUserPassword } from '@/features/password-reset/password-reset.repository';
 
 // ─── ユーザー CRUD ───
 
@@ -101,6 +102,14 @@ export async function editUser(
     throw new Error('自分自身の役割は変更できません');
   }
 
+  // メールアドレス変更時の重複チェック
+  if (input.email && input.email !== user.email) {
+    const existing = await findUserByEmail(input.email);
+    if (existing) {
+      throw new Error('このメールアドレスは使用できません');
+    }
+  }
+
   return updateUserInRepo(id, {
     ...input,
     updatedBy: currentUserId,
@@ -130,6 +139,28 @@ export async function removeUser(
   }
 
   return softDeleteUser(id, currentUserId);
+}
+
+/** パスワード変更（本人のみ） */
+export async function changePassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string
+) {
+  const user = await findUserByIdFromRepo(userId);
+  if (!user) {
+    throw new Error('ユーザーが見つかりません');
+  }
+
+  // 現在のパスワードを検証
+  const isValid = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!isValid) {
+    throw new Error('現在のパスワードが正しくありません');
+  }
+
+  // 新しいパスワードをハッシュ化して更新
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  return updateUserPassword(userId, passwordHash);
 }
 
 // ─── 権限管理 ───

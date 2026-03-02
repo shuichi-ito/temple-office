@@ -10,6 +10,7 @@ import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { updateUserSchema, type UpdateUserFormData } from '@/features/user';
 import { useToast } from '@/components/Toast';
 import { ROLE_LABELS } from '@/lib/role';
+import { signOut } from 'next-auth/react';
 
 // ユーザー編集画面（PRD 4.10.4）
 export default function UserEditPage() {
@@ -21,8 +22,11 @@ export default function UserEditPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentRole, setCurrentRole] = useState('');
+  const [currentUserId, setCurrentUserId] = useState<string>('');
   // 楽観的ロック用
   const updatedAtRef = useRef<string>('');
+  // メールアドレス変更検出用
+  const originalEmailRef = useRef<string>('');
 
   const {
     register,
@@ -35,18 +39,23 @@ export default function UserEditPage() {
     resolver: zodResolver(updateUserSchema),
   });
 
-  // 既存データを取得してフォームにセット
+  // 既存データ + セッションを取得してフォームにセット
   useEffect(() => {
-    fetch(`/api/user/${id}`)
-      .then((res) => {
+    Promise.all([
+      fetch(`/api/user/${id}`).then((res) => {
         if (!res.ok) throw new Error('ユーザーの取得に失敗しました');
         return res.json();
-      })
-      .then((data) => {
+      }),
+      fetch('/api/auth/session').then((res) => res.json()),
+    ])
+      .then(([data, session]) => {
         const u = data.user;
         setCurrentRole(u.role);
+        setCurrentUserId(session?.user?.id || '');
         updatedAtRef.current = u.updatedAt;
+        originalEmailRef.current = u.email;
         reset({
+          email: u.email,
           name: u.name,
           nameKana: u.nameKana,
           role: u.role,
@@ -70,6 +79,16 @@ export default function UserEditPage() {
   }, [nameKanaValue, setValue]);
 
   const onSubmit = async (data: UpdateUserFormData) => {
+    const isOwnProfile = currentUserId === id;
+    const emailChanged = data.email !== originalEmailRef.current;
+
+    // 本人がメールアドレスを変更する場合は確認ダイアログ
+    if (isOwnProfile && emailChanged) {
+      if (!confirm('メールアドレスを変更すると再ログインが必要になります。続行しますか？')) {
+        return;
+      }
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -86,6 +105,13 @@ export default function UserEditPage() {
       }
 
       showToast('ユーザー情報を更新しました');
+
+      // 本人がメールアドレスを変更した場合はsignOutして再ログイン
+      if (isOwnProfile && emailChanged) {
+        signOut({ callbackUrl: '/login' });
+        return;
+      }
+
       router.push(`/user/${id}`);
     } catch {
       showToast('通信エラーが発生しました', 'error');
@@ -107,6 +133,20 @@ export default function UserEditPage() {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">
+                メールアドレス
+              </label>
+              <input
+                type="email"
+                {...register('email')}
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+              {errors.email && (
+                <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
+              )}
+            </div>
 
             <div>
               <label className="mb-1 block text-sm font-medium">

@@ -32,6 +32,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/settings/offering-type': 'お布施種別管理',
   '/settings/backup': 'バックアップ',
   '/settings/restore': 'データ復元',
+  '/settings/password': 'パスワード変更',
   '/user': 'ユーザー一覧',
   '/user/new': '新規登録',
   '/user/[id]': 'ユーザー詳細',

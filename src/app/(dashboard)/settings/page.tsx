@@ -50,6 +50,14 @@ export default function SettingsPage() {
           <h2 className="text-lg font-semibold">データ復元</h2>
           <p className="mt-1 text-sm text-gray-500">バックアップZIPからデータを復元</p>
         </Link>
+
+        <Link
+          href="/settings/password"
+          className="rounded-lg border bg-white p-6 shadow-sm hover:bg-blue-50"
+        >
+          <h2 className="text-lg font-semibold">パスワード変更</h2>
+          <p className="mt-1 text-sm text-gray-500">ログインパスワードの変更</p>
+        </Link>
       </div>
     </>
   );

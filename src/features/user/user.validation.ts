@@ -22,6 +22,7 @@ export type CreateUserFormData = z.infer<typeof createUserSchema>;
 
 /** ユーザー更新スキーマ */
 export const updateUserSchema = z.object({
+  email: z.string().trim().email('有効なメールアドレスを入力してください').optional(),
   name: z.string().trim().min(1, '名前を入力してください').optional(),
   nameKana: z
     .string()
@@ -35,6 +36,26 @@ export const updateUserSchema = z.object({
 });
 
 export type UpdateUserFormData = z.infer<typeof updateUserSchema>;
+
+/** パスワード変更スキーマ（フロントエンド用: confirm付き） */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, '現在のパスワードを入力してください'),
+    newPassword: z.string().min(8, '新しいパスワードは8文字以上で入力してください'),
+    newPasswordConfirm: z.string().min(1, '新しいパスワード（確認）を入力してください'),
+  })
+  .refine((data) => data.newPassword === data.newPasswordConfirm, {
+    message: 'パスワードが一致しません',
+    path: ['newPasswordConfirm'],
+  });
+
+export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
+
+/** パスワード変更スキーマ（サーバー用: confirm不要） */
+export const changePasswordServerSchema = z.object({
+  currentPassword: z.string().min(1, '現在のパスワードを入力してください'),
+  newPassword: z.string().min(8, '新しいパスワードは8文字以上で入力してください'),
+});
 
 /** 権限設定スキーマ */
 export const permissionSchema = z.object({

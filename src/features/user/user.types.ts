@@ -33,6 +33,7 @@ export type CreateUserInput = {
 
 /** ユーザー更新入力（パスワード変更は任意） */
 export type UpdateUserInput = {
+  email?: string;
   name?: string;
   nameKana?: string;
   role?: string;

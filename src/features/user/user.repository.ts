@@ -71,6 +71,7 @@ export async function createUser(data: {
 export async function updateUser(
   id: string,
   data: {
+    email?: string;
     name?: string;
     nameKana?: string;
     role?: string;

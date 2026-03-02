@@ -41,7 +41,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     await editUser(id, validation.data, session.user.id, clientUpdatedAt);
     return NextResponse.json({ message: 'ユーザーを更新しました' });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404], ['変更できません', 403], ['他のユーザー', 409]]);
+    return handleError(error, [['見つかりません', 404], ['変更できません', 403], ['他のユーザー', 409], ['使用できません', 400]]);
   }
 }
 

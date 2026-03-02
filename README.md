@@ -76,6 +76,14 @@ npx prisma db seed
 
 （PRD 4.6.1 に従い、`prisma/seed.ts` で定義し、既存データは上書きしない設計にします。）
 
+開発用テストユーザーを投入する場合（任意）：
+
+```bash
+npm run seed:dev
+```
+
+テスト寺院と3ロール分のテストユーザー（admin@test.local / staff@test.local / viewer@test.local、パスワードはすべて `password123`）が作成されます。何度実行しても安全です（冪等）。本番環境では実行しないでください。
+
 ### 5. 開発サーバーの起動
 
 ```bash
@@ -96,6 +104,7 @@ npm run dev
 | `npm run start` | 本番モードで起動（ビルド後） |
 | `npx prisma migrate dev` | マイグレーション作成・適用 |
 | `npx prisma db seed` | シード実行（徴収種別など） |
+| `npm run seed:dev` | 開発用テストユーザー投入 |
 | `npx prisma studio` | DBの内容をGUIで確認 |
 | `npm test` | ユニットテスト実行（Vitest） |
 | `npm run test:watch` | テストをウォッチモードで実行 |

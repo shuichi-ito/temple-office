@@ -123,7 +123,6 @@ export async function executeRestore(
     'users',
     'parishioners',
     'deceased',
-    'nenka_settings',
     'schedule_templates',
     'offering_types',
     'schedules',

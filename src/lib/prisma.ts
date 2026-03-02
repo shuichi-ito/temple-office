@@ -7,7 +7,6 @@ const SOFT_DELETE_MODELS = new Set([
   'Temple',
   'Parishioner',
   'Deceased',
-  'NenkaSettings',
   'ScheduleTemplate',
   'Schedule',
   'OfferingType',

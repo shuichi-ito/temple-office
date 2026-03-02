@@ -14,7 +14,6 @@ const tableLabels: Record<string, string> = {
   temples: '寺院',
   parishioners: '門徒',
   deceased: '故人',
-  nenka_settings: '年回設定',
   schedule_templates: 'スケジュールテンプレート',
   schedules: 'スケジュール',
   offering_types: 'お布施種別',

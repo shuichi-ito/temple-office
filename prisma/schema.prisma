@@ -135,12 +135,22 @@ model Deceased {
   // 法要設定
   performHyakkaichi    Boolean   @default(false) // 百箇日を実施するか
 
+  // 年回設定（個別）
+  nenka1st             Boolean   @default(false) // 1周忌を実施するか
+  nenka3rd             Boolean   @default(false) // 3回忌を実施するか
+  nenka7th             Boolean   @default(false) // 7回忌を実施するか
+  nenka13th            Boolean   @default(false) // 13回忌を実施するか
+  nenka17th            Boolean   @default(false) // 17回忌を実施するか
+  nenka23rd            Boolean   @default(false) // 23回忌を実施するか
+  nenka27th            Boolean   @default(false) // 27回忌を実施するか
+  nenka33rd            Boolean   @default(false) // 33回忌を実施するか
+  nenka50th            Boolean   @default(false) // 50回忌を実施するか
+
   // その他
   memo                 String?   // 備考欄
 
   // リレーション
   parishioner          Parishioner @relation(fields: [parishionerId], references: [id])
-  nenkaSettings        NenkaSettings[]
   scheduleTemplates    ScheduleTemplate[]
   schedules            Schedule[]
   offerings            Offering[]
@@ -156,31 +166,6 @@ model Deceased {
   @@map("deceased")
   @@index([parishionerId])
   @@index([deathDate])
-}
-
-// ========================================
-// 年回設定（NenkaSettings）
-// ========================================
-model NenkaSettings {
-  id                   String    @id @default(uuid())
-  deceasedId           String    // 故人ID
-
-  nenkaType            String    // "1st", "3rd", "7th", "13th", "17th", "23rd", "27th", "33rd", "50th"
-  isEnabled            Boolean   // この年回を実施するか
-
-  // リレーション
-  deceased             Deceased  @relation(fields: [deceasedId], references: [id])
-
-  // 共通カラム
-  createdAt            DateTime  @default(now())
-  createdBy            String
-  updatedAt            DateTime  @updatedAt
-  updatedBy            String
-  deletedAt            DateTime?
-  deletedBy            String?
-
-  @@unique([deceasedId, nenkaType])
-  @@map("nenka_settings")
 }
 
 // ========================================

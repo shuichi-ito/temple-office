@@ -8,12 +8,7 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate } from '@/lib/date-utils';
 import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
-
-type NenkaSetting = {
-  id: string;
-  nenkaType: string;
-  isEnabled: boolean;
-};
+import { NENKA_TYPES } from '@/features/deceased';
 
 type DeceasedDetail = {
   id: string;
@@ -35,23 +30,18 @@ type DeceasedDetail = {
   performMunanoka: boolean;
   performNanananoka: boolean;
   performHyakkaichi: boolean;
+  nenka1st: boolean;
+  nenka3rd: boolean;
+  nenka7th: boolean;
+  nenka13th: boolean;
+  nenka17th: boolean;
+  nenka23rd: boolean;
+  nenka27th: boolean;
+  nenka33rd: boolean;
+  nenka50th: boolean;
   memo: string | null;
-  nenkaSettings: NenkaSetting[];
   createdAt: string;
   updatedAt: string;
-};
-
-/** 年回種別の表示ラベル */
-const nenkaLabels: Record<string, string> = {
-  '1st': '1周忌',
-  '3rd': '3回忌',
-  '7th': '7回忌',
-  '13th': '13回忌',
-  '17th': '17回忌',
-  '23rd': '23回忌',
-  '27th': '27回忌',
-  '33rd': '33回忌',
-  '50th': '50回忌',
 };
 
 /** 性別の表示ラベル */
@@ -161,7 +151,9 @@ export default function DeceasedDetailPage() {
     : null;
   const mapUrl = getGraveMapUrl(deceased);
 
-  const enabledNenka = deceased.nenkaSettings.filter((ns) => ns.isEnabled);
+  const enabledNenka = NENKA_TYPES.filter(
+    (t) => deceased[t.field as keyof DeceasedDetail] === true
+  );
 
   return (
     <>
@@ -298,12 +290,12 @@ export default function DeceasedDetailPage() {
               <dd>
                 {enabledNenka.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
-                    {enabledNenka.map((ns) => (
+                    {enabledNenka.map((t) => (
                       <span
-                        key={ns.id}
+                        key={t.value}
                         className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
                       >
-                        {nenkaLabels[ns.nenkaType] || ns.nenkaType}
+                        {t.label}
                       </span>
                     ))}
                   </div>

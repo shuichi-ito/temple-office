@@ -7,7 +7,6 @@ export async function fetchAllTablesForExport(templeId: string) {
     temples,
     parishioners,
     deceased,
-    nenkaSettings,
     scheduleTemplates,
     schedules,
     offeringTypes,
@@ -27,12 +26,7 @@ export async function fetchAllTablesForExport(templeId: string) {
     ),
     // Deceased（門徒経由）
     prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-      `SELECT d.id, d."parishionerId", d."secularName", d."secularNameKana", d."buddhistName", d."birthDate", d."deathDate", d.gender, d."gravePostalCode", d."graveAddress", d."graveCemeteryName", d."performShonichi", d."performFutananoka", d."performMinanoka", d."performYonanoka", d."performItsunanoka", d."performMunanoka", d."performNanananoka", d."performHyakkaichi", d.memo, d."createdAt", d."createdBy", d."updatedAt", d."updatedBy", d."deletedAt", d."deletedBy" FROM deceased d JOIN parishioners p ON d."parishionerId" = p.id WHERE p."templeId" = $1`,
-      templeId
-    ),
-    // NenkaSettings（故人→門徒経由）
-    prisma.$queryRawUnsafe<Record<string, unknown>[]>(
-      `SELECT ns.id, ns."deceasedId", ns."nenkaType", ns."isEnabled", ns."createdAt", ns."createdBy", ns."updatedAt", ns."updatedBy", ns."deletedAt", ns."deletedBy" FROM nenka_settings ns JOIN deceased d ON ns."deceasedId" = d.id JOIN parishioners p ON d."parishionerId" = p.id WHERE p."templeId" = $1`,
+      `SELECT d.id, d."parishionerId", d."secularName", d."secularNameKana", d."buddhistName", d."birthDate", d."deathDate", d.gender, d."gravePostalCode", d."graveAddress", d."graveCemeteryName", d."performShonichi", d."performFutananoka", d."performMinanoka", d."performYonanoka", d."performItsunanoka", d."performMunanoka", d."performNanananoka", d."performHyakkaichi", d."nenka1st", d."nenka3rd", d."nenka7th", d."nenka13th", d."nenka17th", d."nenka23rd", d."nenka27th", d."nenka33rd", d."nenka50th", d.memo, d."createdAt", d."createdBy", d."updatedAt", d."updatedBy", d."deletedAt", d."deletedBy" FROM deceased d JOIN parishioners p ON d."parishionerId" = p.id WHERE p."templeId" = $1`,
       templeId
     ),
     // ScheduleTemplate
@@ -70,7 +64,6 @@ export async function fetchAllTablesForExport(templeId: string) {
     temples,
     parishioners,
     deceased,
-    nenka_settings: nenkaSettings,
     schedule_templates: scheduleTemplates,
     schedules,
     offering_types: offeringTypes,

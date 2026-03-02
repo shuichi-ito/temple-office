@@ -92,7 +92,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   }
 }
 
-/** DELETE /api/deceased/[id] — 故人論理削除（NenkaSettings も連鎖削除） */
+/** DELETE /api/deceased/[id] — 故人論理削除（テンプレート・スケジュールも連鎖削除） */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
     const authResult = await requireAuth();

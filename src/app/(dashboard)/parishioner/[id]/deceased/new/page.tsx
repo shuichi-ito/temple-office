@@ -52,10 +52,15 @@ export default function DeceasedNewPage() {
       performMunanoka: true,
       performNanananoka: true,
       performHyakkaichi: true,
-      nenkaSettings: NENKA_TYPES.map((nt) => ({
-        nenkaType: nt.value,
-        isEnabled: true,
-      })),
+      nenka1st: true,
+      nenka3rd: true,
+      nenka7th: true,
+      nenka13th: true,
+      nenka17th: true,
+      nenka23rd: true,
+      nenka27th: true,
+      nenka33rd: true,
+      nenka50th: true,
     },
   });
 
@@ -350,16 +355,11 @@ export default function DeceasedNewPage() {
             </label>
 
             <div className="grid grid-cols-3 gap-2">
-              {NENKA_TYPES.map((nt, index) => (
+              {NENKA_TYPES.map((nt) => (
                 <label key={nt.value} className="flex items-center gap-1 text-sm">
                   <input
                     type="checkbox"
-                    {...register(`nenkaSettings.${index}.isEnabled`)}
-                  />
-                  <input
-                    type="hidden"
-                    {...register(`nenkaSettings.${index}.nenkaType`)}
-                    value={nt.value}
+                    {...register(nt.field as keyof CreateDeceasedFormData)}
                   />
                   {nt.label}
                 </label>

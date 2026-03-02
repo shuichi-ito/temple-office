@@ -64,23 +64,11 @@ describe('createDeceasedSchema', () => {
   it('年回設定を含められる', () => {
     const result = createDeceasedSchema.safeParse({
       ...validData,
-      nenkaSettings: [
-        { nenkaType: '1st', isEnabled: true },
-        { nenkaType: '3rd', isEnabled: false },
-        { nenkaType: '7th', isEnabled: true },
-      ],
+      nenka1st: true,
+      nenka3rd: false,
+      nenka7th: true,
     });
     expect(result.success).toBe(true);
-  });
-
-  it('無効な年回種別はエラー', () => {
-    const result = createDeceasedSchema.safeParse({
-      ...validData,
-      nenkaSettings: [
-        { nenkaType: '100th', isEnabled: true },
-      ],
-    });
-    expect(result.success).toBe(false);
   });
 
   it('性別にmale/female/other以外はエラー', () => {

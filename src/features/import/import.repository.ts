@@ -7,7 +7,6 @@ const tableConfig: Record<string, { tableName: string; idField: string }> = {
   temples: { tableName: 'temples', idField: 'id' },
   parishioners: { tableName: 'parishioners', idField: 'id' },
   deceased: { tableName: 'deceased', idField: 'id' },
-  nenka_settings: { tableName: 'nenka_settings', idField: 'id' },
   schedule_templates: { tableName: 'schedule_templates', idField: 'id' },
   schedules: { tableName: 'schedules', idField: 'id' },
   offering_types: { tableName: 'offering_types', idField: 'id' },
@@ -117,11 +116,13 @@ function isDateField(key: string): boolean {
 
 function isBooleanField(key: string): boolean {
   return [
-    'isActive', 'isShared', 'monthlyVisitEnabled', 'isEnabled',
+    'isActive', 'isShared', 'monthlyVisitEnabled',
     'isClosed', 'isCompleted', 'isModified', 'isCollected',
     'performShonichi', 'performFutananoka', 'performMinanoka',
     'performYonanoka', 'performItsunanoka', 'performMunanoka',
     'performNanananoka', 'performHyakkaichi',
+    'nenka1st', 'nenka3rd', 'nenka7th', 'nenka13th',
+    'nenka17th', 'nenka23rd', 'nenka27th', 'nenka33rd', 'nenka50th',
   ].includes(key);
 }
 

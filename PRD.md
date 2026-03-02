@@ -173,7 +173,6 @@ erDiagram
     Parishioner ||--o{ Schedule : "スケジュール"
     Parishioner ||--o{ Offering : "お布施"
     
-    Deceased ||--o{ NenkaSettings : "年回設定"
     Deceased ||--o{ Schedule : "スケジュール"
     Deceased ||--o{ Offering : "お布施"
     
@@ -316,12 +315,22 @@ model Deceased {
   // 法要設定
   performHyakkaichi     Boolean   @default(false) // 百箇日を実施するか
 
+  // 年回設定（個別）
+  nenka1st              Boolean   @default(false) // 1周忌を実施するか
+  nenka3rd              Boolean   @default(false) // 3回忌を実施するか
+  nenka7th              Boolean   @default(false) // 7回忌を実施するか
+  nenka13th             Boolean   @default(false) // 13回忌を実施するか
+  nenka17th             Boolean   @default(false) // 17回忌を実施するか
+  nenka23rd             Boolean   @default(false) // 23回忌を実施するか
+  nenka27th             Boolean   @default(false) // 27回忌を実施するか
+  nenka33rd             Boolean   @default(false) // 33回忌を実施するか
+  nenka50th             Boolean   @default(false) // 50回忌を実施するか
+
   // その他
   memo                  String?   // 備考欄
 
   // リレーション
   parishioner           Parishioner @relation(fields: [parishionerId], references: [id])
-  nenkaSettings         NenkaSettings[]
   scheduleTemplates     ScheduleTemplate[]
   schedules             Schedule[]
   offerings             Offering[]
@@ -337,31 +346,6 @@ model Deceased {
   @@map("deceased")
   @@index([parishionerId])
   @@index([deathDate])
-}
-
-// ========================================
-// 年回設定（NenkaSettings）
-// ========================================
-model NenkaSettings {
-  id                    String    @id @default(uuid())
-  deceasedId            String    // 故人ID
-
-  nenkaType             String    // "1st", "3rd", "7th", "13th", "17th", "23rd", "27th", "33rd", "50th"
-  isEnabled             Boolean   // この年回を実施するか
-
-  // リレーション
-  deceased              Deceased  @relation(fields: [deceasedId], references: [id])
-
-  // 共通カラム
-  createdAt             DateTime  @default(now())
-  createdBy             String
-  updatedAt             DateTime  @updatedAt
-  updatedBy             String
-  deletedAt             DateTime?
-  deletedBy             String?
-
-  @@unique([deceasedId, nenkaType])
-  @@map("nenka_settings")
 }
 
 // ========================================
@@ -1023,9 +1007,9 @@ model PasswordResetToken {
 
 #### 4.4.4 故人削除
 - 論理削除のみ
-- 紐づく `NenkaSettings` は **連鎖して論理削除**する（故人と一体の設定のため）
-- 紐づくスケジュール・お布施記録は削除しない（履歴として保持）
-- 実装: `deceased.service.ts` 内でトランザクションを使用し、`Deceased` と `NenkaSettings` を同時に論理削除する
+- 紐づくスケジュールテンプレート・未完了スケジュールは **連鎖して論理削除**する
+- 完了済みスケジュール・お布施記録は削除しない（履歴として保持）
+- 実装: `deceased.repository.ts` 内でトランザクションを使用し、`Deceased`・`ScheduleTemplate`・未完了`Schedule` を同時に論理削除する
 
 ### 4.5 スケジュール管理
 

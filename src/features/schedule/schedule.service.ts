@@ -7,7 +7,7 @@ import { findTempleById } from '@/features/temple/temple.repository';
 import { findOfferingTypeByName } from '@/features/offering/offering.repository';
 import { findFiscalYearClosing } from '@/features/offering/offering.repository';
 import { SCHEDULE_TO_OFFERING_TYPE_NAME } from '@/features/offering/offering.types';
-import type { NenkaSettingInput } from '../deceased/deceased.types';
+import type { NenkaType } from '../deceased/deceased.types';
 import {
   SEVEN_DAYS_TYPES,
   NENKA_YEAR_OFFSETS,
@@ -100,7 +100,7 @@ export function generateHyakkaichiSchedule(deathDate: Date): GeneratedSchedule {
  */
 export function generateNenkaSchedules(
   deathDate: Date,
-  nenkaSettings: NenkaSettingInput[]
+  enabledNenkaTypes: NenkaType[]
 ): GeneratedSchedule[] {
   const deathYear = deathDate.getUTCFullYear();
   const deathMonth = deathDate.getUTCMonth() + 1; // 1-based
@@ -108,9 +108,8 @@ export function generateNenkaSchedules(
 
   const results: GeneratedSchedule[] = [];
 
-  for (const ns of nenkaSettings) {
-    if (!ns.isEnabled) continue;
-    const config = NENKA_YEAR_OFFSETS[ns.nenkaType];
+  for (const nenkaType of enabledNenkaTypes) {
+    const config = NENKA_YEAR_OFFSETS[nenkaType];
     if (!config) continue;
 
     const targetYear = deathYear + config.yearsOffset;
@@ -121,7 +120,7 @@ export function generateNenkaSchedules(
       scheduledDate,
       label: config.label,
       scheduleType: 'nenka',
-      nenkaType: ns.nenkaType,
+      nenkaType,
     });
   }
 
@@ -782,7 +781,7 @@ export async function rescheduleMonthlyFromDate(
  * 生成対象:
  * 1. 七日法要（個別の perform フラグが true のもののみ）
  * 2. 百箇日（performHyakkaichi=true の場合）
- * 3. 年回法要（nenkaSettings で isEnabled=true のもの）
+ * 3. 年回法要（enabledNenkaTypes で指定されたもの）
  * 4. 月参り（monthlyMemorialDay が設定済みの場合 — テンプレート作成のみ）
  *
  * 注意:
@@ -797,7 +796,7 @@ export async function generateAllSchedulesForDeceased(params: {
   deathDate: Date;
   enabledSevenDaysTypes: SevenDaysType[];
   performHyakkaichi: boolean;
-  nenkaSettings: NenkaSettingInput[];
+  enabledNenkaTypes: NenkaType[];
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   userId: string;
@@ -809,7 +808,7 @@ export async function generateAllSchedulesForDeceased(params: {
     deathDate,
     enabledSevenDaysTypes,
     performHyakkaichi,
-    nenkaSettings,
+    enabledNenkaTypes,
     monthlyMemorialDay,
     monthlyVisitEnabled,
     userId,
@@ -867,9 +866,8 @@ export async function generateAllSchedulesForDeceased(params: {
   }
 
   // --- 3. 年回法要 ---
-  const enabledNenka = nenkaSettings.filter((ns) => ns.isEnabled);
-  if (enabledNenka.length > 0) {
-    const nenkaSchedules = generateNenkaSchedules(deathDate, nenkaSettings);
+  if (enabledNenkaTypes.length > 0) {
+    const nenkaSchedules = generateNenkaSchedules(deathDate, enabledNenkaTypes);
     for (const s of nenkaSchedules) {
       const template = await createScheduleTemplate({
         templeId,
@@ -1026,7 +1024,7 @@ export async function completeSchedule(params: {
  * 年回スケジュールを再生成する（PRD 4.4.3: 年回設定変更時の動作）
  *
  * 1. effectiveFrom 以降の未完了・年回スケジュールを論理削除
- * 2. 新しい nenkaSettings で年回スケジュールを再生成
+ * 2. 新しい enabledNenkaTypes で年回スケジュールを再生成
  * 3. 完了済みスケジュールは保持される（softDeleteFutureSchedules が除外）
  */
 export async function regenerateNenkaSchedules(params: {
@@ -1034,13 +1032,13 @@ export async function regenerateNenkaSchedules(params: {
   templeId: string;
   parishionerId: string;
   deathDate: Date;
-  nenkaSettings: NenkaSettingInput[];
+  enabledNenkaTypes: NenkaType[];
   effectiveFrom: Date;
   userId: string;
 }) {
   const {
     deceasedId, templeId, parishionerId, deathDate,
-    nenkaSettings, effectiveFrom, userId,
+    enabledNenkaTypes, effectiveFrom, userId,
   } = params;
 
   // 1. 既存の年回テンプレートを取得し、指定日以降の未完了スケジュールを論理削除
@@ -1050,10 +1048,9 @@ export async function regenerateNenkaSchedules(params: {
   }
 
   // 2. 新しい年回スケジュールを生成
-  const enabledNenka = nenkaSettings.filter((ns) => ns.isEnabled);
-  if (enabledNenka.length === 0) return;
+  if (enabledNenkaTypes.length === 0) return;
 
-  const nenkaSchedules = generateNenkaSchedules(deathDate, nenkaSettings);
+  const nenkaSchedules = generateNenkaSchedules(deathDate, enabledNenkaTypes);
 
   // effectiveFrom 以降のスケジュールのみ作成（過去分は不要）
   const futureSchedules = nenkaSchedules.filter(

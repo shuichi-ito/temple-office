@@ -4,15 +4,6 @@ import { z } from 'zod';
 /** ひらがなバリデーション正規表現 */
 const hiraganaRegex = /^[\u3040-\u309F\u30FC\s]+$/;
 
-/** 年回種別のenum */
-const nenkaTypeEnum = z.enum(['1st', '3rd', '7th', '13th', '17th', '23rd', '27th', '33rd', '50th']);
-
-/** 年回設定のスキーマ */
-const nenkaSettingSchema = z.object({
-  nenkaType: nenkaTypeEnum,
-  isEnabled: z.boolean(),
-});
-
 /** 故人登録のバリデーションスキーマ */
 export const createDeceasedSchema = z.object({
   secularName: z.string().trim().min(1, '俗名を入力してください'),
@@ -38,8 +29,16 @@ export const createDeceasedSchema = z.object({
   performMunanoka: z.boolean().optional(),
   performNanananoka: z.boolean().optional(),
   performHyakkaichi: z.boolean().optional(),
+  nenka1st: z.boolean().optional(),
+  nenka3rd: z.boolean().optional(),
+  nenka7th: z.boolean().optional(),
+  nenka13th: z.boolean().optional(),
+  nenka17th: z.boolean().optional(),
+  nenka23rd: z.boolean().optional(),
+  nenka27th: z.boolean().optional(),
+  nenka33rd: z.boolean().optional(),
+  nenka50th: z.boolean().optional(),
   memo: z.string().trim().optional(),
-  nenkaSettings: z.array(nenkaSettingSchema).optional(),
 });
 
 export type CreateDeceasedFormData = z.infer<typeof createDeceasedSchema>;

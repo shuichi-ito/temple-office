@@ -38,25 +38,35 @@ export function getEnabledSevenDaysTypes(
     .map((t) => t.type);
 }
 
-/** 年回種別（deceased.types.ts の NenkaType を再利用） */
+/** 年回種別・定数（deceased.types.ts から再利用） */
 export type { NenkaType } from '../deceased/deceased.types';
+import { type NenkaType, NENKA_TYPES } from '../deceased/deceased.types';
 
 /**
  * 年回の年数加算マッピング（PRD 8.1.2）
  * 例: '1st' → 命日の年 + 1年 = 1周忌
  *     '3rd' → 命日の年 + 2年 = 3回忌
  */
-export const NENKA_YEAR_OFFSETS: Record<string, { yearsOffset: number; label: string }> = {
-  '1st':  { yearsOffset: 1,  label: '1周忌' },
-  '3rd':  { yearsOffset: 2,  label: '3回忌' },
-  '7th':  { yearsOffset: 6,  label: '7回忌' },
-  '13th': { yearsOffset: 12, label: '13回忌' },
-  '17th': { yearsOffset: 16, label: '17回忌' },
-  '23rd': { yearsOffset: 22, label: '23回忌' },
-  '27th': { yearsOffset: 26, label: '27回忌' },
-  '33rd': { yearsOffset: 32, label: '33回忌' },
-  '50th': { yearsOffset: 49, label: '50回忌' },
+export const NENKA_YEAR_OFFSETS: Record<string, { yearsOffset: number; label: string; field: string }> = {
+  '1st':  { yearsOffset: 1,  label: '1周忌', field: 'nenka1st' },
+  '3rd':  { yearsOffset: 2,  label: '3回忌', field: 'nenka3rd' },
+  '7th':  { yearsOffset: 6,  label: '7回忌', field: 'nenka7th' },
+  '13th': { yearsOffset: 12, label: '13回忌', field: 'nenka13th' },
+  '17th': { yearsOffset: 16, label: '17回忌', field: 'nenka17th' },
+  '23rd': { yearsOffset: 22, label: '23回忌', field: 'nenka23rd' },
+  '27th': { yearsOffset: 26, label: '27回忌', field: 'nenka27th' },
+  '33rd': { yearsOffset: 32, label: '33回忌', field: 'nenka33rd' },
+  '50th': { yearsOffset: 49, label: '50回忌', field: 'nenka50th' },
 };
+
+/** 有効な年回タイプを取得する（Booleanフラグ→種別配列に変換） */
+export function getEnabledNenkaTypes(
+  settings: Record<string, unknown>
+): NenkaType[] {
+  return (NENKA_TYPES as { value: NenkaType; field: string }[])
+    .filter((t) => settings[t.field] === true)
+    .map((t) => t.value);
+}
 
 /** スケジュール生成結果（DB保存前の中間データ） */
 export type GeneratedSchedule = {

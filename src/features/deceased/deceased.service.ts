@@ -13,7 +13,7 @@ import {
   generateAllSchedulesForDeceased,
   regenerateNenkaSchedules,
 } from '@/features/schedule/schedule.service';
-import { getEnabledSevenDaysTypes } from '@/features/schedule/schedule.types';
+import { getEnabledSevenDaysTypes, getEnabledNenkaTypes } from '@/features/schedule/schedule.types';
 
 /** 故人一覧取得（門徒に紐づく） */
 export async function getDeceasedByParishioner(parishionerId: string) {
@@ -80,8 +80,16 @@ export async function registerDeceased(
     performMunanoka: input.performMunanoka,
     performNanananoka: input.performNanananoka,
     performHyakkaichi: input.performHyakkaichi,
+    nenka1st: input.nenka1st,
+    nenka3rd: input.nenka3rd,
+    nenka7th: input.nenka7th,
+    nenka13th: input.nenka13th,
+    nenka17th: input.nenka17th,
+    nenka23rd: input.nenka23rd,
+    nenka27th: input.nenka27th,
+    nenka33rd: input.nenka33rd,
+    nenka50th: input.nenka50th,
     memo: input.memo,
-    nenkaSettings: input.nenkaSettings,
     createdBy: userId,
     updatedBy: userId,
   });
@@ -121,7 +129,7 @@ export async function registerDeceased(
     deathDate,
     enabledSevenDaysTypes: getEnabledSevenDaysTypes(input),
     performHyakkaichi: input.performHyakkaichi ?? false,
-    nenkaSettings: input.nenkaSettings ?? [],
+    enabledNenkaTypes: getEnabledNenkaTypes(input),
     monthlyMemorialDay,
     monthlyVisitEnabled,
     userId,
@@ -167,20 +175,29 @@ export async function editDeceased(
     performMunanoka: input.performMunanoka,
     performNanananoka: input.performNanananoka,
     performHyakkaichi: input.performHyakkaichi,
+    nenka1st: input.nenka1st,
+    nenka3rd: input.nenka3rd,
+    nenka7th: input.nenka7th,
+    nenka13th: input.nenka13th,
+    nenka17th: input.nenka17th,
+    nenka23rd: input.nenka23rd,
+    nenka27th: input.nenka27th,
+    nenka33rd: input.nenka33rd,
+    nenka50th: input.nenka50th,
     memo: input.memo,
-    nenkaSettings: input.nenkaSettings,
     updatedBy: userId,
   });
 
   // 年回スケジュール再生成（PRD 4.4.3: 年回設定変更時の動作）
-  if (options?.regenerateSchedules && options.effectiveFrom && options.templeId && input.nenkaSettings) {
+  if (options?.regenerateSchedules && options.effectiveFrom && options.templeId) {
     const deathDate = input.deathDate ? new Date(input.deathDate) : existing.deathDate;
+    const nenkaInput = { ...existing, ...input };
     await regenerateNenkaSchedules({
       deceasedId: id,
       templeId: options.templeId,
       parishionerId: existing.parishionerId,
       deathDate,
-      nenkaSettings: input.nenkaSettings,
+      enabledNenkaTypes: getEnabledNenkaTypes(nenkaInput),
       effectiveFrom: new Date(options.effectiveFrom),
       userId,
     });
@@ -189,7 +206,7 @@ export async function editDeceased(
   return updated;
 }
 
-/** 故人削除（論理削除 + NenkaSettings 連鎖削除） */
+/** 故人削除（論理削除 + 連鎖削除） */
 export async function removeDeceased(id: string, userId: string) {
   await getDeceasedById(id); // 存在確認
   return softDeleteDeceased(id, userId);

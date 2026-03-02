@@ -17,8 +17,6 @@ import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
 
-type NenkaSetting = { nenkaType: string; isEnabled: boolean };
-
 // 故人編集画面（PRD 4.4.3）
 // 編集は全フィールドを送るため createDeceasedSchema を使用
 export default function DeceasedEditPage() {
@@ -38,7 +36,7 @@ export default function DeceasedEditPage() {
   const pendingDataRef = useRef<CreateDeceasedFormData | null>(null);
 
   // 初期ロード時の年回設定を保持（変更検知用）
-  const initialNenkaRef = useRef<NenkaSetting[]>([]);
+  const initialNenkaRef = useRef<Record<string, boolean>>({});
   // 楽観的ロック用
   const updatedAtRef = useRef<string>('');
 
@@ -62,19 +60,13 @@ export default function DeceasedEditPage() {
       })
       .then((data) => {
         const d = data.deceased;
-        // 年回設定: 既存の設定をマージ
-        const nenkaSettings = NENKA_TYPES.map((nt) => {
-          const existing = d.nenkaSettings?.find(
-            (ns: { nenkaType: string; isEnabled: boolean }) => ns.nenkaType === nt.value
-          );
-          return {
-            nenkaType: nt.value,
-            isEnabled: existing ? existing.isEnabled : false,
-          };
-        });
 
         // 初期値を保持（年回設定の変更検知用）
-        initialNenkaRef.current = nenkaSettings.map((ns) => ({ ...ns }));
+        const nenkaInitial: Record<string, boolean> = {};
+        for (const nt of NENKA_TYPES) {
+          nenkaInitial[nt.field] = !!d[nt.field];
+        }
+        initialNenkaRef.current = nenkaInitial;
         updatedAtRef.current = d.updatedAt;
 
         reset({
@@ -95,8 +87,16 @@ export default function DeceasedEditPage() {
           performMunanoka: d.performMunanoka,
           performNanananoka: d.performNanananoka,
           performHyakkaichi: d.performHyakkaichi,
+          nenka1st: d.nenka1st,
+          nenka3rd: d.nenka3rd,
+          nenka7th: d.nenka7th,
+          nenka13th: d.nenka13th,
+          nenka17th: d.nenka17th,
+          nenka23rd: d.nenka23rd,
+          nenka27th: d.nenka27th,
+          nenka33rd: d.nenka33rd,
+          nenka50th: d.nenka50th,
           memo: d.memo || '',
-          nenkaSettings,
         });
         setLoading(false);
       })
@@ -156,15 +156,16 @@ export default function DeceasedEditPage() {
   };
 
   /** 年回設定が変更されたか判定 */
-  function hasNenkaChanged(current: NenkaSetting[]): boolean {
+  function hasNenkaChanged(data: CreateDeceasedFormData): boolean {
     const initial = initialNenkaRef.current;
-    if (initial.length !== current.length) return true;
-    return current.some((ns, i) => ns.isEnabled !== initial[i].isEnabled);
+    return NENKA_TYPES.some(
+      (nt) => !!data[nt.field as keyof CreateDeceasedFormData] !== !!initial[nt.field]
+    );
   }
 
   /** フォーム送信（年回変更があれば確認ダイアログを表示） */
   const onSubmit = async (data: CreateDeceasedFormData) => {
-    const nenkaChanged = data.nenkaSettings ? hasNenkaChanged(data.nenkaSettings) : false;
+    const nenkaChanged = hasNenkaChanged(data);
 
     if (nenkaChanged) {
       // 年回設定が変わった → 再生成確認ダイアログを表示
@@ -405,16 +406,11 @@ export default function DeceasedEditPage() {
             </label>
 
             <div className="grid grid-cols-3 gap-2">
-              {NENKA_TYPES.map((nt, index) => (
+              {NENKA_TYPES.map((nt) => (
                 <label key={nt.value} className="flex items-center gap-1 text-sm">
                   <input
                     type="checkbox"
-                    {...register(`nenkaSettings.${index}.isEnabled`)}
-                  />
-                  <input
-                    type="hidden"
-                    {...register(`nenkaSettings.${index}.nenkaType`)}
-                    value={nt.value}
+                    {...register(nt.field as keyof CreateDeceasedFormData)}
                   />
                   {nt.label}
                 </label>

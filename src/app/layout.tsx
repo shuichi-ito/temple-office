@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { Providers } from '@/components/Providers';
 import './globals.css';
@@ -13,10 +13,6 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-export const viewport: Viewport = {
-  themeColor: '#f9fafb',
-};
-
 export const metadata: Metadata = {
   title: '寺院管理システム',
   description: '浄土真宗寺院・個人事業向けの門徒管理システム',
@@ -28,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className="bg-gray-50">
+    <html lang="ja">
       <body className={`${geistSans.variable} ${geistMono.variable} bg-gray-50 antialiased`}>
         <Providers>{children}</Providers>
       </body>

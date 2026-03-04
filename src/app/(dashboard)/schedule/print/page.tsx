@@ -63,10 +63,15 @@ export default function SchedulePrintPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // 月ナビゲーション
-  const [currentDate, setCurrentDate] = useState(() => {
+  // 日付範囲フィルタ（デフォルト: 今日から4ヶ月先）
+  const [fromDate, setFromDate] = useState(() => {
     const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
+    return toDateInputString(now);
+  });
+  const [toDate, setToDate] = useState(() => {
+    const now = new Date();
+    const fourMonthsLater = new Date(now.getFullYear(), now.getMonth() + 4, now.getDate());
+    return toDateInputString(fourMonthsLater);
   });
 
   // 選択状態
@@ -78,15 +83,13 @@ export default function SchedulePrintPage() {
   const [preparing, setPreparing] = useState(false);
 
   const fetchSchedules = useCallback(async () => {
+    if (!fromDate || !toDate) return;
     setLoading(true);
     setError('');
 
-    const from = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-    const to = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
-
     const params = new URLSearchParams({
-      from: toDateInputString(from),
-      to: toDateInputString(to),
+      from: fromDate,
+      to: toDate,
       scheduleType: 'nenka',
       isActive: 'true',
     });
@@ -104,20 +107,13 @@ export default function SchedulePrintPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentDate]);
+  }, [fromDate, toDate]);
 
   useEffect(() => {
     fetchSchedules();
     setSelectedIds(new Set());
     setPreviewMode(false);
   }, [fetchSchedules]);
-
-  const prevMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
-  const nextMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
-  const thisMonth = () => {
-    const now = new Date();
-    setCurrentDate(new Date(now.getFullYear(), now.getMonth(), 1));
-  };
 
   function toggleSelect(id: string) {
     setSelectedIds((prev) => {
@@ -191,7 +187,6 @@ export default function SchedulePrintPage() {
     window.print();
   }
 
-  const monthLabel = formatDateWithOptions(currentDate, { year: 'numeric', month: 'long' });
 
   // プレビューモード
   if (previewMode) {
@@ -233,19 +228,23 @@ export default function SchedulePrintPage() {
       <p className="mt-1 text-sm text-gray-500">年回法要のスケジュールを選択して、法要案内ハガキを印刷します</p>
 
       <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
-        {/* 月ナビゲーション */}
+        {/* 期間フィルタ */}
         <div className="border-b p-4">
-          <div className="flex items-center gap-3">
-            <button onClick={prevMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-100">
-              前月
-            </button>
-            <button onClick={thisMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-100">
-              今月
-            </button>
-            <button onClick={nextMonth} className="rounded border px-3 py-1 text-sm hover:bg-gray-100">
-              翌月
-            </button>
-            <span className="text-lg font-semibold">{monthLabel}</span>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-medium text-gray-600">期間:</span>
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              className="rounded border px-2 py-1"
+            />
+            <span className="text-gray-500">〜</span>
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              className="rounded border px-2 py-1"
+            />
           </div>
         </div>
 
@@ -258,7 +257,7 @@ export default function SchedulePrintPage() {
         {loading ? (
           <p className="p-4 text-gray-500">読み込み中...</p>
         ) : error ? null : schedules.length === 0 ? (
-          <p className="p-4 text-gray-500">この月の年回法要スケジュールはありません</p>
+          <p className="p-4 text-gray-500">この期間の年回法要スケジュールはありません</p>
         ) : (
           <>
             <div>

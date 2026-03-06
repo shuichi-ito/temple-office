@@ -401,7 +401,7 @@ export default function ParishionerDetailPage() {
               {offerings.length > 5 && (
                 <Link
                   href={`/offering?parishionerId=${id}`}
-                  className="mt-2 block text-sm text-blue-600 hover:underline"
+                  className="mt-3 block text-sm text-blue-600 hover:underline"
                 >
                   すべてのお布施記録を表示（{offerings.length}件）
                 </Link>

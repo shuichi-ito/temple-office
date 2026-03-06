@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { formatDate as formatDateJST } from '@/lib/date-utils';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
@@ -20,6 +21,12 @@ type OfferingItem = {
 
 type OfferingType = { id: string; name: string; code: string };
 
+type ParishionerOption = {
+  id: string;
+  familyName: string;
+  givenName: string | null;
+};
+
 function formatDate(dateStr: string) {
   return formatDateJST(dateStr);
 }
@@ -29,10 +36,16 @@ function formatAmount(amount: number | null) {
   return `${amount.toLocaleString('ja-JP')}円`;
 }
 
-// お布施記録一覧画面（PRD 4.6.2, 5.2.9）
-export default function OfferingListPage() {
+// お布施記録一覧の実装（useSearchParams を使うため Suspense で囲む必要がある）
+function OfferingListContent() {
+  const searchParams = useSearchParams();
+
+  // URLパラメータから初期値を決定
+  const initialParishionerId = searchParams.get('parishionerId') ?? '';
+
   const [offerings, setOfferings] = useState<OfferingItem[]>([]);
   const [offeringTypes, setOfferingTypes] = useState<OfferingType[]>([]);
+  const [parishioners, setParishioners] = useState<ParishionerOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -41,6 +54,7 @@ export default function OfferingListPage() {
   const [to, setTo] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [collectedFilter, setCollectedFilter] = useState('');
+  const [parishionerId, setParishionerId] = useState(initialParishionerId);
 
   const fetchOfferings = useCallback(async () => {
     setLoading(true);
@@ -51,6 +65,7 @@ export default function OfferingListPage() {
     if (to) params.set('to', to);
     if (typeFilter) params.set('offeringTypeId', typeFilter);
     if (collectedFilter) params.set('isCollected', collectedFilter);
+    if (parishionerId) params.set('parishionerId', parishionerId);
 
     try {
       const res = await fetch(`/api/offering?${params}`);
@@ -65,7 +80,7 @@ export default function OfferingListPage() {
     } finally {
       setLoading(false);
     }
-  }, [from, to, typeFilter, collectedFilter]);
+  }, [from, to, typeFilter, collectedFilter, parishionerId]);
 
   useEffect(() => {
     fetchOfferings();
@@ -76,6 +91,13 @@ export default function OfferingListPage() {
       .then((res) => res.json())
       .then((data) => setOfferingTypes(data.offeringTypes ?? []))
       .catch(() => {});
+  }, []);
+
+  // 門徒一覧を取得（セレクトボックス用）
+  useEffect(() => {
+    fetch('/api/parishioner')
+      .then((res) => (res.ok ? res.json() : { parishioners: [] }))
+      .then((data) => setParishioners(data.parishioners ?? []));
   }, []);
 
   const totalAmount = offerings
@@ -110,6 +132,21 @@ export default function OfferingListPage() {
         {/* フィルタ */}
         <div className="p-4">
           <div className="flex flex-wrap items-end gap-3 text-sm">
+            <div>
+              <label className="mb-1 block text-xs text-gray-500">門徒</label>
+              <select
+                value={parishionerId}
+                onChange={(e) => setParishionerId(e.target.value)}
+                className="rounded border px-2 py-1"
+              >
+                <option value="">すべて</option>
+                {parishioners.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div>
               <label className="mb-1 block text-xs text-gray-500">開始日</label>
               <input
@@ -231,5 +268,15 @@ export default function OfferingListPage() {
         )}
       </div>
     </>
+  );
+}
+
+// お布施記録一覧画面（PRD 4.6.2, 5.2.9）
+// useSearchParams を使うため Suspense でラップ（CLAUDE.md: Vercelビルド時の注意）
+export default function OfferingListPage() {
+  return (
+    <Suspense fallback={<p className="mt-6 text-gray-500">読み込み中...</p>}>
+      <OfferingListContent />
+    </Suspense>
   );
 }

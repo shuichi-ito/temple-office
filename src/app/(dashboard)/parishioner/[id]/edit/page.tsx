@@ -479,6 +479,11 @@ export default function ParishionerEditPage() {
             <p className="mt-2 text-sm text-gray-600">
               月参りを有効にします。スケジュールの開始日を指定してください。
             </p>
+            {pendingSubmitData.current && isMemorialDayChanged(pendingSubmitData.current) && pendingSubmitData.current.monthlyMemorialDay && (
+              <p className="mt-2 rounded bg-blue-50 px-3 py-2 text-sm text-blue-700">
+                ※ 月忌日{pendingSubmitData.current.monthlyMemorialDay}日で新しいスケジュールが作成されます。
+              </p>
+            )}
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-700">開始日</label>
               <input
@@ -517,6 +522,11 @@ export default function ParishionerEditPage() {
             <p className="mt-2 text-sm text-gray-600">
               月参りを無効にします。スケジュールの終了日を指定してください。指定日以降のスケジュールが生成されなくなります。
             </p>
+            {pendingSubmitData.current && isMemorialDayChanged(pendingSubmitData.current) && (
+              <p className="mt-2 rounded bg-blue-50 px-3 py-2 text-sm text-blue-700">
+                ※ 月忌日も{originalMemorialDayRef.current ?? 'なし'}日から{pendingSubmitData.current.monthlyMemorialDay ? `${pendingSubmitData.current.monthlyMemorialDay}日` : 'なし'}に変更されます。
+              </p>
+            )}
             <div className="mt-3">
               <label className="block text-sm font-medium text-gray-700">終了日</label>
               <input

@@ -311,9 +311,7 @@ function ScheduleListContent() {
                         <td className="px-4 py-3">
                           <Link href={`/schedule/${s.id}`} className="text-blue-600 hover:underline">
                             {formatDate(s.scheduledDate)}
-                            {s.scheduledTime && (
-                              <span className="ml-1 text-gray-500">{s.scheduledTime}</span>
-                            )}
+                            <span className="ml-2 text-gray-500">{s.scheduledTime || '--:--'}</span>
                           </Link>
                         </td>
                         <td className="px-4 py-3 text-gray-600">

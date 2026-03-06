@@ -13,7 +13,7 @@ import { useToast } from '@/components/Toast';
 import { lookupAddress, validatePostalCode } from '@/lib/postal-code';
 
 // 門徒編集画面（PRD 4.3.3）
-// 月忌日変更時は「指定日以降すべて変更」or「今回のみ変更」を選択可能
+// 月忌日変更時はスケジュール再生成の運用開始日を指定
 export default function ParishionerEditPage() {
   const router = useRouter();
   const params = useParams();
@@ -243,15 +243,7 @@ export default function ParishionerEditPage() {
     }
   };
 
-  /** ダイアログ: 今回のみ変更（スケジュール再生成なし） */
-  const handleNoReschedule = async () => {
-    setShowRescheduleDialog(false);
-    if (pendingSubmitData.current) {
-      await submitToApi(pendingSubmitData.current);
-    }
-  };
-
-  /** ダイアログ: 指定日以降すべて変更 */
+  /** ダイアログ: スケジュール再生成して更新 */
   const handleReschedule = async () => {
     setShowRescheduleDialog(false);
     if (pendingSubmitData.current && rescheduleFrom) {
@@ -563,60 +555,37 @@ export default function ParishionerEditPage() {
       {/* 月忌日変更確認ダイアログ（PRD 4.3.3, 4.5.5） */}
       {showRescheduleDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+          <div className="mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-lg">
             <h2 className="text-lg font-bold">月参り日の変更</h2>
             <p className="mt-2 text-sm text-gray-600">
-              月忌日が変更されました。スケジュールをどのように更新しますか？
+              月忌日が変更されました。指定日以降のスケジュールを新しい日付で再生成します。
             </p>
-
-            <div className="mt-4 space-y-3">
-              <div className="rounded border p-3">
-                <p className="text-sm font-medium">指定日以降すべて変更</p>
-                <p className="mt-1 text-xs text-gray-500">
-                  運用開始日以降の未完了スケジュールを新しい日付で再生成します
-                </p>
-                <div className="mt-2">
-                  <label className="block text-xs font-medium text-gray-700">運用開始日</label>
-                  <input
-                    type="date"
-                    value={rescheduleFrom}
-                    onChange={(e) => setRescheduleFrom(e.target.value)}
-                    className="mt-1 w-full rounded border px-2 py-1 text-sm focus:border-blue-500 focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleReschedule}
-                  disabled={!rescheduleFrom || isSubmitting}
-                  className="mt-2 w-full rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-                >
-                  {isSubmitting ? '更新中...' : '指定日以降を再生成して更新'}
-                </button>
-              </div>
-
-              <div className="rounded border p-3">
-                <p className="text-sm font-medium">今回のみ変更</p>
-                <p className="mt-1 text-xs text-gray-500">
-                  月忌日の値のみ更新し、既存スケジュールは変更しません
-                </p>
-                <button
-                  type="button"
-                  onClick={handleNoReschedule}
-                  disabled={isSubmitting}
-                  className="mt-2 w-full rounded border px-3 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
-                >
-                  {isSubmitting ? '更新中...' : 'スケジュールは変更せず更新'}
-                </button>
-              </div>
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700">運用開始日</label>
+              <input
+                type="date"
+                value={rescheduleFrom}
+                onChange={(e) => setRescheduleFrom(e.target.value)}
+                className="mt-1 w-full rounded border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              />
             </div>
-
-            <button
-              type="button"
-              onClick={() => setShowRescheduleDialog(false)}
-              className="mt-3 w-full text-center text-sm text-gray-500 hover:text-gray-700"
-            >
-              戻る
-            </button>
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowRescheduleDialog(false)}
+                className="flex-1 rounded border px-3 py-2 text-sm hover:bg-gray-100"
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                onClick={handleReschedule}
+                disabled={!rescheduleFrom || isSubmitting}
+                className="flex-1 rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {isSubmitting ? '更新中...' : '再生成して更新'}
+              </button>
+            </div>
           </div>
         </div>
       )}

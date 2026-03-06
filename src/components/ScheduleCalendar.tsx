@@ -57,7 +57,7 @@ type Props = {
 };
 
 const messages = {
-  today: '今日',
+  today: '今月',
   previous: '前',
   next: '次',
   month: '月',
@@ -67,6 +67,74 @@ const messages = {
   noEventsInRange: 'この期間の予定はありません',
   showMore: (count: number) => `+${count}件`,
 };
+
+// カスタムツールバー: 年月セレクタ + 前/今月/次ボタン
+function CustomToolbar({ date, onNavigate }: { date: Date; onNavigate: (action: 'PREV' | 'NEXT' | 'TODAY' | 'DATE', date?: Date) => void }) {
+  const year = date.getFullYear();
+  const month = date.getMonth(); // 0-indexed
+
+  // 年の選択肢: 現在年の前後5年
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 11 }, (_, i) => currentYear - 5 + i);
+
+  const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newDate = new Date(Number(e.target.value), month, 1);
+    onNavigate('DATE', newDate);
+  };
+
+  const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newDate = new Date(year, Number(e.target.value), 1);
+    onNavigate('DATE', newDate);
+  };
+
+  return (
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onNavigate('PREV')}
+          className="rounded border bg-white px-3 py-1 text-sm hover:bg-gray-100"
+        >
+          前
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate('TODAY')}
+          className="rounded border bg-white px-3 py-1 text-sm hover:bg-gray-100"
+        >
+          今月
+        </button>
+        <button
+          type="button"
+          onClick={() => onNavigate('NEXT')}
+          className="rounded border bg-white px-3 py-1 text-sm hover:bg-gray-100"
+        >
+          次
+        </button>
+      </div>
+      <div className="flex items-center gap-1 text-sm">
+        <select
+          value={year}
+          onChange={handleYearChange}
+          className="rounded border px-2 py-1"
+        >
+          {years.map((y) => (
+            <option key={y} value={y}>{y}年</option>
+          ))}
+        </select>
+        <select
+          value={month}
+          onChange={handleMonthChange}
+          className="rounded border px-2 py-1"
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <option key={i} value={i}>{i + 1}月</option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
 
 export function ScheduleCalendar({
   schedules,
@@ -136,7 +204,12 @@ export function ScheduleCalendar({
         onNavigate={onNavigate}
         view={view}
         onView={onViewChange}
-        views={['month', 'week', 'day']}
+        views={['month']}
+        components={{
+          toolbar: (props) => (
+            <CustomToolbar date={props.date as Date} onNavigate={props.onNavigate} />
+          ),
+        }}
         eventPropGetter={eventStyleGetter}
         onSelectEvent={handleSelectEvent}
         messages={messages}

@@ -234,8 +234,8 @@ export default function ParishionerDetailPage() {
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-gray-500">データ共有</dt>
-              <dd>{parishioner.isShared ? '共有中' : '非共有'}</dd>
+              <dt className="font-medium text-gray-500">他寺院との共有</dt>
+              <dd>{parishioner.isShared ? '共有する' : '共有しない'}</dd>
             </div>
             <div>
               <dt className="font-medium text-gray-500">備考</dt>
@@ -326,7 +326,7 @@ export default function ParishionerDetailPage() {
             {schedules.length === 0 ? (
               <p className="text-sm text-gray-400">今後1年間の予定はありません</p>
             ) : (
-              schedules.slice(0, 10).map((s) => (
+              schedules.slice(0, 5).map((s) => (
                 <div
                   key={s.id}
                   className="flex items-center justify-between rounded border px-3 py-2 text-sm"
@@ -375,7 +375,7 @@ export default function ParishionerDetailPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {offerings.slice(0, 10).map((o) => (
+                  {offerings.slice(0, 5).map((o) => (
                     <tr key={o.id} className="border-b">
                       <td className="px-3 py-2">{formatDate(o.offeringDate)}</td>
                       <td className="px-3 py-2 text-gray-600">{o.offeringType.name}</td>
@@ -398,7 +398,7 @@ export default function ParishionerDetailPage() {
                   ))}
                 </tbody>
               </table>
-              {offerings.length > 10 && (
+              {offerings.length > 5 && (
                 <Link
                   href={`/offering?parishionerId=${id}`}
                   className="mt-2 block text-sm text-blue-600 hover:underline"

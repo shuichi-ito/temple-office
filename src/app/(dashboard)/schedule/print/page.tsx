@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDateWithOptions, toDateInputString } from '@/lib/date-utils';
@@ -173,15 +174,25 @@ function SchedulePrintContent() {
                           onChange={() => toggleSelect(s.id)}
                         />
                       </td>
-                      <td className="px-4 py-3">{formatDate(s.scheduledDate)}</td>
+                      <td className="px-4 py-3">
+                        <Link href={`/schedule/${s.id}`} className="text-blue-600 hover:underline">
+                          {formatDate(s.scheduledDate)}
+                        </Link>
+                      </td>
                       <td className="px-4 py-3">{s.label}</td>
                       <td className="px-4 py-3">
-                        {s.parishioner
-                          ? `${s.parishioner.familyName}${s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}`
-                          : '—'}
+                        {s.parishioner ? (
+                          <Link href={`/parishioner/${s.parishioner.id}`} className="text-blue-600 hover:underline">
+                            {s.parishioner.familyName}{s.parishioner.givenName ? ` ${s.parishioner.givenName}` : ''}
+                          </Link>
+                        ) : '—'}
                       </td>
                       <td className="px-4 py-3 text-gray-600">
-                        {s.deceased ? s.deceased.secularName : '—'}
+                        {s.deceased && s.parishioner ? (
+                          <Link href={`/parishioner/${s.parishioner.id}/deceased/${s.deceased.id}`} className="text-blue-600 hover:underline">
+                            {s.deceased.secularName}
+                          </Link>
+                        ) : s.deceased ? s.deceased.secularName : '—'}
                       </td>
                       <td className="px-4 py-3">
                         {s.isCompleted ? (

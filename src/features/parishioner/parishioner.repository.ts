@@ -6,7 +6,7 @@ import type { ParishionerSearchParams } from './parishioner.types';
  * 門徒一覧取得
  * - 自寺院の門徒 + isShared=true の門徒を取得
  * - 名前検索: ひらがな→kanaフィールド / 漢字→nameフィールド で部分一致
- * - 五十音順（familyNameKana）でソート
+ * - 五十音順（familyNameKana → givenNameKana）でソート
  */
 export async function findParishioners(params: ParishionerSearchParams) {
   // templeId一致 または isShared=true
@@ -41,7 +41,7 @@ export async function findParishioners(params: ParishionerSearchParams) {
     where: {
       AND: [templeCondition, ...(searchCondition ? [searchCondition] : [])],
     },
-    orderBy: { familyNameKana: 'asc' },
+    orderBy: [{ familyNameKana: 'asc' }, { givenNameKana: 'asc' }],
   });
 }
 

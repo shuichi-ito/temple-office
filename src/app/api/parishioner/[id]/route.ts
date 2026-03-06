@@ -63,8 +63,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
 
     const body = await request.json();
-    // スケジュール再生成オプション・楽観的ロック用 updatedAt・月参り開始日を分離
-    const { rescheduleFrom, monthlyVisitStartDate, updatedAt: clientUpdatedAt, ...updateData } = body;
+    // スケジュール再生成オプション・楽観的ロック用 updatedAt・月参り開始/終了日を分離
+    const { rescheduleFrom, monthlyVisitStartDate, monthlyVisitEndDate, updatedAt: clientUpdatedAt, ...updateData } = body;
     const validation = validateBody(updateData, updateParishionerSchema);
     if (!validation.ok) return validation.response;
 
@@ -115,10 +115,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         }
       } else if (wasEnabled && !isNowEnabled) {
         // ON → OFF: 既存テンプレートを終了
+        // monthlyVisitEndDate が指定されていればその日付を、なければ今日を使用
         const existingTemplate = await findMonthlyTemplateByParishionerId(id);
         if (existingTemplate) {
+          const effectiveUntil = monthlyVisitEndDate
+            ? new Date(monthlyVisitEndDate)
+            : getJSTTodayStart();
           await updateScheduleTemplate(existingTemplate.id, {
-            effectiveUntil: getJSTTodayStart(),
+            effectiveUntil,
             updatedBy: session.user.id,
           });
         }

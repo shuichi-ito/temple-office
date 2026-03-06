@@ -33,6 +33,7 @@ export default function ParishionerEditPage() {
 
   // 月忌日変更確認ダイアログ
   const [showVisitOffConfirm, setShowVisitOffConfirm] = useState(false);
+  const [visitEndDate, setVisitEndDate] = useState('');
   const [showVisitOnConfirm, setShowVisitOnConfirm] = useState(false);
   const [visitStartDate, setVisitStartDate] = useState('');
   const [showRescheduleDialog, setShowRescheduleDialog] = useState(false);
@@ -151,6 +152,7 @@ export default function ParishionerEditPage() {
     data: CreateParishionerFormData,
     rescheduleFromDate?: string,
     monthlyVisitStartDate?: string,
+    monthlyVisitEndDate?: string,
   ) {
     setIsSubmitting(true);
 
@@ -178,6 +180,11 @@ export default function ParishionerEditPage() {
       payload.monthlyVisitStartDate = monthlyVisitStartDate;
     }
 
+    // 月参りON→OFF時の終了日を送信
+    if (monthlyVisitEndDate) {
+      payload.monthlyVisitEndDate = monthlyVisitEndDate;
+    }
+
     try {
       const res = await fetch(`/api/parishioner/${id}`, {
         method: 'PATCH',
@@ -201,9 +208,10 @@ export default function ParishionerEditPage() {
   }
 
   const onSubmit = async (data: CreateParishionerFormData) => {
-    // 月参りOFFの場合は確認ダイアログを表示
-    if (!data.monthlyVisitEnabled) {
+    // 月参りON→OFFの場合は終了日指定ダイアログを表示
+    if (originalVisitEnabledRef.current && !data.monthlyVisitEnabled) {
       pendingSubmitData.current = data;
+      setVisitEndDate(toDateInputString());
       setShowVisitOffConfirm(true);
       return;
     }
@@ -513,30 +521,39 @@ export default function ParishionerEditPage() {
       {showVisitOffConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-lg">
-            <h2 className="text-lg font-bold">月参りが無効です</h2>
+            <h2 className="text-lg font-bold">月参りの無効化</h2>
             <p className="mt-2 text-sm text-gray-600">
-              月参りが無効の状態で更新すると、この門徒の月参りスケジュールが生成されません。本当によろしいですか？
+              月参りを無効にします。スケジュールの終了日を指定してください。指定日以降のスケジュールが生成されなくなります。
             </p>
+            <div className="mt-3">
+              <label className="block text-sm font-medium text-gray-700">終了日</label>
+              <input
+                type="date"
+                value={visitEndDate}
+                onChange={(e) => setVisitEndDate(e.target.value)}
+                className="mt-1 w-full rounded border px-3 py-2"
+              />
+            </div>
             <div className="mt-4 flex gap-3">
               <button
                 type="button"
                 onClick={() => setShowVisitOffConfirm(false)}
                 className="flex-1 rounded border px-3 py-2 text-sm hover:bg-gray-100"
               >
-                戻る
+                キャンセル
               </button>
               <button
                 type="button"
                 onClick={async () => {
                   setShowVisitOffConfirm(false);
-                  if (pendingSubmitData.current) {
-                    await submitToApi(pendingSubmitData.current);
+                  if (pendingSubmitData.current && visitEndDate) {
+                    await submitToApi(pendingSubmitData.current, undefined, undefined, visitEndDate);
                   }
                 }}
-                disabled={isSubmitting}
+                disabled={isSubmitting || !visitEndDate}
                 className="flex-1 rounded bg-orange-600 px-3 py-2 text-sm text-white hover:bg-orange-700 disabled:opacity-50"
               >
-                {isSubmitting ? '更新中...' : '無効のまま更新'}
+                {isSubmitting ? '更新中...' : '無効にして更新'}
               </button>
             </div>
           </div>

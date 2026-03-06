@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { ROLE_LABELS, ROLE_BADGE_STYLES, type Role } from '@/lib/role';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
@@ -18,10 +19,12 @@ type User = {
   lastLoginAt: string | null;
 };
 
-// ユーザー一覧画面（PRD 4.10.1, 5.2.11）
-export default function UserListPage() {
+// ユーザー一覧の実装（useSearchParams を使うため Suspense で囲む必要がある）
+function UserListContent() {
+  const searchParams = useSearchParams();
+
   const [users, setUsers] = useState<User[]>([]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -46,9 +49,20 @@ export default function UserListPage() {
     }
   };
 
+  // 初期表示: URLにsearchパラメータがあればその値で検索
+  const initialSearch = searchParams.get('search');
   useEffect(() => {
-    fetchUsers();
+    fetchUsers(initialSearch || undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // フィルタ状態をURLに同期（ブラウザバック時の復元用）
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    const qs = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? '?' + qs : ''));
+  }, [search]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -172,5 +186,15 @@ export default function UserListPage() {
         )}
       </div>
     </>
+  );
+}
+
+// ユーザー一覧画面（PRD 4.10.1, 5.2.11）
+// useSearchParams を使うため Suspense でラップ（CLAUDE.md: Vercelビルド時の注意）
+export default function UserListPage() {
+  return (
+    <Suspense fallback={<p className="mt-6 text-gray-500">読み込み中...</p>}>
+      <UserListContent />
+    </Suspense>
   );
 }

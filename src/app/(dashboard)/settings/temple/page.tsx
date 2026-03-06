@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
@@ -16,10 +17,12 @@ type Temple = {
   fiscalYearStartMonth: number;
 };
 
-// 寺院一覧画面（PRD 4.2.1）
-export default function TempleListPage() {
+// 寺院一覧の実装（useSearchParams を使うため Suspense で囲む必要がある）
+function TempleListContent() {
+  const searchParams = useSearchParams();
+
   const [temples, setTemples] = useState<Temple[]>([]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -44,9 +47,20 @@ export default function TempleListPage() {
     }
   };
 
+  // 初期表示: URLにsearchパラメータがあればその値で検索
+  const initialSearch = searchParams.get('search');
   useEffect(() => {
-    fetchTemples();
+    fetchTemples(initialSearch || undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // フィルタ状態をURLに同期（ブラウザバック時の復元用）
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    const qs = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? '?' + qs : ''));
+  }, [search]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -167,5 +181,15 @@ export default function TempleListPage() {
         )}
       </div>
     </>
+  );
+}
+
+// 寺院一覧画面（PRD 4.2.1）
+// useSearchParams を使うため Suspense でラップ（CLAUDE.md: Vercelビルド時の注意）
+export default function TempleListPage() {
+  return (
+    <Suspense fallback={<p className="mt-6 text-gray-500">読み込み中...</p>}>
+      <TempleListContent />
+    </Suspense>
   );
 }

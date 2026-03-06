@@ -40,21 +40,18 @@ function formatAmount(amount: number | null) {
 function OfferingListContent() {
   const searchParams = useSearchParams();
 
-  // URLパラメータから初期値を決定
-  const initialParishionerId = searchParams.get('parishionerId') ?? '';
-
   const [offerings, setOfferings] = useState<OfferingItem[]>([]);
   const [offeringTypes, setOfferingTypes] = useState<OfferingType[]>([]);
   const [parishioners, setParishioners] = useState<ParishionerOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // フィルタ
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
-  const [typeFilter, setTypeFilter] = useState('');
-  const [collectedFilter, setCollectedFilter] = useState('');
-  const [parishionerId, setParishionerId] = useState(initialParishionerId);
+  // フィルタ（URLから復元）
+  const [from, setFrom] = useState(() => searchParams.get('from') ?? '');
+  const [to, setTo] = useState(() => searchParams.get('to') ?? '');
+  const [typeFilter, setTypeFilter] = useState(() => searchParams.get('offeringTypeId') ?? '');
+  const [collectedFilter, setCollectedFilter] = useState(() => searchParams.get('isCollected') ?? '');
+  const [parishionerId, setParishionerId] = useState(() => searchParams.get('parishionerId') ?? '');
 
   const fetchOfferings = useCallback(async () => {
     setLoading(true);
@@ -85,6 +82,18 @@ function OfferingListContent() {
   useEffect(() => {
     fetchOfferings();
   }, [fetchOfferings]);
+
+  // フィルタ状態をURLに同期（ブラウザバック時の復元用）
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (typeFilter) params.set('offeringTypeId', typeFilter);
+    if (collectedFilter) params.set('isCollected', collectedFilter);
+    if (parishionerId) params.set('parishionerId', parishionerId);
+    const search = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (search ? '?' + search : ''));
+  }, [from, to, typeFilter, collectedFilter, parishionerId]);
 
   useEffect(() => {
     fetch('/api/offering-type')

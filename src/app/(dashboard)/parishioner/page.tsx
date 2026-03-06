@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect, Fragment } from 'react';
+import { useState, useEffect, Fragment, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
@@ -115,14 +116,22 @@ function SortIcon({ sortOrder }: { sortOrder: 'asc' | 'desc' | null }) {
   );
 }
 
-// 門徒一覧画面（PRD 4.3.1, 5.2.4）
-export default function ParishionerListPage() {
+// 門徒一覧の実装（useSearchParams を使うため Suspense で囲む必要がある）
+function ParishionerListContent() {
+  const searchParams = useSearchParams();
+
   const [parishioners, setParishioners] = useState<Parishioner[]>([]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [filterDay, setFilterDay] = useState<number | ''>('');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | null>(null);
+  const [filterDay, setFilterDay] = useState<number | ''>(() => {
+    const param = searchParams.get('filterDay');
+    return param ? Number(param) : '';
+  });
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | null>(() => {
+    const param = searchParams.get('sortOrder');
+    return param === 'asc' || param === 'desc' ? param : null;
+  });
 
   const fetchParishioners = async (searchQuery?: string) => {
     setLoading(true);
@@ -145,9 +154,22 @@ export default function ParishionerListPage() {
     }
   };
 
+  // 初期表示: URLにsearchパラメータがあればその値で検索
+  const initialSearch = searchParams.get('search');
   useEffect(() => {
-    fetchParishioners();
+    fetchParishioners(initialSearch || undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // フィルタ状態をURLに同期（ブラウザバック時の復元用）
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (filterDay !== '') params.set('filterDay', String(filterDay));
+    if (sortOrder) params.set('sortOrder', sortOrder);
+    const qs = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? '?' + qs : ''));
+  }, [search, filterDay, sortOrder]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -325,5 +347,15 @@ export default function ParishionerListPage() {
         )}
       </div>
     </>
+  );
+}
+
+// 門徒一覧画面（PRD 4.3.1, 5.2.4）
+// useSearchParams を使うため Suspense でラップ（CLAUDE.md: Vercelビルド時の注意）
+export default function ParishionerListPage() {
+  return (
+    <Suspense fallback={<p className="mt-6 text-gray-500">読み込み中...</p>}>
+      <ParishionerListContent />
+    </Suspense>
   );
 }

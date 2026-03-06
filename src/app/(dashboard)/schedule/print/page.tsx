@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Breadcrumb } from '@/components/Breadcrumb';
@@ -47,8 +47,12 @@ function SchedulePrintContent() {
     return toDateInputString(fourMonthsLater);
   });
 
-  // 選択状態
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  // 選択状態（URLから復元）
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => {
+    const param = searchParams.get('selected');
+    return param ? new Set(param.split(',').filter(Boolean)) : new Set();
+  });
+  const isInitialMount = useRef(true);
 
   const fetchSchedules = useCallback(async () => {
     if (!fromDate || !toDate) return;
@@ -79,8 +83,23 @@ function SchedulePrintContent() {
 
   useEffect(() => {
     fetchSchedules();
-    setSelectedIds(new Set());
+    // 初回マウント時はURLから復元したselectedIdsを維持
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+    } else {
+      setSelectedIds(new Set());
+    }
   }, [fetchSchedules]);
+
+  // フィルタ・選択状態をURLに同期（ブラウザバック時の復元用）
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (fromDate) params.set('from', fromDate);
+    if (toDate) params.set('to', toDate);
+    if (selectedIds.size > 0) params.set('selected', Array.from(selectedIds).join(','));
+    const search = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (search ? '?' + search : ''));
+  }, [fromDate, toDate, selectedIds]);
 
   function toggleSelect(id: string) {
     setSelectedIds((prev) => {

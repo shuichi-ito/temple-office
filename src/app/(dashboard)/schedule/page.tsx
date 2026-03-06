@@ -85,27 +85,45 @@ function ScheduleListContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // 表示モード: リスト / カレンダー
-  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
-  const [calendarView, setCalendarView] = useState<View>('month');
+  // 表示モード: リスト / カレンダー（URLから復元）
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>(() => {
+    const param = searchParams.get('viewMode');
+    return param === 'calendar' ? 'calendar' : 'list';
+  });
+  const [calendarView, setCalendarView] = useState<View>(() => {
+    const param = searchParams.get('calendarView');
+    return (param === 'week' || param === 'day' || param === 'agenda') ? param : 'month';
+  });
 
   // カレンダー用の月（カレンダー表示時のナビゲーションに使用）
-  const [currentDate, setCurrentDate] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
+  const [currentDate, setCurrentDate] = useState(() => {
+    const param = searchParams.get('currentDate');
+    if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)) return new Date(param + 'T00:00:00');
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
 
-  // 期間フィルタ（門徒指定あり: 今日〜10年後年末 / なし: 今日〜来月末）
-  const [fromDate, setFromDate] = useState(() => toDateString(now));
+  // 期間フィルタ（URLから復元。デフォルト: 門徒指定あり: 今日〜10年後年末 / なし: 今日〜来月末）
+  const [fromDate, setFromDate] = useState(() =>
+    searchParams.get('from') ?? toDateString(now)
+  );
   const [toDate, setToDate] = useState(() =>
-    initialParishionerId ? getTenYearsEnd(now) : getNextMonthEnd(now)
+    searchParams.get('to') ?? (initialParishionerId ? getTenYearsEnd(now) : getNextMonthEnd(now))
   );
 
   // 門徒フィルタ
   const [parishionerId, setParishionerId] = useState(initialParishionerId);
   const [parishioners, setParishioners] = useState<ParishionerOption[]>([]);
 
-  // その他フィルタ
-  const [scheduleType, setScheduleType] = useState('');
-  const [showCompleted, setShowCompleted] = useState(true);
-  const [showCancelled, setShowCancelled] = useState(false);
+  // その他フィルタ（URLから復元）
+  const [scheduleType, setScheduleType] = useState(() =>
+    searchParams.get('scheduleType') ?? ''
+  );
+  const [showCompleted, setShowCompleted] = useState(() =>
+    searchParams.get('showCompleted') !== 'false'
+  );
+  const [showCancelled, setShowCancelled] = useState(() =>
+    searchParams.get('showCancelled') === 'true'
+  );
 
   // 門徒一覧を取得（セレクトボックス用）
   useEffect(() => {
@@ -145,6 +163,24 @@ function ScheduleListContent() {
   useEffect(() => {
     fetchSchedules();
   }, [fetchSchedules]);
+
+  // フィルタ状態をURLに同期（ブラウザバック時の復元用）
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (fromDate) params.set('from', fromDate);
+    if (toDate) params.set('to', toDate);
+    if (parishionerId) params.set('parishionerId', parishionerId);
+    if (scheduleType) params.set('scheduleType', scheduleType);
+    if (!showCompleted) params.set('showCompleted', 'false');
+    if (showCancelled) params.set('showCancelled', 'true');
+    if (viewMode === 'calendar') {
+      params.set('viewMode', 'calendar');
+      params.set('calendarView', calendarView);
+      params.set('currentDate', toDateString(currentDate));
+    }
+    const search = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (search ? '?' + search : ''));
+  }, [fromDate, toDate, parishionerId, scheduleType, showCompleted, showCancelled, viewMode, calendarView, currentDate]);
 
   // カレンダーのナビゲーション連動（カレンダー操作時は期間も当月に合わせる）
   const handleCalendarNavigate = useCallback((date: Date) => {

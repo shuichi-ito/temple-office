@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 
@@ -48,14 +49,35 @@ function formatMonth(month: string) {
   return `${y}年${Number(m)}月`;
 }
 
-// お布施集計ページ（PRD 4.6.5, 5.2.10）
-export default function OfferingStatsPage() {
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+// お布施集計の実装（useSearchParams を使うため Suspense で囲む必要がある）
+function OfferingStatsContent() {
+  const searchParams = useSearchParams();
+
+  const [from, setFrom] = useState(() => searchParams.get('from') ?? '');
+  const [to, setTo] = useState(() => searchParams.get('to') ?? '');
   const [stats, setStats] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState<TabKey>('byType');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+    const param = searchParams.get('tab');
+    return param === 'byMonth' || param === 'byParishioner' ? param : 'byType';
+  });
+
+  // URLにfrom/toがあれば初期表示時に自動集計
+  useEffect(() => {
+    if (from && to) handleSearch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // フィルタ状態をURLに同期（ブラウザバック時の復元用）
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (activeTab !== 'byType') params.set('tab', activeTab);
+    const qs = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? '?' + qs : ''));
+  }, [from, to, activeTab]);
 
   async function handleSearch() {
     if (!from || !to) {
@@ -298,5 +320,15 @@ export default function OfferingStatsPage() {
         )}
       </div>
     </>
+  );
+}
+
+// お布施集計画面（PRD 4.6.5, 5.2.10）
+// useSearchParams を使うため Suspense でラップ（CLAUDE.md: Vercelビルド時の注意）
+export default function OfferingStatsPage() {
+  return (
+    <Suspense fallback={<p className="mt-6 text-gray-500">読み込み中...</p>}>
+      <OfferingStatsContent />
+    </Suspense>
   );
 }

@@ -102,6 +102,7 @@ export async function findScheduleById(id: string) {
           givenName: true,
           address: true,
           phoneNumber: true,
+          postalCode: true,
         },
       },
       deceased: {
@@ -220,6 +221,7 @@ export async function findScheduleTemplateById(id: string) {
           givenName: true,
           address: true,
           phoneNumber: true,
+          postalCode: true,
         },
       },
     },

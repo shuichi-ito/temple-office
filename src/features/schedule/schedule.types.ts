@@ -137,6 +137,7 @@ export type ScheduleDetail = {
     givenName: string | null;
     address: string;
     phoneNumber: string | null;
+    postalCode: string | null;
   } | null;
   deceased: {
     id: string;

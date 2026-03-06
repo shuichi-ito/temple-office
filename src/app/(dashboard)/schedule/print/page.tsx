@@ -25,7 +25,7 @@ type ScheduleDetail = {
   label: string;
   parishioner: {
     id: string; familyName: string; givenName: string | null;
-    address: string; phoneNumber: string | null;
+    address: string; phoneNumber: string | null; postalCode: string | null;
   } | null;
   deceased: {
     id: string; secularName: string; buddhistName: string;
@@ -42,6 +42,7 @@ type TempleInfo = {
 type PostcardData = {
   parishionerName: string;
   parishionerAddress: string;
+  parishionerPostalCode: string | null;
   deceasedBuddhistName: string;
   nenkaLabel: string;
   scheduledDate: string;
@@ -160,6 +161,7 @@ export default function SchedulePrintPage() {
         .map((d) => ({
           parishionerName: `${d.parishioner!.familyName}${d.parishioner!.givenName ? ` ${d.parishioner!.givenName}` : ''}`,
           parishionerAddress: d.parishioner!.address,
+          parishionerPostalCode: d.parishioner!.postalCode,
           deceasedBuddhistName: d.deceased!.buddhistName,
           nenkaLabel: d.label,
           scheduledDate: d.scheduledDate,

@@ -579,6 +579,7 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
             givenName: template.parishioner.givenName,
             address: template.parishioner.address,
             phoneNumber: template.parishioner.phoneNumber,
+            postalCode: template.parishioner.postalCode,
           }
         : null,
       deceased: null,
@@ -615,6 +616,7 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
           givenName: schedule.parishioner.givenName,
           address: schedule.parishioner.address,
           phoneNumber: schedule.parishioner.phoneNumber,
+          postalCode: schedule.parishioner.postalCode,
         }
       : null,
     deceased: schedule.deceased

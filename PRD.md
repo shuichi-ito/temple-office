@@ -1325,12 +1325,14 @@ model PasswordResetToken {
 - 通信面・宛名面ともに **縦書き**（`writing-mode: vertical-rl`）で表示
 - 日付・年回は漢数字で表示（例: 二〇二六年三月十五日、三回忌）。予定時刻（`scheduledTime`）が設定済みの場合は日時として表示（例: 二〇二六年三月十五日　十四時三十分）
 - 宛名面:
-  - 門徒の住所（`Parishioner.address`）— 縦書き右側
-  - 門徒名（`Parishioner.familyName` + `Parishioner.givenName`）＋「様」— 縦書き中央
+  - 郵便番号（`Parishioner.postalCode`）— 右上に横書き・日本郵便ハガキ規格準拠の位置に7桁個別配置（未入力時は非表示）
+  - 門徒の住所（`Parishioner.address`）— 縦書き右側（14pt）
+  - 門徒名（`Parishioner.familyName` + `Parishioner.givenName`）＋「様」— 縦書き左右中央（24pt太字、letter-spacing: 0.7em）
   - 差出人は記載しない（寺院情報は通信面に含まれるため省略）
-- 通信面（全体縦書き）:
-  - タイトル「法要のご案内」
-  - 案内文→「記」→法名・年回・日時→「合掌」の順に右から左へ配置
+- 通信面（全体縦書き・浄土真宗の年忌法要案内文に準拠）:
+  - タイトル「年忌法要のご案内」
+  - 案内文（拝啓〜）→「記」→法名・法要・日時→寺院名・電話番号の順に右から左へ配置
+  - 電話番号は `text-orientation: upright` で縦向き表示
 
 **実装方法**:
 - **HTML/CSS + ブラウザ印刷**を採用

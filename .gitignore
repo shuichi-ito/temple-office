@@ -46,7 +46,8 @@ next-env.d.ts
 /src/generated/prisma
 
 # Claude Code
-.claude/
+.claude/*
+!.claude/settings.json
 
 # IDE / Editor
 .vscode/*

@@ -18,6 +18,7 @@ const ROUTE_LABELS: Record<string, string> = {
   '/schedule': 'スケジュール一覧',
   '/schedule/[id]': 'スケジュール詳細',
   '/schedule/print': 'ハガキ印刷',
+  '/schedule/print/preview': '印刷プレビュー',
   '/offering': 'お布施記録一覧',
   '/offering/new': '新規登録',
   '/offering/[id]': 'お布施記録詳細',

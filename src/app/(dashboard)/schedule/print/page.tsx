@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { PostcardTemplate } from '@/components/PostcardTemplate';
+import { useRouter } from 'next/navigation';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDateWithOptions, toDateInputString } from '@/lib/date-utils';
@@ -18,40 +18,6 @@ type ScheduleItem = {
   deceased: { id: string; secularName: string; buddhistName: string } | null;
 };
 
-type ScheduleDetail = {
-  id: string;
-  scheduledDate: string;
-  scheduledTime: string | null;
-  label: string;
-  parishioner: {
-    id: string; familyName: string; givenName: string | null;
-    address: string; phoneNumber: string | null; postalCode: string | null;
-  } | null;
-  deceased: {
-    id: string; secularName: string; buddhistName: string;
-  } | null;
-};
-
-type TempleInfo = {
-  name: string;
-  address: string | null;
-  postalCode: string | null;
-  phoneNumber: string | null;
-};
-
-type PostcardData = {
-  parishionerName: string;
-  parishionerAddress: string;
-  parishionerPostalCode: string | null;
-  deceasedBuddhistName: string;
-  nenkaLabel: string;
-  scheduledDate: string;
-  scheduledTime?: string | null;
-  templeName: string;
-  templeAddress: string;
-  templePhone: string;
-};
-
 function formatDate(dateStr: string) {
   return formatDateWithOptions(dateStr, {
     year: 'numeric', month: 'long', day: 'numeric',
@@ -60,6 +26,7 @@ function formatDate(dateStr: string) {
 
 // 法要案内ハガキ印刷ページ（PRD 4.8）
 export default function SchedulePrintPage() {
+  const router = useRouter();
   const [schedules, setSchedules] = useState<ScheduleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -77,11 +44,6 @@ export default function SchedulePrintPage() {
 
   // 選択状態
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-
-  // プレビュー
-  const [previewMode, setPreviewMode] = useState(false);
-  const [postcards, setPostcards] = useState<PostcardData[]>([]);
-  const [preparing, setPreparing] = useState(false);
 
   const fetchSchedules = useCallback(async () => {
     if (!fromDate || !toDate) return;
@@ -113,7 +75,6 @@ export default function SchedulePrintPage() {
   useEffect(() => {
     fetchSchedules();
     setSelectedIds(new Set());
-    setPreviewMode(false);
   }, [fetchSchedules]);
 
   function toggleSelect(id: string) {
@@ -133,98 +94,11 @@ export default function SchedulePrintPage() {
     }
   }
 
-  // プレビュー用データ取得
-  async function handlePreview() {
+  // プレビューページへ遷移
+  function handlePreview() {
     if (selectedIds.size === 0) return;
-    setPreparing(true);
-    setError('');
-
-    try {
-      // 寺院情報取得
-      const templeRes = await fetch('/api/temple/me');
-      if (!templeRes.ok) throw new Error('寺院情報の取得に失敗しました');
-      const templeData = await templeRes.json();
-      const temple: TempleInfo = templeData.temple;
-
-      // 選択されたスケジュールの詳細を取得
-      const details: ScheduleDetail[] = [];
-      for (const id of selectedIds) {
-        const res = await fetch(`/api/schedule/${id}`);
-        if (!res.ok) throw new Error('スケジュール詳細の取得に失敗しました');
-        const data = await res.json();
-        details.push(data.schedule);
-      }
-
-      // ハガキデータを構築
-      const cards: PostcardData[] = details
-        .filter((d) => d.parishioner && d.deceased)
-        .map((d) => ({
-          parishionerName: `${d.parishioner!.familyName}${d.parishioner!.givenName ? ` ${d.parishioner!.givenName}` : ''}`,
-          parishionerAddress: d.parishioner!.address,
-          parishionerPostalCode: d.parishioner!.postalCode,
-          deceasedBuddhistName: d.deceased!.buddhistName,
-          nenkaLabel: d.label,
-          scheduledDate: d.scheduledDate,
-          scheduledTime: d.scheduledTime,
-          templeName: temple.name,
-          templeAddress: temple.address ?? '',
-          templePhone: temple.phoneNumber ?? '',
-        }));
-
-      if (cards.length === 0) {
-        setError('印刷可能なスケジュールがありません（門徒・故人情報が必要です）');
-        return;
-      }
-
-      setPostcards(cards);
-      setPreviewMode(true);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : '通信エラー');
-    } finally {
-      setPreparing(false);
-    }
-  }
-
-  function handlePrint() {
-    // スマートフォン判定（User-Agent）
-    if (/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)) {
-      alert('スマートフォンでは印刷できません。パソコンからご利用ください。');
-      return;
-    }
-    window.print();
-  }
-
-
-  // プレビューモード
-  if (previewMode) {
-    return (
-      <>
-        <div className="no-print">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">印刷プレビュー</h1>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setPreviewMode(false)}
-                className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
-              >
-                戻る
-              </button>
-              <button
-                onClick={handlePrint}
-                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-              >
-                印刷する
-              </button>
-            </div>
-          </div>
-          <p className="mt-2 text-sm text-gray-600">
-            {postcards.length}枚のハガキ（通信面＋宛名面）。印刷時は用紙サイズを「ハガキ（100mm × 148mm）」に設定してください。
-          </p>
-        </div>
-
-        <PostcardTemplate postcards={postcards} />
-      </>
-    );
+    const ids = Array.from(selectedIds).join(',');
+    router.push(`/schedule/print/preview?ids=${ids}`);
   }
 
   // 選択モード
@@ -321,10 +195,10 @@ export default function SchedulePrintPage() {
             <div className="flex items-center gap-3 p-4">
               <button
                 onClick={handlePreview}
-                disabled={selectedIds.size === 0 || preparing}
+                disabled={selectedIds.size === 0}
                 className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
               >
-                {preparing ? '準備中...' : `印刷プレビュー（${selectedIds.size}件）`}
+                印刷プレビュー（{selectedIds.size}件）
               </button>
               <span className="text-sm text-gray-500">
                 {selectedIds.size}件選択中

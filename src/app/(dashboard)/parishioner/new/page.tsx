@@ -9,7 +9,7 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
 import { useToast } from '@/components/Toast';
-import { lookupAddress } from '@/lib/postal-code';
+import { lookupAddress, validatePostalCode } from '@/lib/postal-code';
 
 // 門徒登録画面（PRD 4.3.2）
 export default function ParishionerNewPage() {
@@ -25,6 +25,8 @@ export default function ParishionerNewPage() {
     handleSubmit,
     setValue,
     watch,
+    setError,
+    setFocus,
     formState: { errors },
   } = useForm<CreateParishionerFormData>({
     resolver: zodResolver(createParishionerSchema),
@@ -74,9 +76,29 @@ export default function ParishionerNewPage() {
     }
   };
 
+  /** 郵便番号の存在チェック（入力されている場合のみ） */
+  async function checkPostalCode(postalCode?: string): Promise<boolean> {
+    if (!postalCode) return true; // 未入力はスキップ（任意フィールド）
+    const result = await validatePostalCode(postalCode);
+    if (result === null) return true; // API障害時はスキップ（登録を妨げない）
+    if (result === false) {
+      setError('postalCode', { message: '入力された郵便番号は存在しません' });
+      setFocus('postalCode');
+      return false;
+    }
+    return true;
+  }
+
   /** API 送信 */
   async function submitToApi(data: CreateParishionerFormData) {
     setIsSubmitting(true);
+
+    // 郵便番号の存在チェック
+    const postalCodeValid = await checkPostalCode(data.postalCode);
+    if (!postalCodeValid) {
+      setIsSubmitting(false);
+      return;
+    }
 
     const payload = {
       ...data,
@@ -201,6 +223,9 @@ export default function ParishionerNewPage() {
                   {isLookingUp ? '検索中...' : '住所検索'}
                 </button>
               </div>
+              {errors.postalCode && (
+                <p className="mt-1 text-sm text-red-500">{errors.postalCode.message}</p>
+              )}
             </div>
 
             <div>

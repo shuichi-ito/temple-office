@@ -19,7 +19,11 @@ export const createParishionerSchema = z.object({
     .regex(hiraganaRegex, 'ふりがなはひらがなで入力してください')
     .optional()
     .or(z.literal('')),
-  postalCode: z.string().trim().optional(),
+  postalCode: z
+    .string()
+    .trim()
+    .regex(/^(\d{3}-?\d{4})?$/, '郵便番号は「123-4567」または「1234567」の形式で入力してください')
+    .optional(),
   address: z.string().trim().min(1, '住所を入力してください'),
   phoneNumber: z.string().trim().optional(),
   successorName: z.string().trim().optional(),

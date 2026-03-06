@@ -10,7 +10,7 @@ import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { toDateInputString } from '@/lib/date-utils';
 import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
 import { useToast } from '@/components/Toast';
-import { lookupAddress } from '@/lib/postal-code';
+import { lookupAddress, validatePostalCode } from '@/lib/postal-code';
 
 // 門徒編集画面（PRD 4.3.3）
 // 月忌日変更時は「指定日以降すべて変更」or「今回のみ変更」を選択可能
@@ -41,6 +41,8 @@ export default function ParishionerEditPage() {
     setValue,
     watch,
     reset,
+    setError,
+    setFocus,
     formState: { errors },
   } = useForm<CreateParishionerFormData>({
     resolver: zodResolver(createParishionerSchema),
@@ -126,9 +128,29 @@ export default function ParishionerEditPage() {
     return newDay !== originalMemorialDayRef.current;
   }
 
+  /** 郵便番号の存在チェック（入力されている場合のみ） */
+  async function checkPostalCode(postalCode?: string): Promise<boolean> {
+    if (!postalCode) return true; // 未入力はスキップ（任意フィールド）
+    const result = await validatePostalCode(postalCode);
+    if (result === null) return true; // API障害時はスキップ（更新を妨げない）
+    if (result === false) {
+      setError('postalCode', { message: '入力された郵便番号は存在しません' });
+      setFocus('postalCode');
+      return false;
+    }
+    return true;
+  }
+
   /** API 呼び出し（月忌日変更時のスケジュール再生成オプション付き） */
   async function submitToApi(data: CreateParishionerFormData, rescheduleFromDate?: string) {
     setIsSubmitting(true);
+
+    // 郵便番号の存在チェック
+    const postalCodeValid = await checkPostalCode(data.postalCode);
+    if (!postalCodeValid) {
+      setIsSubmitting(false);
+      return;
+    }
 
     const payload: Record<string, unknown> = {
       ...data,
@@ -288,6 +310,9 @@ export default function ParishionerEditPage() {
                   {isLookingUp ? '検索中...' : '住所検索'}
                 </button>
               </div>
+              {errors.postalCode && (
+                <p className="mt-1 text-sm text-red-500">{errors.postalCode.message}</p>
+              )}
             </div>
 
             <div>

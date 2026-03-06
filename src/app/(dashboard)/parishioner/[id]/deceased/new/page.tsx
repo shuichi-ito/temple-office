@@ -33,7 +33,9 @@ export default function DeceasedNewPage() {
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [monthlyDayStatus, setMonthlyDayStatus] = useState<MonthlyDayStatus | null>(null);
   const [showMonthlyDayConfirm, setShowMonthlyDayConfirm] = useState(false);
+  const [showMonthlyVisitConfirm, setShowMonthlyVisitConfirm] = useState(false);
   const [pendingData, setPendingData] = useState<CreateDeceasedFormData | null>(null);
+  const [pendingEnableMonthlyVisit, setPendingEnableMonthlyVisit] = useState<boolean | null>(null);
 
   const {
     register,
@@ -125,14 +127,18 @@ export default function DeceasedNewPage() {
     }
   };
 
-  const submitDeceased = useCallback(async (data: CreateDeceasedFormData, updateMonthlyDay: boolean) => {
+  const submitDeceased = useCallback(async (
+    data: CreateDeceasedFormData,
+    updateMonthlyDay: boolean,
+    enableMonthlyVisit: boolean
+  ) => {
     setIsSubmitting(true);
 
     try {
       const res = await fetch(`/api/parishioner/${parishionerId}/deceased`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, updateMonthlyDay }),
+        body: JSON.stringify({ ...data, updateMonthlyDay, enableMonthlyVisit }),
       });
 
       if (!res.ok) {
@@ -151,7 +157,14 @@ export default function DeceasedNewPage() {
   }, [parishionerId, router]);
 
   const onSubmit = async (data: CreateDeceasedFormData) => {
-    // 2人目以降の故人で、既に月参り日が設定済みの場合 → 確認ダイアログ表示
+    // 月参りが無効の門徒 → 月参り有効化の確認ダイアログを表示
+    if (monthlyDayStatus?.monthlyVisitEnabled === false && data.deathDate) {
+      setPendingData(data);
+      setShowMonthlyVisitConfirm(true);
+      return;
+    }
+
+    // 2人目以降の故人で、既に月参り日が設定済みの場合 → 月参り日変更の確認ダイアログ表示
     if (
       monthlyDayStatus?.hasExistingDeceased &&
       monthlyDayStatus.currentMonthlyDay !== null &&
@@ -165,14 +178,42 @@ export default function DeceasedNewPage() {
       }
     }
 
-    await submitDeceased(data, false);
+    await submitDeceased(data, false, true);
   };
 
+  // 月参り有効化確認ダイアログのハンドラ
+  const handleMonthlyVisitConfirm = async (enable: boolean) => {
+    setShowMonthlyVisitConfirm(false);
+    if (!pendingData) return;
+
+    // 2人目以降で月忌日が設定済み・命日と異なる場合 → 月忌日変更確認ダイアログも表示
+    if (
+      monthlyDayStatus?.hasExistingDeceased &&
+      monthlyDayStatus.currentMonthlyDay !== null &&
+      pendingData.deathDate
+    ) {
+      const newDay = new Date(pendingData.deathDate).getDate();
+      if (newDay !== monthlyDayStatus.currentMonthlyDay) {
+        setPendingEnableMonthlyVisit(enable);
+        setShowMonthlyDayConfirm(true);
+        return;
+      }
+    }
+
+    await submitDeceased(pendingData, false, enable);
+    setPendingData(null);
+  };
+
+  // 月参り日変更確認ダイアログのハンドラ（2人目以降）
   const handleMonthlyDayConfirm = async (updateDay: boolean) => {
     setShowMonthlyDayConfirm(false);
     if (pendingData) {
-      await submitDeceased(pendingData, updateDay);
+      // 月参り有効化確認→月忌日確認の連続フローの場合はユーザーの選択を反映
+      const enableVisit =
+        pendingEnableMonthlyVisit !== null ? pendingEnableMonthlyVisit : true;
+      await submitDeceased(pendingData, updateDay, enableVisit);
       setPendingData(null);
+      setPendingEnableMonthlyVisit(null);
     }
   };
 
@@ -423,7 +464,7 @@ export default function DeceasedNewPage() {
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || showMonthlyDayConfirm}
+              disabled={isSubmitting || showMonthlyDayConfirm || showMonthlyVisitConfirm}
               className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {isSubmitting ? '登録中...' : '登録'}
@@ -431,6 +472,47 @@ export default function DeceasedNewPage() {
           </div>
         </form>
       </div>
+
+      {/* 月参り有効化確認モーダル（月参りが無効の門徒に故人登録する場合） */}
+      {showMonthlyVisitConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+            <p className="text-lg font-semibold text-gray-900">月参り設定の確認</p>
+            <p className="mt-2 text-sm text-gray-700">
+              現在この門徒の月参りは無効になっています。月参りを有効に変更しますか？
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMonthlyVisitConfirm(false);
+                  setPendingData(null);
+                }}
+                disabled={isSubmitting}
+                className="rounded border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMonthlyVisitConfirm(false)}
+                disabled={isSubmitting}
+                className="rounded border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
+              >
+                無効のまま登録
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMonthlyVisitConfirm(true)}
+                disabled={isSubmitting}
+                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                有効にして登録
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 月参り日変更確認モーダル（PRD 4.5.5: 2人目以降の故人） */}
       {showMonthlyDayConfirm && monthlyDayStatus && (
@@ -442,6 +524,18 @@ export default function DeceasedNewPage() {
               新しい故人の命日（{newDeathDay}日）に変更しますか？
             </p>
             <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMonthlyDayConfirm(false);
+                  setPendingData(null);
+                  setPendingEnableMonthlyVisit(null);
+                }}
+                disabled={isSubmitting}
+                className="rounded border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
+              >
+                キャンセル
+              </button>
               <button
                 type="button"
                 onClick={() => handleMonthlyDayConfirm(false)}

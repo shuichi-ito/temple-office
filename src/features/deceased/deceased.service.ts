@@ -52,6 +52,7 @@ export async function checkMonthlyDayStatus(parishionerId: string) {
  * 故人登録（PRD 4.4.2, 4.5.5）
  * - 門徒の最初の故人: monthlyMemorialDay を命日の日に自動設定 + スケジュール生成
  * - 2人目以降: updateMonthlyDay=true の場合のみ月参り日を変更
+ * - monthlyVisitEnabled が false の場合、enableMonthlyVisit=true の時のみ有効化する
  * - 七日法要・百箇日・年回のスケジュールを自動生成
  */
 export async function registerDeceased(
@@ -59,7 +60,8 @@ export async function registerDeceased(
   parishionerId: string,
   templeId: string,
   userId: string,
-  updateMonthlyDay?: boolean
+  updateMonthlyDay?: boolean,
+  enableMonthlyVisit?: boolean
 ) {
   const deathDate = new Date(input.deathDate);
 
@@ -108,10 +110,13 @@ export async function registerDeceased(
   if (existingDeceased.length === 1) {
     // 最初の故人 → 命日の日を月忌日に自動設定
     monthlyMemorialDay = newDay;
-    monthlyVisitEnabled = true;
+    // monthlyVisitEnabled: 既にONならそのまま、OFFの場合はユーザーが承認した場合のみONにする
+    if (parishioner.monthlyVisitEnabled || enableMonthlyVisit) {
+      monthlyVisitEnabled = true;
+    }
     await updateParishioner(parishionerId, {
       monthlyMemorialDay: newDay,
-      monthlyVisitEnabled: true,
+      ...(!parishioner.monthlyVisitEnabled && enableMonthlyVisit && { monthlyVisitEnabled: true }),
       updatedBy: userId,
     });
   } else if (updateMonthlyDay) {

@@ -267,6 +267,21 @@ export async function findMonthlyTemplateByParishionerId(parishionerId: string) 
   });
 }
 
+/**
+ * 門徒IDで有効な月参りテンプレートを全件取得（月参りOFF時の一括終了用）
+ * effectiveUntil が未設定のテンプレートを対象とする
+ */
+export async function findAllActiveMonthlyTemplatesByParishionerId(parishionerId: string) {
+  return prisma.scheduleTemplate.findMany({
+    where: {
+      parishionerId,
+      scheduleType: 'monthly',
+      effectiveUntil: null,
+      deletedAt: null,
+    },
+  });
+}
+
 /** 門徒IDで直近スケジュール取得（門徒詳細画面用） */
 export async function findSchedulesByParishionerId(
   parishionerId: string,

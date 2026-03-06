@@ -14,6 +14,7 @@ import {
 import { getJSTTodayStart } from '@/lib/date-utils';
 import {
   findMonthlyTemplateByParishionerId,
+  findAllActiveMonthlyTemplatesByParishionerId,
   createScheduleTemplate,
   updateScheduleTemplate,
 } from '@/features/schedule/schedule.repository';
@@ -114,14 +115,15 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
           });
         }
       } else if (wasEnabled && !isNowEnabled) {
-        // ON → OFF: 既存テンプレートを終了
-        // monthlyVisitEndDate が指定されていればその日付を、なければ今日を使用
-        const existingTemplate = await findMonthlyTemplateByParishionerId(id);
-        if (existingTemplate) {
-          const effectiveUntil = monthlyVisitEndDate
-            ? new Date(monthlyVisitEndDate)
-            : getJSTTodayStart();
-          await updateScheduleTemplate(existingTemplate.id, {
+        // ON → OFF: 有効な月参りテンプレートを全件終了
+        // findMonthlyTemplateByParishionerId は1件しか返さないため、
+        // ON/OFF繰り返しで残った古いテンプレートが漏れるバグがあった
+        const activeTemplates = await findAllActiveMonthlyTemplatesByParishionerId(id);
+        const effectiveUntil = monthlyVisitEndDate
+          ? new Date(monthlyVisitEndDate)
+          : getJSTTodayStart();
+        for (const tmpl of activeTemplates) {
+          await updateScheduleTemplate(tmpl.id, {
             effectiveUntil,
             updatedBy: session.user.id,
           });

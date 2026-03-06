@@ -51,7 +51,10 @@ export const offeringSearchSchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
   offeringTypeId: z.string().uuid().optional(),
-  isCollected: z.coerce.boolean().optional(),
+  isCollected: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
   parishionerId: z.string().uuid().optional(),
   fiscalYear: z.coerce.number().int().optional(),
 });

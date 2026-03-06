@@ -26,11 +26,15 @@ export default function ParishionerEditPage() {
 
   // 月忌日変更検出用: 初期ロード時の月忌日を保持
   const originalMemorialDayRef = useRef<number | null>(null);
+  // 月参り有効変更検出用: 初期ロード時の月参り有効を保持
+  const originalVisitEnabledRef = useRef<boolean>(false);
   // 楽観的ロック用: データ取得時の updatedAt を保持
   const updatedAtRef = useRef<string>('');
 
   // 月忌日変更確認ダイアログ
   const [showVisitOffConfirm, setShowVisitOffConfirm] = useState(false);
+  const [showVisitOnConfirm, setShowVisitOnConfirm] = useState(false);
+  const [visitStartDate, setVisitStartDate] = useState('');
   const [showRescheduleDialog, setShowRescheduleDialog] = useState(false);
   const [rescheduleFrom, setRescheduleFrom] = useState('');
   const pendingSubmitData = useRef<CreateParishionerFormData | null>(null);
@@ -58,6 +62,7 @@ export default function ParishionerEditPage() {
       .then((data) => {
         const p = data.parishioner;
         originalMemorialDayRef.current = p.monthlyMemorialDay;
+        originalVisitEnabledRef.current = p.monthlyVisitEnabled;
         updatedAtRef.current = p.updatedAt;
         reset({
           familyName: p.familyName,
@@ -142,7 +147,11 @@ export default function ParishionerEditPage() {
   }
 
   /** API 呼び出し（月忌日変更時のスケジュール再生成オプション付き） */
-  async function submitToApi(data: CreateParishionerFormData, rescheduleFromDate?: string) {
+  async function submitToApi(
+    data: CreateParishionerFormData,
+    rescheduleFromDate?: string,
+    monthlyVisitStartDate?: string,
+  ) {
     setIsSubmitting(true);
 
     // 郵便番号の存在チェック
@@ -162,6 +171,11 @@ export default function ParishionerEditPage() {
     // 「指定日以降すべて変更」の場合、運用開始日を送信
     if (rescheduleFromDate) {
       payload.rescheduleFrom = rescheduleFromDate;
+    }
+
+    // 月参りOFF→ON時の開始日を送信
+    if (monthlyVisitStartDate) {
+      payload.monthlyVisitStartDate = monthlyVisitStartDate;
     }
 
     try {
@@ -194,6 +208,14 @@ export default function ParishionerEditPage() {
       return;
     }
 
+    // 月参りOFF→ONの場合は開始日指定ダイアログを表示
+    if (!originalVisitEnabledRef.current && data.monthlyVisitEnabled) {
+      pendingSubmitData.current = data;
+      setVisitStartDate(toDateInputString());
+      setShowVisitOnConfirm(true);
+      return;
+    }
+
     // 月忌日が変更され、かつ月参りが有効な場合 → 確認ダイアログ表示
     if (isMemorialDayChanged(data) && data.monthlyMemorialDay) {
       pendingSubmitData.current = data;
@@ -203,6 +225,14 @@ export default function ParishionerEditPage() {
     }
 
     await submitToApi(data);
+  };
+
+  /** ダイアログ: 月参りOFF→ON — 開始日を指定して有効化 */
+  const handleVisitOnConfirm = async () => {
+    setShowVisitOnConfirm(false);
+    if (pendingSubmitData.current && visitStartDate) {
+      await submitToApi(pendingSubmitData.current, undefined, visitStartDate);
+    }
   };
 
   /** ダイアログ: 今回のみ変更（スケジュール再生成なし） */
@@ -440,6 +470,44 @@ export default function ParishionerEditPage() {
           </div>
         </form>
       </div>
+
+      {/* 月参りOFF→ON 開始日指定ダイアログ */}
+      {showVisitOnConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-lg">
+            <h2 className="text-lg font-bold">月参りの有効化</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              月参りを有効にします。スケジュールの開始日を指定してください。
+            </p>
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700">開始日</label>
+              <input
+                type="date"
+                value={visitStartDate}
+                onChange={(e) => setVisitStartDate(e.target.value)}
+                className="mt-1 w-full rounded border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowVisitOnConfirm(false)}
+                className="flex-1 rounded border px-3 py-2 text-sm hover:bg-gray-100"
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                onClick={handleVisitOnConfirm}
+                disabled={!visitStartDate || isSubmitting}
+                className="flex-1 rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {isSubmitting ? '更新中...' : '有効にして更新'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 月参りOFF確認ダイアログ */}
       {showVisitOffConfirm && (

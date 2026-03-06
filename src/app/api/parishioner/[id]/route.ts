@@ -11,6 +11,7 @@ import {
 import {
   rescheduleMonthlyFromDate,
 } from '@/features/schedule/schedule.service';
+import { getJSTTodayStart } from '@/lib/date-utils';
 import {
   findMonthlyTemplateByParishionerId,
   createScheduleTemplate,
@@ -62,8 +63,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
 
     const body = await request.json();
-    // スケジュール再生成オプション・楽観的ロック用 updatedAt を分離
-    const { rescheduleFrom, updatedAt: clientUpdatedAt, ...updateData } = body;
+    // スケジュール再生成オプション・楽観的ロック用 updatedAt・月参り開始日を分離
+    const { rescheduleFrom, monthlyVisitStartDate, updatedAt: clientUpdatedAt, ...updateData } = body;
     const validation = validateBody(updateData, updateParishionerSchema);
     if (!validation.ok) return validation.response;
 
@@ -92,16 +93,21 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       const monthlyDay = parishioner.monthlyMemorialDay;
 
       if (!wasEnabled && isNowEnabled && monthlyDay) {
-        // OFF → ON: テンプレートがなければ新規作成
+        // OFF → ON: 有効なテンプレートがなければ新規作成
+        // effectiveUntil 設定済み（ON→OFFで終了済み）のテンプレートは「有効」とみなさない
         const existingTemplate = await findMonthlyTemplateByParishionerId(id);
-        if (!existingTemplate) {
+        if (!existingTemplate || existingTemplate.effectiveUntil) {
+          // monthlyVisitStartDate が指定されていればその日付を、なければ今日を使用
+          const effectiveFrom = monthlyVisitStartDate
+            ? new Date(monthlyVisitStartDate)
+            : getJSTTodayStart();
           await createScheduleTemplate({
             templeId: existing.templeId,
             parishionerId: id,
             scheduleType: 'monthly',
             repeatPattern: 'monthly',
             repeatDay: monthlyDay,
-            effectiveFrom: new Date(),
+            effectiveFrom,
             isActive: true,
             createdBy: session.user.id,
             updatedBy: session.user.id,
@@ -112,7 +118,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         const existingTemplate = await findMonthlyTemplateByParishionerId(id);
         if (existingTemplate) {
           await updateScheduleTemplate(existingTemplate.id, {
-            effectiveUntil: new Date(),
+            effectiveUntil: getJSTTodayStart(),
             updatedBy: session.user.id,
           });
         }

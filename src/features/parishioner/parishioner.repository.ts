@@ -14,7 +14,7 @@ export async function findParishioners(params: ParishionerSearchParams) {
     OR: [{ templeId: params.templeId }, { isShared: true }],
   };
 
-  // 検索条件: ひらがな（kanaフィールド）または漢字（nameフィールド）
+  // 検索条件: 門徒名（ひらがな/漢字）+ 故人の俗名（ひらがな/漢字）で部分一致
   const searchCondition = params.search
     ? {
         OR: [
@@ -22,6 +22,17 @@ export async function findParishioners(params: ParishionerSearchParams) {
           { givenNameKana: { contains: params.search } },
           { familyName: { contains: params.search } },
           { givenName: { contains: params.search } },
+          // 故人の俗名でも検索（名前の一部やかな入力に対応）
+          {
+            deceased: {
+              some: {
+                OR: [
+                  { secularName: { contains: params.search } },
+                  { secularNameKana: { contains: params.search } },
+                ],
+              },
+            },
+          },
         ],
       }
     : undefined;

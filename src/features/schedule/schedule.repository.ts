@@ -172,6 +172,88 @@ export async function findNenkaTemplatesByDeceasedId(deceasedId: string) {
   });
 }
 
+/** 故人IDに紐づく七日法要テンプレートを取得（同期用） */
+export async function findSevenDaysTemplatesByDeceasedId(deceasedId: string) {
+  return prisma.scheduleTemplate.findMany({
+    where: {
+      deceasedId,
+      scheduleType: 'sevendays',
+      deletedAt: null,
+    },
+  });
+}
+
+/** 故人IDに紐づく百箇日テンプレートを取得（同期用） */
+export async function findHyakkaichiTemplatesByDeceasedId(deceasedId: string) {
+  return prisma.scheduleTemplate.findMany({
+    where: {
+      deceasedId,
+      scheduleType: 'hyakkaichi',
+      deletedAt: null,
+    },
+  });
+}
+
+/**
+ * テンプレート配下の未完了スケジュールを論理削除（日付制限なし）
+ * 七日法要・百箇日など過去日のスケジュールも対象にする場合に使用
+ */
+export async function softDeleteUncompletedSchedulesByTemplateId(
+  templateId: string,
+  deletedBy: string
+) {
+  const now = new Date();
+  return prisma.schedule.updateMany({
+    where: {
+      templateId,
+      isCompleted: false,
+      deletedAt: null,
+    },
+    data: {
+      deletedAt: now,
+      deletedBy,
+    },
+  });
+}
+
+/**
+ * テンプレート配下に有効な（未削除の）スケジュールが存在するか確認
+ * 再有効化時にスケジュール再作成が必要かの判定に使用
+ */
+export async function countNonDeletedSchedulesByTemplateId(templateId: string): Promise<number> {
+  return prisma.schedule.count({
+    where: {
+      templateId,
+      deletedAt: null,
+    },
+  });
+}
+
+/**
+ * 故人IDに紐づく完了済みスケジュールの儀式種別を取得
+ * 編集画面で完了済み項目をグレーアウトするために使用
+ */
+export async function findCompletedCeremonyTypesByDeceasedId(deceasedId: string) {
+  return prisma.schedule.findMany({
+    where: {
+      deceasedId,
+      isCompleted: true,
+      deletedAt: null,
+      scheduleType: { in: ['nenka', 'sevendays', 'hyakkaichi'] },
+    },
+    select: {
+      scheduleType: true,
+      template: {
+        select: {
+          nenkaType: true,
+          sevenDaysType: true,
+        },
+      },
+    },
+    distinct: ['templateId'],
+  });
+}
+
 /** 門徒IDで有効な月参りテンプレートを取得（月忌日変更時の再生成用） */
 export async function findMonthlyTemplateByParishionerId(parishionerId: string) {
   return prisma.scheduleTemplate.findFirst({

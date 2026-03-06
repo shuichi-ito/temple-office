@@ -33,6 +33,11 @@ import {
   findMonthlyRecordsByTemplateIds,
   findExceptionByOriginalDate,
   createSingleSchedule,
+  findSevenDaysTemplatesByDeceasedId,
+  findHyakkaichiTemplatesByDeceasedId,
+  softDeleteUncompletedSchedulesByTemplateId,
+  countNonDeletedSchedulesByTemplateId,
+  findCompletedCeremonyTypesByDeceasedId,
 } from './schedule.repository';
 
 // ─── 日付ユーティリティ ───
@@ -1049,14 +1054,22 @@ export async function regenerateNenkaSchedules(params: {
     await softDeleteFutureSchedules(tmpl.id, effectiveFrom, userId);
   }
 
-  // 2. 新しい年回スケジュールを生成
+  // 2. 完了済みの年回種別を取得（重複作成防止）
+  const completedRecords = await findCompletedCeremonyTypesByDeceasedId(deceasedId);
+  const completedNenkaTypes = new Set(
+    completedRecords
+      .filter((r) => r.scheduleType === 'nenka' && r.template?.nenkaType)
+      .map((r) => r.template!.nenkaType!)
+  );
+
+  // 3. 新しい年回スケジュールを生成（完了済み種別は除外）
   if (enabledNenkaTypes.length === 0) return;
 
   const nenkaSchedules = generateNenkaSchedules(deathDate, enabledNenkaTypes);
 
-  // effectiveFrom 以降のスケジュールのみ作成（過去分は不要）
+  // effectiveFrom 以降かつ完了済みでないスケジュールのみ作成
   const futureSchedules = nenkaSchedules.filter(
-    (s) => s.scheduledDate >= effectiveFrom
+    (s) => s.scheduledDate >= effectiveFrom && (!s.nenkaType || !completedNenkaTypes.has(s.nenkaType))
   );
 
   for (const s of futureSchedules) {
@@ -1082,4 +1095,182 @@ export async function regenerateNenkaSchedules(params: {
       updatedBy: userId,
     }]);
   }
+}
+
+// ─── 七日法要・百箇日スケジュール同期（故人編集時） ───
+
+/**
+ * 七日法要スケジュールを同期する
+ * - 無効化された種別: 未完了スケジュールを論理削除
+ * - 新規有効化された種別: テンプレート + スケジュールを作成
+ * - 完了済みスケジュールは保持される
+ */
+export async function syncSevenDaysSchedules(params: {
+  deceasedId: string;
+  templeId: string;
+  parishionerId: string;
+  deathDate: Date;
+  enabledSevenDaysTypes: SevenDaysType[];
+  userId: string;
+}) {
+  const { deceasedId, templeId, parishionerId, deathDate, enabledSevenDaysTypes, userId } = params;
+
+  // 既存テンプレートを取得
+  const existingTemplates = await findSevenDaysTemplatesByDeceasedId(deceasedId);
+  const existingTypeSet = new Set(existingTemplates.map((t) => t.sevenDaysType));
+  const enabledSet = new Set(enabledSevenDaysTypes);
+
+  // 無効化された種別の未完了スケジュールを削除
+  for (const tmpl of existingTemplates) {
+    if (tmpl.sevenDaysType && !enabledSet.has(tmpl.sevenDaysType as SevenDaysType)) {
+      await softDeleteUncompletedSchedulesByTemplateId(tmpl.id, userId);
+    }
+  }
+
+  // 再有効化: テンプレートは残っているがスケジュールが全削除された種別を再作成
+  for (const tmpl of existingTemplates) {
+    if (tmpl.sevenDaysType && enabledSet.has(tmpl.sevenDaysType as SevenDaysType)) {
+      const count = await countNonDeletedSchedulesByTemplateId(tmpl.id);
+      if (count === 0) {
+        // 既存テンプレートにスケジュールを再作成
+        const schedules = generateSevenDaysSchedules(deathDate, [tmpl.sevenDaysType as SevenDaysType]);
+        if (schedules.length > 0) {
+          await createManySchedules([{
+            templateId: tmpl.id,
+            templeId,
+            parishionerId,
+            deceasedId,
+            scheduleType: schedules[0].scheduleType,
+            scheduledDate: schedules[0].scheduledDate,
+            label: schedules[0].label,
+            createdBy: userId,
+            updatedBy: userId,
+          }]);
+        }
+      }
+    }
+  }
+
+  // 新規有効化された種別のスケジュールを作成（テンプレートが存在しない場合）
+  const newTypes = enabledSevenDaysTypes.filter((t) => !existingTypeSet.has(t));
+  if (newTypes.length > 0) {
+    const schedules = generateSevenDaysSchedules(deathDate, newTypes);
+    for (const s of schedules) {
+      const template = await createScheduleTemplate({
+        templeId,
+        deceasedId,
+        scheduleType: 'sevendays',
+        sevenDaysType: s.sevenDaysType,
+        effectiveFrom: s.scheduledDate,
+        createdBy: userId,
+        updatedBy: userId,
+      });
+      await createManySchedules([{
+        templateId: template.id,
+        templeId,
+        parishionerId,
+        deceasedId,
+        scheduleType: s.scheduleType,
+        scheduledDate: s.scheduledDate,
+        label: s.label,
+        createdBy: userId,
+        updatedBy: userId,
+      }]);
+    }
+  }
+}
+
+/**
+ * 百箇日スケジュールを同期する
+ * - 無効化: 未完了スケジュールを論理削除
+ * - 新規有効化: テンプレート + スケジュールを作成
+ */
+export async function syncHyakkaichiSchedule(params: {
+  deceasedId: string;
+  templeId: string;
+  parishionerId: string;
+  deathDate: Date;
+  performHyakkaichi: boolean;
+  userId: string;
+}) {
+  const { deceasedId, templeId, parishionerId, deathDate, performHyakkaichi, userId } = params;
+
+  const existingTemplates = await findHyakkaichiTemplatesByDeceasedId(deceasedId);
+
+  if (!performHyakkaichi) {
+    // 無効化: 既存テンプレートの未完了スケジュールを削除
+    for (const tmpl of existingTemplates) {
+      await softDeleteUncompletedSchedulesByTemplateId(tmpl.id, userId);
+    }
+    return;
+  }
+
+  // 有効化
+  if (existingTemplates.length === 0) {
+    // テンプレートが存在しない → 新規作成
+    const hyakkaichi = generateHyakkaichiSchedule(deathDate);
+    const template = await createScheduleTemplate({
+      templeId,
+      deceasedId,
+      scheduleType: 'hyakkaichi',
+      effectiveFrom: hyakkaichi.scheduledDate,
+      createdBy: userId,
+      updatedBy: userId,
+    });
+    await createManySchedules([{
+      templateId: template.id,
+      templeId,
+      parishionerId,
+      deceasedId,
+      scheduleType: hyakkaichi.scheduleType,
+      scheduledDate: hyakkaichi.scheduledDate,
+      label: hyakkaichi.label,
+      createdBy: userId,
+      updatedBy: userId,
+    }]);
+  } else {
+    // 再有効化: テンプレートは残っているがスケジュールが全削除された場合に再作成
+    for (const tmpl of existingTemplates) {
+      const count = await countNonDeletedSchedulesByTemplateId(tmpl.id);
+      if (count === 0) {
+        const hyakkaichi = generateHyakkaichiSchedule(deathDate);
+        await createManySchedules([{
+          templateId: tmpl.id,
+          templeId,
+          parishionerId,
+          deceasedId,
+          scheduleType: hyakkaichi.scheduleType,
+          scheduledDate: hyakkaichi.scheduledDate,
+          label: hyakkaichi.label,
+          createdBy: userId,
+          updatedBy: userId,
+        }]);
+      }
+    }
+  }
+}
+
+// ─── 完了済み儀式種別の取得（故人編集画面のグレーアウト用） ───
+
+/**
+ * 故人IDに紐づく完了済みスケジュールの儀式種別を返す
+ */
+export async function getCompletedCeremonyTypes(deceasedId: string) {
+  const records = await findCompletedCeremonyTypesByDeceasedId(deceasedId);
+
+  const completedNenkaTypes: string[] = [];
+  const completedSevenDaysTypes: string[] = [];
+  let isHyakkaichiCompleted = false;
+
+  for (const r of records) {
+    if (r.scheduleType === 'nenka' && r.template?.nenkaType) {
+      completedNenkaTypes.push(r.template.nenkaType);
+    } else if (r.scheduleType === 'sevendays' && r.template?.sevenDaysType) {
+      completedSevenDaysTypes.push(r.template.sevenDaysType);
+    } else if (r.scheduleType === 'hyakkaichi') {
+      isHyakkaichiCompleted = true;
+    }
+  }
+
+  return { completedNenkaTypes, completedSevenDaysTypes, isHyakkaichiCompleted };
 }

@@ -12,6 +12,8 @@ import { findParishionerById, updateParishioner } from '@/features/parishioner/p
 import {
   generateAllSchedulesForDeceased,
   regenerateNenkaSchedules,
+  syncSevenDaysSchedules,
+  syncHyakkaichiSchedule,
 } from '@/features/schedule/schedule.service';
 import { getEnabledSevenDaysTypes, getEnabledNenkaTypes } from '@/features/schedule/schedule.types';
 
@@ -188,19 +190,44 @@ export async function editDeceased(
     updatedBy: userId,
   });
 
-  // 年回スケジュール再生成（PRD 4.4.3: 年回設定変更時の動作）
-  if (options?.regenerateSchedules && options.effectiveFrom && options.templeId) {
+  // 法要スケジュール同期（PRD 4.4.3: 法要設定変更時の動作）
+  // 七日法要・百箇日・年回の全種別を同期する
+  if (options?.regenerateSchedules && options.templeId) {
     const deathDate = input.deathDate ? new Date(input.deathDate) : existing.deathDate;
-    const nenkaInput = { ...existing, ...input };
-    await regenerateNenkaSchedules({
+    const ceremonyInput = { ...existing, ...input };
+
+    // 七日法要の同期
+    await syncSevenDaysSchedules({
       deceasedId: id,
       templeId: options.templeId,
       parishionerId: existing.parishionerId,
       deathDate,
-      enabledNenkaTypes: getEnabledNenkaTypes(nenkaInput),
-      effectiveFrom: new Date(options.effectiveFrom),
+      enabledSevenDaysTypes: getEnabledSevenDaysTypes(ceremonyInput),
       userId,
     });
+
+    // 百箇日の同期
+    await syncHyakkaichiSchedule({
+      deceasedId: id,
+      templeId: options.templeId,
+      parishionerId: existing.parishionerId,
+      deathDate,
+      performHyakkaichi: ceremonyInput.performHyakkaichi ?? false,
+      userId,
+    });
+
+    // 年回の再生成（effectiveFrom が指定された場合のみ）
+    if (options.effectiveFrom) {
+      await regenerateNenkaSchedules({
+        deceasedId: id,
+        templeId: options.templeId,
+        parishionerId: existing.parishionerId,
+        deathDate,
+        enabledNenkaTypes: getEnabledNenkaTypes(ceremonyInput),
+        effectiveFrom: new Date(options.effectiveFrom),
+        userId,
+      });
+    }
   }
 
   return updated;

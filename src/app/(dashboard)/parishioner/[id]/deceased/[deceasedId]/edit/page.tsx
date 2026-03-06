@@ -17,6 +17,12 @@ import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
 
+type CompletedCeremonyTypes = {
+  completedNenkaTypes: string[];
+  completedSevenDaysTypes: string[];
+  isHyakkaichiCompleted: boolean;
+};
+
 // 故人編集画面（PRD 4.4.3）
 // 編集は全フィールドを送るため createDeceasedSchema を使用
 export default function DeceasedEditPage() {
@@ -30,13 +36,12 @@ export default function DeceasedEditPage() {
   const [loading, setLoading] = useState(true);
   const [isLookingUp, setIsLookingUp] = useState(false);
 
-  // 再生成確認ダイアログ
-  const [showRegenDialog, setShowRegenDialog] = useState(false);
-  const [effectiveFrom, setEffectiveFrom] = useState(() => toDateInputString());
-  const pendingDataRef = useRef<CreateDeceasedFormData | null>(null);
-
-  // 初期ロード時の年回設定を保持（変更検知用）
-  const initialNenkaRef = useRef<Record<string, boolean>>({});
+  // 初期ロード時の法要設定を保持（変更検知用）
+  const initialCeremonyRef = useRef<Record<string, boolean>>({});
+  // 完了済み儀式種別（グレーアウト用）
+  const completedRef = useRef<CompletedCeremonyTypes>({
+    completedNenkaTypes: [], completedSevenDaysTypes: [], isHyakkaichiCompleted: false,
+  });
   // 楽観的ロック用
   const updatedAtRef = useRef<string>('');
 
@@ -61,12 +66,20 @@ export default function DeceasedEditPage() {
       .then((data) => {
         const d = data.deceased;
 
-        // 初期値を保持（年回設定の変更検知用）
-        const nenkaInitial: Record<string, boolean> = {};
-        for (const nt of NENKA_TYPES) {
-          nenkaInitial[nt.field] = !!d[nt.field];
+        // 初期値を保持（法要設定の変更検知用: 七日法要 + 百箇日 + 年回）
+        const ceremonyInitial: Record<string, boolean> = {};
+        for (const t of SEVEN_DAYS_TYPES) {
+          ceremonyInitial[t.field] = !!d[t.field];
         }
-        initialNenkaRef.current = nenkaInitial;
+        ceremonyInitial['performHyakkaichi'] = !!d.performHyakkaichi;
+        for (const nt of NENKA_TYPES) {
+          ceremonyInitial[nt.field] = !!d[nt.field];
+        }
+        initialCeremonyRef.current = ceremonyInitial;
+        // 完了済み儀式種別を保存
+        if (data.completedCeremonyTypes) {
+          completedRef.current = data.completedCeremonyTypes;
+        }
         updatedAtRef.current = d.updatedAt;
 
         reset({
@@ -155,43 +168,26 @@ export default function DeceasedEditPage() {
     }
   };
 
-  /** 年回設定が変更されたか判定 */
-  function hasNenkaChanged(data: CreateDeceasedFormData): boolean {
-    const initial = initialNenkaRef.current;
-    return NENKA_TYPES.some(
-      (nt) => !!data[nt.field as keyof CreateDeceasedFormData] !== !!initial[nt.field]
-    );
+  /** 法要設定（七日法要・百箇日・年回）が変更されたか判定 */
+  function hasCeremonyChanged(data: CreateDeceasedFormData): boolean {
+    const initial = initialCeremonyRef.current;
+    // 七日法要
+    for (const t of SEVEN_DAYS_TYPES) {
+      if (!!data[t.field as keyof CreateDeceasedFormData] !== !!initial[t.field]) return true;
+    }
+    // 百箇日
+    if (!!data.performHyakkaichi !== !!initial['performHyakkaichi']) return true;
+    // 年回
+    for (const nt of NENKA_TYPES) {
+      if (!!data[nt.field as keyof CreateDeceasedFormData] !== !!initial[nt.field]) return true;
+    }
+    return false;
   }
 
-  /** フォーム送信（年回変更があれば確認ダイアログを表示） */
+  /** フォーム送信（法要設定変更時は自動でスケジュール同期） */
   const onSubmit = async (data: CreateDeceasedFormData) => {
-    const nenkaChanged = hasNenkaChanged(data);
-
-    if (nenkaChanged) {
-      // 年回設定が変わった → 再生成確認ダイアログを表示
-      pendingDataRef.current = data;
-      setShowRegenDialog(true);
-      return;
-    }
-
-    // 年回設定が変わっていない場合はそのまま送信
-    await submitData(data, false);
-  };
-
-  /** 再生成なしで保存 */
-  const handleSaveWithoutRegen = async () => {
-    setShowRegenDialog(false);
-    if (pendingDataRef.current) {
-      await submitData(pendingDataRef.current, false);
-    }
-  };
-
-  /** 再生成ありで保存 */
-  const handleSaveWithRegen = async () => {
-    setShowRegenDialog(false);
-    if (pendingDataRef.current) {
-      await submitData(pendingDataRef.current, true);
-    }
+    const ceremonyChanged = hasCeremonyChanged(data);
+    await submitData(data, ceremonyChanged);
   };
 
   /** API にデータを送信 */
@@ -202,7 +198,7 @@ export default function DeceasedEditPage() {
       const body: Record<string, unknown> = { ...data, updatedAt: updatedAtRef.current };
       if (regenerate) {
         body.regenerateSchedules = true;
-        body.effectiveFrom = effectiveFrom;
+        body.effectiveFrom = toDateInputString();
       }
 
       const res = await fetch(`/api/deceased/${deceasedId}`, {
@@ -387,34 +383,55 @@ export default function DeceasedEditPage() {
 
           <fieldset className="space-y-6">
             <legend className="text-lg font-semibold">法要設定</legend>
+            <p className="text-xs text-gray-400">完了済みのスケジュールがある項目は変更できません</p>
 
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {SEVEN_DAYS_TYPES.map((t) => (
-                <label key={t.type} className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    {...register(t.field as keyof CreateDeceasedFormData)}
-                  />
-                  <span className="text-sm">{t.label}</span>
-                </label>
-              ))}
+              {SEVEN_DAYS_TYPES.map((t) => {
+                const isLocked = completedRef.current.completedSevenDaysTypes.includes(t.type);
+                return (
+                  <label key={t.type} className={`flex items-center gap-2 ${isLocked ? 'cursor-not-allowed opacity-50' : ''}`}>
+                    <input
+                      type="checkbox"
+                      disabled={isLocked}
+                      {...register(t.field as keyof CreateDeceasedFormData)}
+                    />
+                    <span className="text-sm">
+                      {t.label}
+                      {isLocked && <span className="ml-1 text-xs text-gray-400">（完了済み）</span>}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
 
-            <label className="flex items-center gap-2">
-              <input type="checkbox" {...register('performHyakkaichi')} />
-              <span className="text-sm">百箇日</span>
-            </label>
+            {(() => {
+              const isHLocked = completedRef.current.isHyakkaichiCompleted;
+              return (
+                <label className={`flex items-center gap-2 ${isHLocked ? 'cursor-not-allowed opacity-50' : ''}`}>
+                  <input type="checkbox" disabled={isHLocked} {...register('performHyakkaichi')} />
+                  <span className="text-sm">
+                    百箇日
+                    {isHLocked && <span className="ml-1 text-xs text-gray-400">（完了済み）</span>}
+                  </span>
+                </label>
+              );
+            })()}
 
             <div className="grid grid-cols-3 gap-2">
-              {NENKA_TYPES.map((nt) => (
-                <label key={nt.value} className="flex items-center gap-1 text-sm">
-                  <input
-                    type="checkbox"
-                    {...register(nt.field as keyof CreateDeceasedFormData)}
-                  />
-                  {nt.label}
-                </label>
-              ))}
+              {NENKA_TYPES.map((nt) => {
+                const isLocked = completedRef.current.completedNenkaTypes.includes(nt.value);
+                return (
+                  <label key={nt.value} className={`flex items-center gap-1 text-sm ${isLocked ? 'cursor-not-allowed opacity-50' : ''}`}>
+                    <input
+                      type="checkbox"
+                      disabled={isLocked}
+                      {...register(nt.field as keyof CreateDeceasedFormData)}
+                    />
+                    {nt.label}
+                    {isLocked && <span className="ml-1 text-xs text-gray-400">（完了済み）</span>}
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 
@@ -446,46 +463,6 @@ export default function DeceasedEditPage() {
         </form>
       </div>
 
-      {/* 年回スケジュール再生成確認ダイアログ（PRD 4.4.3） */}
-      {showRegenDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded bg-white p-6 shadow-lg">
-            <h3 className="text-lg font-semibold">年回スケジュールの再生成</h3>
-            <p className="mt-2 text-sm text-gray-600">
-              年回設定が変更されました。指定日以降のスケジュールを再生成しますか？
-            </p>
-            <p className="mt-1 text-xs text-gray-400">
-              完了済みのスケジュールは削除されません。
-            </p>
-
-            <div className="mt-4">
-              <label className="mb-1 block text-sm font-medium">再生成開始日</label>
-              <input
-                type="date"
-                value={effectiveFrom}
-                onChange={(e) => setEffectiveFrom(e.target.value)}
-                className="w-full rounded border px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                onClick={handleSaveWithoutRegen}
-                className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
-              >
-                再生成しない
-              </button>
-              <button
-                onClick={handleSaveWithRegen}
-                disabled={isSubmitting}
-                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-              >
-                {isSubmitting ? '処理中...' : '再生成する'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

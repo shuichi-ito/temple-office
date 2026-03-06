@@ -9,6 +9,7 @@ import {
   editDeceased,
   removeDeceased,
 } from '@/features/deceased/deceased.service';
+import { getCompletedCeremonyTypes } from '@/features/schedule/schedule.service';
 
 type RouteParams = { params: Promise<{ id: string }> };
 
@@ -55,7 +56,10 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
 
-    return NextResponse.json({ deceased: result.deceased });
+    // 完了済み儀式種別を取得（編集画面のグレーアウト用）
+    const completedCeremonyTypes = await getCompletedCeremonyTypes(id);
+
+    return NextResponse.json({ deceased: result.deceased, completedCeremonyTypes });
   } catch (error) {
     return handleError(error, [['見つかりません', 404]]);
   }

@@ -169,7 +169,7 @@ function ScheduleListContent() {
         {!error && (
           <div className="flex gap-2">
             <Link
-              href="/schedule/print"
+              href={`/schedule/print?from=${fromDate}&to=${toDate}`}
               className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
             >
               ハガキ印刷

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDateWithOptions, toDateInputString } from '@/lib/date-utils';
@@ -25,18 +25,22 @@ function formatDate(dateStr: string) {
 }
 
 // 法要案内ハガキ印刷ページ（PRD 4.8）
-export default function SchedulePrintPage() {
+function SchedulePrintContent() {
+  const searchParams = useSearchParams();
   const router = useRouter();
   const [schedules, setSchedules] = useState<ScheduleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // 日付範囲フィルタ（デフォルト: 今日から4ヶ月先）
+  // 日付範囲フィルタ（遷移元のfrom/toパラメータを優先、なければ今日〜4ヶ月先）
   const [fromDate, setFromDate] = useState(() => {
-    const now = new Date();
-    return toDateInputString(now);
+    const param = searchParams.get('from');
+    if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)) return param;
+    return toDateInputString(new Date());
   });
   const [toDate, setToDate] = useState(() => {
+    const param = searchParams.get('to');
+    if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)) return param;
     const now = new Date();
     const fourMonthsLater = new Date(now.getFullYear(), now.getMonth() + 4, now.getDate());
     return toDateInputString(fourMonthsLater);
@@ -208,5 +212,14 @@ export default function SchedulePrintPage() {
         )}
       </div>
     </>
+  );
+}
+
+// useSearchParams() は Suspense 境界が必要
+export default function SchedulePrintPage() {
+  return (
+    <Suspense fallback={<p className="mt-4 text-gray-500">読み込み中...</p>}>
+      <SchedulePrintContent />
+    </Suspense>
   );
 }

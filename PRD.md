@@ -720,6 +720,7 @@ model PasswordResetToken {
 3. **タイムゾーン**: 全ての日時はJSTで統一する
    - `scheduledDate` のデフォルト時刻は `00:00:00 JST`
    - 会計年度の判定は `scheduledDate`（JST）の日付を使用する（お布施登録日時ではない）
+   - ⚠️ Vercel（サーバーレス）では `new Date()` はUTC時刻を返す。日付境界の計算（会計年度判定・「今日」の判定等）では必ずJSTに変換してから処理すること
 
 4. **年度締め後の編集制限**: `FiscalYearClosing.isClosed = true` の場合、該当年度の `Offering` は編集・削除不可（一時解除は閲覧のみ可能で、APIでは編集を許可しない）
 
@@ -745,7 +746,7 @@ model PasswordResetToken {
 
 10. **ページネーション**: 一覧画面は100件ずつのオフセット方式
 
-9. **CSVエクスポートの文字コード**: UTF-8 BOM付き（メモ帳・Excelどちらでも文字化けしない）
+11. **CSVエクスポートの文字コード**: UTF-8 BOM付き（メモ帳・Excelどちらでも文字化けしない）
 
 ---
 
@@ -1216,19 +1217,16 @@ model PasswordResetToken {
 - 門徒名
 - 種別
 - 金額
-- 受領済み/未受領
-- 寺院
+- 受領済み/未受領（モバイルでは非表示）
 
-**フィルタ**:
+**フィルタ**（リアルタイム検索。フィルタ変更で即時反映）:
+- 門徒選択
 - 期間指定（日付範囲）
-- 寺院選択
 - 種別選択
-- 受領済み/未受領
-- 会計年度
+- 受領状態（すべて/受領済み/未受領）
 
-**ソート**:
-- 日付順（昇順/降順）
-- 金額順
+**集計表示**:
+- 合計金額（受領済みのみ）、件数、未受領件数
 
 #### 4.6.3 お布施記録の手動登録
 **用途**: スケジュールに紐づかないお布施（寄付など）
@@ -1867,22 +1865,21 @@ flowchart TD
 **画面構成**:
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-[お布施記録一覧]                            [手動登録] [集計]
+[お布施記録]                              [集計] [手動登録]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-期間: [2025/01/01] 〜 [2025/12/31]
-寺院: [▼すべて]  種別: [▼すべて]  [ ] 未受領のみ
-                                          [検索] [CSV出力]
+門徒: [▼すべて]  開始日: [____]  終了日: [____]
+種別: [▼すべて]  受領状態: [▼すべて]
+
+合計: 15,000円  件数: 3件  未受領: 1件
 
 日付        門徒名      種別    金額      状態（※）
-2025/02/14  山田太郎    月参り  ¥5,000   受領済
-2025/02/14  佐藤花子    3回忌   ¥10,000  受領済
-2025/02/15  鈴木一郎    初七    未受領   未受領
+2025/02/14  山田太郎    月参り  5,000円   受領済み
+2025/02/14  佐藤花子    3回忌   10,000円  受領済み
+2025/02/15  鈴木一郎    初七    —         未受領
 
 ※ 日付クリックで詳細画面に遷移。状態列はモバイルでは非表示
-...
-
-合計: ¥15,000  件数: 3件
+※ フィルタはリアルタイム検索（変更で即時反映）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -2439,145 +2436,7 @@ flowchart TD
 - 二七日: 2025年3月14日（3/1 + 13日）
 - 七七日: 2025年4月18日（3/1 + 48日）
 
-### 8.2 技術的な補足
-
-#### 8.2.1 会計年度の計算ロジック
-
-> ⚠️ **JST変換の注意**: JavaScriptの `Date` はUTCで動作する。Vercel（サーバー）では `new Date()` はUTC時刻を返すため、会計年度の判定に使用する前に必ずJSTに変換すること。
-> 変換例: `const jstDate = new Date(date.getTime() + 9 * 60 * 60 * 1000);`
-> または `toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })` で年月日を取得する。
-
-```typescript
-/**
- * 会計年度を計算する
- * @param date - 対象日付（JSTに変換済みのDateオブジェクトを渡すこと）
- * @param fiscalYearStartMonth - 会計年度開始月（1-12）
- * @returns 会計年度（例：2025）
- */
-function getFiscalYear(date: Date, fiscalYearStartMonth: number): number {
-  // ⚠️ このdateはJST変換済みであること。UTCのままだと日本時間の深夜0時〜9時の判定がズレる
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1; // 0-11 → 1-12
-
-  if (month < fiscalYearStartMonth) {
-    return year - 1;
-  }
-  return year;
-}
-
-// 使用例
-// 会計年度が4月開始の場合
-getFiscalYear(new Date('2025-03-31'), 4); // 2024
-getFiscalYear(new Date('2025-04-01'), 4); // 2025
-
-// 会計年度が1月開始の場合
-getFiscalYear(new Date('2024-12-31'), 1); // 2024
-getFiscalYear(new Date('2025-01-01'), 1); // 2025
-```
-
-#### 8.2.2 ふりがな自動変換ロジック
-
-```typescript
-/**
- * カタカナをひらがなに変換
- * @param str - 変換対象文字列
- * @returns ひらがなに変換された文字列
- */
-function convertToHiragana(str: string): string {
-  return str.replace(/[\u30a1-\u30f6]/g, (match) => {
-    const chr = match.charCodeAt(0) - 0x60;
-    return String.fromCharCode(chr);
-  });
-}
-
-// 使用例
-convertToHiragana('ヤマダタロウ'); // 'やまだたろう'
-convertToHiragana('やまだたろう'); // 'やまだたろう'（変化なし）
-convertToHiragana('ヤマダtarou'); // 'やまだtarou'
-```
-
-#### 8.2.3 Googleマップリンク生成
-
-検索用URLを生成し、別タブで開くのみ。Maps JavaScript API は使用しないため **API キー不要**。
-
-**門徒の住所用**:
-```typescript
-/**
- * 門徒の住所からGoogleマップ検索URLを生成
- * @param parishioner - 門徒情報
- * @returns GoogleマップURL または null
- */
-function getParishionerMapUrl(parishioner: Parishioner): string | null {
-  if (parishioner.address) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parishioner.address)}`;
-  }
-  return null; // 住所未入力
-}
-
-// 使用例
-const url = getParishionerMapUrl(parishioner);
-if (url) {
-  window.open(url, '_blank');
-} else {
-  alert('住所未入力のためマップ表示不可');
-}
-```
-
-**故人の墓の場所用**:
-```typescript
-/**
- * 故人の墓の場所からGoogleマップ検索URLを生成
- * @param deceased - 故人情報
- * @returns GoogleマップURL または null
- */
-function getDeceasedGraveMapUrl(deceased: Deceased): string | null {
-  // 優先順位: 墓の住所 > 霊園名 > なし
-  if (deceased.graveAddress) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deceased.graveAddress)}`;
-  }
-  if (deceased.graveCemeteryName) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deceased.graveCemeteryName)}`;
-  }
-  return null; // 情報未入力
-}
-
-// 使用例
-const url = getDeceasedGraveMapUrl(deceased);
-if (url) {
-  window.open(url, '_blank');
-} else {
-  alert('墓の住所または霊園名が登録されていません。');
-}
-```
-
-#### 8.2.4 享年計算ロジック
-
-```typescript
-/**
- * 享年を計算
- * @param birthDate - 生年月日
- * @param deathDate - 命日
- * @returns 享年
- */
-function calculateAge(birthDate: Date, deathDate: Date): number {
-  const birth = new Date(birthDate);
-  const death = new Date(deathDate);
-  
-  let age = death.getFullYear() - birth.getFullYear();
-  const monthDiff = death.getMonth() - birth.getMonth();
-  
-  if (monthDiff < 0 || (monthDiff === 0 && death.getDate() < birth.getDate())) {
-    age--;
-  }
-  
-  return age;
-}
-
-// 使用例
-calculateAge(new Date('1950-05-20'), new Date('2020-03-15')); // 69
-```
-
-### 8.3 環境変数一覧
+### 8.2 環境変数一覧
 
 以下の環境変数を `.env` ファイルで管理する。
 
@@ -2604,39 +2463,11 @@ RESEND_FROM_EMAIL="noreply@resend.dev"      # 送信元アドレス（独自ド�
 BACKUP_EMAIL="manager@example.com"            # （未使用またはフォールバック用）通常は送信先はDBの管理者一覧から取得
 ```
 
-### 8.4 参考情報
-
-#### 8.4.1 関連リンク
-- **Next.js公式ドキュメント**: https://nextjs.org/docs
-- **Prisma公式ドキュメント**: https://www.prisma.io/docs
-- **Auth.js公式ドキュメント**: https://authjs.dev/
-- **Tailwind CSS公式ドキュメント**: https://tailwindcss.com/docs
-- **Zod公式ドキュメント**: https://zod.dev/
-
-#### 8.4.2 開発ツール
-- **VSCode拡張機能**:
-  - Prisma
-  - Tailwind CSS IntelliSense
-  - ESLint
-  - Prettier
-
-#### 8.4.3 デプロイ先
-- **Vercel**: https://vercel.com/
-- **Supabase**: https://supabase.com/
-- **Railway**: https://railway.app/
-
----
-
-## おわりに
-
-このPRDは、浄土真宗寺院管理システムの完全な仕様書です。Claude Codeでの実装時には、このPRDを参照しながら進めてください。
-
-仕様変更が発生した場合は、このPRDを更新し、バージョン番号を上げてください。
-
 ---
 
 **変更履歴**:
 - **v1.0.0** (2025-02-14): 初版作成
 - **v1.0.1** (2025-02-15): 2.7バックアップZIP表記修正（パスワード付き→なし）。1.4・スキーマのisSharedを「閲覧・編集可能」に統一。年度締め一時解除をB案（閲覧用のみ・APIでは編集不可）に整理。BACKUP_EMAIL注記、所属寺院表示ルール、3.4年度締め制限の注記を追加。
-- **v1.0.2** (2025-02-15): 技術スタックの明確化。カレンダーを React Big Calendar に採用（FullCalendar は差し替え検討可）。Auth.js v5 と Next.js 14 公式ガイド準拠を明記。Googleマップは URL で開くのみ・API キー不要を 2.1 と 8.2.3 に追記。Vercel Cron の 10 秒制限の記述を削除（現時点では仕様に含めない方針）。
+- **v1.0.2** (2025-02-15): 技術スタックの明確化。カレンダーを React Big Calendar に採用（FullCalendar は差し替え検討可）。Auth.js v5 と Next.js 16 公式ガイド準拠を明記。Googleマップは URL で開くのみ・API キー不要を 2.1 と 4.4.3 に追記。Vercel Cron の 10 秒制限の記述を削除（現時点では仕様に含めない方針）。
 - **v1.0.3** (2025-02-15): AI実装向けの整理。実装時の注意（冒頭）、プロジェクト作成場所（リポジトリルート）を 7.1 に明記。API 設計方針（URL・メソッド）と API エラーレスポンス形式を追加。テストを書くタイミング（フェーズ1〜3は任意、フェーズ4で整備）。ESLint/Prettier 方針（6.5.4）を追加。
+- **v1.0.4** (2026-02-16): 月参り仮想化パターン、楽観的ロック、権限チェック一元管理など、実装で確立されたパターンの仕様反映。

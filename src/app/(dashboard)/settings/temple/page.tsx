@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
+import { getAddressMapUrl } from '@/lib/google-maps';
 
 type Temple = {
   id: string;
@@ -160,7 +161,7 @@ function TempleListContent() {
                     <td className="px-4 py-3">
                       {temple.address ? (
                         <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(temple.address)}`}
+                          href={getAddressMapUrl(temple.address)!}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-blue-600 hover:underline"

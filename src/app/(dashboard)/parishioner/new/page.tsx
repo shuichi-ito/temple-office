@@ -10,6 +10,7 @@ import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
 import { useToast } from '@/components/Toast';
 import { lookupAddress, validatePostalCode } from '@/lib/postal-code';
+import { getAddressMapUrl } from '@/lib/google-maps';
 
 // 門徒登録画面（PRD 4.3.2）
 export default function ParishionerNewPage() {
@@ -243,7 +244,7 @@ export default function ParishionerNewPage() {
               {addressValue && (
                 <div className="mt-2">
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressValue)}`}
+                    href={getAddressMapUrl(addressValue)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded border px-3 py-2 text-sm text-green-600 hover:bg-green-50"

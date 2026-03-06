@@ -15,6 +15,7 @@ import {
 import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
+import { getGraveMapUrl } from '@/lib/google-maps';
 
 type MonthlyDayStatus = {
   hasExistingDeceased: boolean;
@@ -89,22 +90,6 @@ export default function DeceasedNewPage() {
   // 墓の住所・霊園名を監視（Googleマップボタン表示用）
   const graveAddressValue = watch('graveAddress');
   const graveCemeteryNameValue = watch('graveCemeteryName');
-
-  /** 墓のGoogleマップURL生成 */
-  function getGraveMapUrl(): string | null {
-    const address = graveAddressValue?.trim();
-    const cemetery = graveCemeteryNameValue?.trim();
-    if (address && cemetery) {
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address} ${cemetery}`)}`;
-    }
-    if (address) {
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-    }
-    if (cemetery) {
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cemetery)}`;
-    }
-    return null;
-  }
 
   /** 墓の郵便番号から住所を検索 */
   const handleGravePostalCodeLookup = async () => {
@@ -361,10 +346,10 @@ export default function DeceasedNewPage() {
               />
             </div>
 
-            {getGraveMapUrl() && (
+            {getGraveMapUrl(graveAddressValue, graveCemeteryNameValue) && (
               <div>
                 <a
-                  href={getGraveMapUrl()!}
+                  href={getGraveMapUrl(graveAddressValue, graveCemeteryNameValue)!}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center rounded border px-3 py-2 text-sm text-green-600 hover:bg-green-50"

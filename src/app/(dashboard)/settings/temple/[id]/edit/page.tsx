@@ -10,6 +10,7 @@ import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { createTempleSchema, type CreateTempleFormData } from '@/features/temple';
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
+import { getAddressMapUrl } from '@/lib/google-maps';
 
 // 寺院編集画面（PRD 4.2.3）
 // 編集は全フィールドを送るため createTempleSchema を使用
@@ -235,7 +236,7 @@ export default function TempleEditPage() {
               {addressValue && (
                 <div className="mt-2">
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressValue)}`}
+                    href={getAddressMapUrl(addressValue)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 rounded border px-3 py-2 text-sm text-green-600 hover:bg-green-50"

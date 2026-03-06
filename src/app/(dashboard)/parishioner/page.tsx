@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
+import { getAddressMapUrl } from '@/lib/google-maps';
 
 type Parishioner = {
   id: string;
@@ -86,7 +87,7 @@ function ParishionerRow({ p }: { p: Parishioner }) {
       <td className="px-4 py-3">
         {p.address ? (
           <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}`}
+            href={getAddressMapUrl(p.address)!}
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:underline"

@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate, formatDateWithOptions } from '@/lib/date-utils';
+import { getAddressMapUrl, getGraveMapUrl } from '@/lib/google-maps';
 
 type ScheduleDetail = {
   id: string;
@@ -539,7 +540,7 @@ export default function ScheduleDetailPage() {
                 <dd>
                   {schedule.parishioner.address}
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(schedule.parishioner.address)}`}
+                    href={getAddressMapUrl(schedule.parishioner.address)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ml-2 rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
@@ -586,13 +587,13 @@ export default function ScheduleDetailPage() {
                 <dt className="font-medium text-gray-500">命日</dt>
                 <dd>{formatDate(schedule.deceased.deathDate)}</dd>
               </div>
-              {(schedule.deceased.graveAddress || schedule.deceased.graveCemeteryName) && (
+              {getGraveMapUrl(schedule.deceased.graveAddress, schedule.deceased.graveCemeteryName) && (
                 <div>
                   <dt className="font-medium text-gray-500">墓</dt>
                   <dd>
                     {schedule.deceased.graveCemeteryName || schedule.deceased.graveAddress}
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(schedule.deceased.graveAddress || schedule.deceased.graveCemeteryName || '')}`}
+                      href={getGraveMapUrl(schedule.deceased.graveAddress, schedule.deceased.graveCemeteryName)!}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ml-2 rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"

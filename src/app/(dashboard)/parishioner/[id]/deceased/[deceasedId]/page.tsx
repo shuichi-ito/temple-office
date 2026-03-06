@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate } from '@/lib/date-utils';
+import { getGraveMapUrl } from '@/lib/google-maps';
 import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
 import { NENKA_TYPES } from '@/features/deceased';
 
@@ -61,28 +62,6 @@ function calculateAge(birthDate: string, deathDate: string): number {
     age--;
   }
   return age;
-}
-
-/** 墓のGoogleマップURL生成
- * - 住所+霊園名の両方がある場合: 両方を使用
- * - 住所のみの場合: 住所を使用
- * - 霊園名のみの場合: 霊園名を使用
- * - どちらもない場合: null（ボタン非表示）
- */
-function getGraveMapUrl(deceased: DeceasedDetail): string | null {
-  const address = deceased.graveAddress?.trim();
-  const cemetery = deceased.graveCemeteryName?.trim();
-
-  if (address && cemetery) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address} ${cemetery}`)}`;
-  }
-  if (address) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
-  }
-  if (cemetery) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cemetery)}`;
-  }
-  return null;
 }
 
 // 故人詳細画面（PRD 4.4.3）
@@ -149,7 +128,7 @@ export default function DeceasedDetailPage() {
   const age = deceased.birthDate
     ? calculateAge(deceased.birthDate, deceased.deathDate)
     : null;
-  const mapUrl = getGraveMapUrl(deceased);
+  const mapUrl = getGraveMapUrl(deceased.graveAddress, deceased.graveCemeteryName);
 
   const enabledNenka = NENKA_TYPES.filter(
     (t) => deceased[t.field as keyof DeceasedDetail] === true

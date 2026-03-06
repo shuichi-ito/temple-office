@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDateTime } from '@/lib/date-utils';
+import { getAddressMapUrl } from '@/lib/google-maps';
 
 type TempleDetail = {
   id: string;
@@ -140,7 +141,7 @@ export default function TempleDetailPage() {
                       {temple.address}
                     </span>
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(temple.address)}`}
+                      href={getAddressMapUrl(temple.address)!}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"

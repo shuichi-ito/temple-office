@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate, toDateInputString } from '@/lib/date-utils';
+import { getAddressMapUrl, getGraveMapUrl } from '@/lib/google-maps';
 
 type ParishionerDetail = {
   id: string;
@@ -69,14 +70,8 @@ function calculateAge(birthDate: string, deathDate: string): number | null {
 }
 
 /** 墓のGoogleマップURL生成（PRD 4.4.3） */
-function getGraveMapUrl(deceased: DeceasedItem): string | null {
-  if (deceased.graveAddress) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deceased.graveAddress)}`;
-  }
-  if (deceased.graveCemeteryName) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(deceased.graveCemeteryName)}`;
-  }
-  return null;
+function getDeceasedGraveMapUrl(deceased: DeceasedItem): string | null {
+  return getGraveMapUrl(deceased.graveAddress, deceased.graveCemeteryName);
 }
 
 // 門徒詳細画面（PRD 4.3.3, 5.2.5）
@@ -211,7 +206,7 @@ export default function ParishionerDetailPage() {
                     {parishioner.address}
                   </span>
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parishioner.address)}`}
+                    href={getAddressMapUrl(parishioner.address)!}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded border px-3 py-1 text-xs text-green-600 hover:bg-green-50"
@@ -276,7 +271,7 @@ export default function ParishionerDetailPage() {
             <div className="space-y-2">
               {deceasedList.map((d) => {
                 const age = d.birthDate ? calculateAge(d.birthDate, d.deathDate) : null;
-                const mapUrl = getGraveMapUrl(d);
+                const mapUrl = getDeceasedGraveMapUrl(d);
                 const deathDateStr = formatDate(d.deathDate);
 
                 return (

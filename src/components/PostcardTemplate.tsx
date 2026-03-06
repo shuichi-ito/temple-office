@@ -94,37 +94,7 @@ export function PostcardTemplate({ postcards }: Props) {
           const kanjiNenka = toKanjiNenkaLabel(card.nenkaLabel);
           return (
             <div key={i}>
-              {/* ===== 通信面（法要案内・全体縦書き）===== */}
-              <div className="postcard-page" style={{
-                fontFamily: 'serif',
-                writingMode: 'vertical-rl' as const,
-                fontSize: '10pt',
-                lineHeight: 2,
-                overflow: 'hidden',
-              }}>
-                <p style={{ fontSize: '14pt', fontWeight: 'bold', margin: '0 0 3mm', textAlign: 'center' }}>
-                  法要のご案内
-                </p>
-
-                <p style={{ margin: '0 0 2mm' }}>
-                  謹啓　時下益々ご清祥のこととお慶び申し上げます
-                </p>
-                <p style={{ margin: '0 0 3mm' }}>
-                  さて下記の通り{kanjiNenka}法要を勤めさせていただきますのでご案内申し上げます
-                </p>
-
-                <p style={{ textAlign: 'center', margin: '3mm 0 2mm' }}>記</p>
-
-                <div style={{ margin: '0 0 2mm' }}>
-                  <p style={{ margin: '0 0 1mm' }}>法名　{card.deceasedBuddhistName}</p>
-                  <p style={{ margin: '0 0 1mm' }}>年回　{kanjiNenka}</p>
-                  <p style={{ margin: '0 0 1mm' }}>日時　{formatDateTimeKanji(card.scheduledDate, card.scheduledTime)}</p>
-                </div>
-
-                <p style={{ marginTop: 'auto' }}>合掌</p>
-              </div>
-
-              {/* ===== 宛名面 ===== */}
+              {/* ===== 宛名面（表面）===== */}
               <div className="postcard-page" style={{
                 fontFamily: 'serif',
                 writingMode: 'vertical-rl' as const,
@@ -162,6 +132,36 @@ export function PostcardTemplate({ postcards }: Props) {
                 </div>
 
 {/* 差出人（寺院名・住所）は不要のため省略 */}
+              </div>
+
+              {/* ===== 通信面（裏面・法要案内・全体縦書き）===== */}
+              <div className="postcard-page" style={{
+                fontFamily: 'serif',
+                writingMode: 'vertical-rl' as const,
+                fontSize: '10pt',
+                lineHeight: 2,
+                overflow: 'hidden',
+              }}>
+                <p style={{ fontSize: '14pt', fontWeight: 'bold', margin: '0 0 3mm', textAlign: 'center' }}>
+                  法要のご案内
+                </p>
+
+                <p style={{ margin: '0 0 2mm' }}>
+                  謹啓　時下益々ご清祥のこととお慶び申し上げます
+                </p>
+                <p style={{ margin: '0 0 3mm' }}>
+                  さて下記の通り{kanjiNenka}法要を勤めさせていただきますのでご案内申し上げます
+                </p>
+
+                <p style={{ textAlign: 'center', margin: '3mm 0 2mm' }}>記</p>
+
+                <div style={{ margin: '0 0 2mm' }}>
+                  <p style={{ margin: '0 0 1mm' }}>法名　{card.deceasedBuddhistName}</p>
+                  <p style={{ margin: '0 0 1mm' }}>年回　{kanjiNenka}</p>
+                  <p style={{ margin: '0 0 1mm' }}>日時　{formatDateTimeKanji(card.scheduledDate, card.scheduledTime)}</p>
+                </div>
+
+                <p style={{ marginTop: 'auto' }}>合掌</p>
               </div>
             </div>
           );

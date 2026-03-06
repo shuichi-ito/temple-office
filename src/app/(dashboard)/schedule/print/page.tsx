@@ -184,6 +184,11 @@ export default function SchedulePrintPage() {
   }
 
   function handlePrint() {
+    // スマートフォン判定（User-Agent）
+    if (/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)) {
+      alert('スマートフォンでは印刷できません。パソコンからご利用ください。');
+      return;
+    }
     window.print();
   }
 

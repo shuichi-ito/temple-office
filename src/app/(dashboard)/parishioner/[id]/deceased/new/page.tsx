@@ -337,6 +337,39 @@ export default function DeceasedNewPage() {
           <fieldset className="space-y-6">
             <legend className="text-lg font-semibold">法要設定</legend>
 
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  SEVEN_DAYS_TYPES.forEach((t) =>
+                    setValue(t.field as keyof CreateDeceasedFormData, true),
+                  );
+                  setValue('performHyakkaichi', true);
+                  NENKA_TYPES.forEach((nt) =>
+                    setValue(nt.field as keyof CreateDeceasedFormData, true),
+                  );
+                }}
+                className="rounded border px-3 py-1 text-xs text-gray-600 hover:bg-gray-100"
+              >
+                すべてON
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  SEVEN_DAYS_TYPES.forEach((t) =>
+                    setValue(t.field as keyof CreateDeceasedFormData, false),
+                  );
+                  setValue('performHyakkaichi', false);
+                  NENKA_TYPES.forEach((nt) =>
+                    setValue(nt.field as keyof CreateDeceasedFormData, false),
+                  );
+                }}
+                className="rounded border px-3 py-1 text-xs text-gray-600 hover:bg-gray-100"
+              >
+                すべてOFF
+              </button>
+            </div>
+
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {SEVEN_DAYS_TYPES.map((t) => (
                 <label key={t.type} className="flex items-center gap-2">

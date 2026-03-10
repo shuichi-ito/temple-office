@@ -34,6 +34,8 @@ cd temple-office
 npm install
 ```
 
+> `npm install` 実行時に、`postinstall` で `prisma generate`（Prismaクライアント生成）、`prepare` で `git config core.hooksPath .githooks`（Gitフック設定）が自動実行されます。これにより、`git pull` で `schema.prisma` が変更された際に `prisma generate` が自動実行される `post-merge` フックが有効になります。
+
 ### 2. 環境変数の設定
 
 プロジェクト直下に `.env` を作成し、必要な変数を設定します。  

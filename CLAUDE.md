@@ -60,6 +60,12 @@
 - **論理削除**: `deletedAt` をセット。`$extends` により一覧から消える。復元不可
 - 「無効化ボタン」の実装で `softDelete` 系関数を呼ばないこと
 
+### Prisma クライアントの自動再生成（Git フック）
+- `git pull` / `git merge` で `prisma/schema.prisma` が変更された場合、`post-merge` フックが自動で `prisma generate` を実行する
+- フックは `.githooks/post-merge` に定義。`npm install` 時に `prepare` スクリプトで `git config core.hooksPath .githooks` が設定される
+- **新しい開発環境をセットアップした場合**: `npm install` を実行すればフックパスが自動設定される
+- **`schema.prisma` を変更するPRをマージした後**: フックが自動実行されるため、手動の `prisma generate` は不要
+
 ### Vercelビルド時の注意
 - `useSearchParams()` を使うコンポーネントは必ず `<Suspense>` で囲む（ビルド時に Suspense 境界を要求するエラーが出る）
 - サードパーティSDK（Resend 等）をモジュールトップレベルで `new` しない。ビルド時に環境変数が未定義でクラッシュするため、遅延初期化パターン（関数内で初回呼び出し時に生成）を使う

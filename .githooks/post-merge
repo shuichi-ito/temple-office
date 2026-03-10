@@ -1,0 +1,13 @@
+#!/bin/sh
+
+# git pull / git merge 後に schema.prisma が変更されていたら prisma generate を自動実行する
+# ORIG_HEAD(マージ前) と HEAD(マージ後) を比較
+
+changed_files=$(git diff --name-only ORIG_HEAD HEAD)
+
+if echo "$changed_files" | grep -q "prisma/schema.prisma"; then
+  echo ""
+  echo "[post-merge] prisma/schema.prisma が変更されました。prisma generate を実行します..."
+  npx prisma generate
+  echo "[post-merge] prisma generate 完了"
+fi

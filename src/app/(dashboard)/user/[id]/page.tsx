@@ -26,13 +26,21 @@ type UserDetail = {
 
 type Permission = {
   canViewParishioner: boolean;
+  canCreateParishioner: boolean;
   canEditParishioner: boolean;
+  canDeleteParishioner: boolean;
   canViewDeceased: boolean;
+  canCreateDeceased: boolean;
   canEditDeceased: boolean;
+  canDeleteDeceased: boolean;
   canViewSchedule: boolean;
   canEditSchedule: boolean;
+  canCancelSchedule: boolean;
+  canCompleteSchedule: boolean;
   canViewOffering: boolean;
+  canCreateOffering: boolean;
   canEditOffering: boolean;
+  canDeleteOffering: boolean;
   canCloseFiscalYear: boolean;
   canManageTemple: boolean;
   canManageOfferingType: boolean;
@@ -46,50 +54,37 @@ const permissionGroups = [
     label: '門徒管理',
     items: [
       { key: 'canViewParishioner' as const, label: '閲覧' },
-      { key: 'canEditParishioner' as const, label: '登録・編集・削除' },
+      { key: 'canCreateParishioner' as const, label: '登録' },
+      { key: 'canEditParishioner' as const, label: '編集' },
+      { key: 'canDeleteParishioner' as const, label: '削除' },
     ],
   },
   {
     label: '故人管理',
     items: [
       { key: 'canViewDeceased' as const, label: '閲覧' },
-      { key: 'canEditDeceased' as const, label: '登録・編集・削除' },
+      { key: 'canCreateDeceased' as const, label: '登録' },
+      { key: 'canEditDeceased' as const, label: '編集' },
+      { key: 'canDeleteDeceased' as const, label: '削除' },
     ],
   },
   {
     label: 'スケジュール管理',
     items: [
       { key: 'canViewSchedule' as const, label: '閲覧' },
-      { key: 'canEditSchedule' as const, label: '編集・キャンセル・完了' },
+      { key: 'canEditSchedule' as const, label: '編集' },
+      { key: 'canCancelSchedule' as const, label: 'キャンセル' },
+      { key: 'canCompleteSchedule' as const, label: '完了' },
     ],
   },
   {
     label: 'お布施管理',
     items: [
       { key: 'canViewOffering' as const, label: '閲覧' },
-      { key: 'canEditOffering' as const, label: '登録・編集・削除' },
+      { key: 'canCreateOffering' as const, label: '登録' },
+      { key: 'canEditOffering' as const, label: '編集' },
+      { key: 'canDeleteOffering' as const, label: '削除' },
     ],
-  },
-  {
-    label: '年度締め',
-    items: [
-      { key: 'canCloseFiscalYear' as const, label: '年度締め・解除' },
-    ],
-  },
-  {
-    label: 'マスタ管理',
-    items: [
-      { key: 'canManageTemple' as const, label: '寺院マスタ' },
-      { key: 'canManageOfferingType' as const, label: 'お布施種別マスタ' },
-    ],
-  },
-  {
-    label: 'ユーザー管理',
-    items: [
-      { key: 'canViewUser' as const, label: '閲覧' },
-      { key: 'canEditUser' as const, label: '登録・編集・削除' },
-    ],
-    note: '※ 自分自身のプロフィール編集は全ユーザーが可能です',
   },
 ];
 
@@ -110,23 +105,25 @@ export default function UserDetailPage() {
   const [saveMessage, setSaveMessage] = useState('');
 
   useEffect(() => {
-    Promise.all([
-      fetch(`/api/user/${id}`).then(async (res) => {
+    fetch(`/api/user/${id}`)
+      .then(async (res) => {
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));
           throw new Error(data.error || 'ユーザーの取得に失敗しました');
         }
         return res.json();
-      }),
-      fetch(`/api/user/${id}/permission`).then((res) => {
-        if (!res.ok) return { permission: null };
-        return res.json();
-      }),
-    ])
-      .then(([userData, permData]) => {
+      })
+      .then(async (userData) => {
         setUser(userData.user);
-        setPermission(permData.permission);
-        setEditingPermission(permData.permission);
+        // スタッフのみ権限設定を取得
+        if (userData.user.role === 'staff') {
+          const permRes = await fetch(`/api/user/${id}/permission`);
+          if (permRes.ok) {
+            const permData = await permRes.json();
+            setPermission(permData.permission);
+            setEditingPermission(permData.permission);
+          }
+        }
         setLoading(false);
       })
       .catch((e) => {
@@ -217,27 +214,29 @@ export default function UserDetailPage() {
       </div>
 
       <div className="mt-4 rounded-lg bg-white p-6 shadow-sm">
-      {/* タブ切り替え */}
-      <div className="border-b">
-        <nav className="flex gap-4">
-          <button
-            onClick={() => setTab('info')}
-            className={`border-b-2 px-1 pb-2 text-sm font-medium ${
-              tab === 'info' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            基本情報
-          </button>
-          <button
-            onClick={() => setTab('permission')}
-            className={`border-b-2 px-1 pb-2 text-sm font-medium ${
-              tab === 'permission' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            権限設定
-          </button>
-        </nav>
-      </div>
+      {/* タブ切り替え（対象がスタッフ かつ 閲覧者が管理者の場合のみ権限設定タブを表示） */}
+      {user.role === 'staff' && permission !== null && (
+        <div className="border-b">
+          <nav className="flex gap-4">
+            <button
+              onClick={() => setTab('info')}
+              className={`border-b-2 px-1 pb-2 text-sm font-medium ${
+                tab === 'info' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              基本情報
+            </button>
+            <button
+              onClick={() => setTab('permission')}
+              className={`border-b-2 px-1 pb-2 text-sm font-medium ${
+                tab === 'permission' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              権限設定
+            </button>
+          </nav>
+        </div>
+      )}
 
       {/* 基本情報タブ */}
       {tab === 'info' && (
@@ -335,9 +334,6 @@ export default function UserDetailPage() {
                     </label>
                   ))}
                 </div>
-                {'note' in group && group.note && (
-                  <p className="mt-2 text-xs text-gray-500">{group.note}</p>
-                )}
               </div>
             ))}
           </div>

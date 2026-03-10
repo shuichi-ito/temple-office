@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import type { Session } from 'next-auth';
 import { auth } from '@/lib/auth';
 import type { ZodType, output as ZodOutput } from 'zod';
+import prisma from '@/lib/prisma';
+import type { PermissionChecker } from '@/lib/role';
 
 // ────────────────────────────────────────────
 // 型定義
@@ -22,15 +24,17 @@ export type ValidateResult<T> =
 export type ErrorStatusMapping = ReadonlyArray<readonly [keyword: string, status: number]>;
 
 // ────────────────────────────────────────────
-// requireAuth — 認証 + 権限チェック
+// requireAuth — 認証 + ロール権限 + カスタム権限チェック
 // ────────────────────────────────────────────
 
 /**
  * セッションを取得し、未認証なら 401 を返す。
- * permissionFn を渡すと権限チェックも行い、失敗時は 403 を返す。
+ * permissionFn を渡すと以下の2段階チェックを行い、失敗時は 403 を返す:
+ *   1. ロールベース: PERMISSION_MAP によるロール判定
+ *   2. カスタム権限: UserPermission テーブルの個別フラグ判定
  */
 export async function requireAuth(
-  permissionFn?: (role: string) => boolean
+  permissionFn?: PermissionChecker
 ): Promise<AuthResult> {
   const session = await auth();
   if (!session) {
@@ -39,12 +43,34 @@ export async function requireAuth(
       response: NextResponse.json({ error: '認証が必要です' }, { status: 401 }),
     };
   }
-  if (permissionFn && !permissionFn(session.user.role)) {
-    return {
-      ok: false,
-      response: NextResponse.json({ error: '権限がありません' }, { status: 403 }),
-    };
+
+  if (permissionFn) {
+    // 1. ロールベースチェック
+    if (!permissionFn(session.user.role)) {
+      return {
+        ok: false,
+        response: NextResponse.json({ error: '権限がありません' }, { status: 403 }),
+      };
+    }
+
+    // 2. カスタム権限チェック（UserPermission テーブル）
+    const { permissionKey } = permissionFn;
+    if (permissionKey) {
+      const userPermission = await prisma.userPermission.findUnique({
+        where: { userId: session.user.id },
+      });
+      if (
+        userPermission &&
+        (userPermission as Record<string, unknown>)[permissionKey] === false
+      ) {
+        return {
+          ok: false,
+          response: NextResponse.json({ error: '権限がありません' }, { status: 403 }),
+        };
+      }
+    }
   }
+
   return { ok: true, session };
 }
 

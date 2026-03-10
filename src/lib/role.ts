@@ -91,40 +91,44 @@ export function can(permission: Permission, role: string): boolean {
 }
 
 // ────────────────────────────────────────────
-// 後方互換ラッパー（requireAuth に渡す用）
-// 署名: (role: string) => boolean
+// PermissionChecker（requireAuth に渡す用）
+// permissionKey: UserPermission テーブルのカラム名（カスタム権限チェック用）
 // ────────────────────────────────────────────
 
-export const canViewUsers = (role: string) => can('view:users', role);
-export const canEditUsers = (role: string) => can('edit:users', role);
-export const canViewParishioner = (role: string) =>
-  can('view:parishioner', role);
-export const canCreateParishioner = (role: string) =>
-  can('create:parishioner', role);
-export const canEditParishioner = (role: string) =>
-  can('edit:parishioner', role);
-export const canDeleteParishioner = (role: string) =>
-  can('delete:parishioner', role);
-export const canViewDeceased = (role: string) => can('view:deceased', role);
-export const canCreateDeceased = (role: string) => can('create:deceased', role);
-export const canEditDeceased = (role: string) => can('edit:deceased', role);
-export const canDeleteDeceased = (role: string) => can('delete:deceased', role);
-export const canViewSchedule = (role: string) => can('view:schedule', role);
-export const canEditSchedule = (role: string) => can('edit:schedule', role);
-export const canCancelSchedule = (role: string) => can('cancel:schedule', role);
-export const canCompleteSchedule = (role: string) =>
-  can('complete:schedule', role);
-export const canViewOffering = (role: string) => can('view:offering', role);
-export const canCreateOffering = (role: string) =>
-  can('create:offering', role);
-export const canEditOffering = (role: string) => can('edit:offering', role);
-export const canDeleteOffering = (role: string) =>
-  can('delete:offering', role);
-export const canManageOfferingType = (role: string) =>
-  can('manage:offering-type', role);
-export const canCloseFiscalYear = (role: string) =>
-  can('close:fiscal-year', role);
-export const canManageTemple = (role: string) => can('manage:temple', role);
-export const canExecuteBackup = (role: string) =>
-  can('execute:backup', role);
-export const canRestore = (role: string) => can('restore:backup', role);
+/** requireAuth に渡す権限チェック関数の型 */
+export type PermissionChecker = ((role: string) => boolean) & {
+  /** UserPermission テーブルのカラム名（未設定の場合はカスタム権限チェックをスキップ） */
+  permissionKey?: string;
+};
+
+/** permissionKey 付きの権限チェック関数を生成するヘルパー */
+function createChecker(permission: Permission, permissionKey?: string): PermissionChecker {
+  const fn: PermissionChecker = (role: string) => can(permission, role);
+  if (permissionKey) fn.permissionKey = permissionKey;
+  return fn;
+}
+
+export const canViewUsers = createChecker('view:users', 'canViewUser');
+export const canEditUsers = createChecker('edit:users', 'canEditUser');
+export const canViewParishioner = createChecker('view:parishioner', 'canViewParishioner');
+export const canCreateParishioner = createChecker('create:parishioner', 'canCreateParishioner');
+export const canEditParishioner = createChecker('edit:parishioner', 'canEditParishioner');
+export const canDeleteParishioner = createChecker('delete:parishioner', 'canDeleteParishioner');
+export const canViewDeceased = createChecker('view:deceased', 'canViewDeceased');
+export const canCreateDeceased = createChecker('create:deceased', 'canCreateDeceased');
+export const canEditDeceased = createChecker('edit:deceased', 'canEditDeceased');
+export const canDeleteDeceased = createChecker('delete:deceased', 'canDeleteDeceased');
+export const canViewSchedule = createChecker('view:schedule', 'canViewSchedule');
+export const canEditSchedule = createChecker('edit:schedule', 'canEditSchedule');
+export const canCancelSchedule = createChecker('cancel:schedule', 'canCancelSchedule');
+export const canCompleteSchedule = createChecker('complete:schedule', 'canCompleteSchedule');
+export const canViewOffering = createChecker('view:offering', 'canViewOffering');
+export const canCreateOffering = createChecker('create:offering', 'canCreateOffering');
+export const canEditOffering = createChecker('edit:offering', 'canEditOffering');
+export const canDeleteOffering = createChecker('delete:offering', 'canDeleteOffering');
+export const canManageOfferingType = createChecker('manage:offering-type', 'canManageOfferingType');
+export const canCloseFiscalYear = createChecker('close:fiscal-year', 'canCloseFiscalYear');
+export const canManageTemple = createChecker('manage:temple', 'canManageTemple');
+// backup/restore は UserPermission カラムがないため permissionKey なし
+export const canExecuteBackup = createChecker('execute:backup');
+export const canRestore = createChecker('restore:backup');

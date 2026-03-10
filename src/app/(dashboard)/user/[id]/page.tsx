@@ -34,7 +34,6 @@ type Permission = {
   canCompleteSchedule: boolean;
   canViewOffering: boolean;
   canEditOffering: boolean;
-  canExportOffering: boolean;
   canCloseFiscalYear: boolean;
   canUnlockFiscalYear: boolean;
   canManageTemple: boolean;
@@ -73,7 +72,6 @@ const permissionGroups = [
     items: [
       { key: 'canViewOffering' as const, label: '閲覧' },
       { key: 'canEditOffering' as const, label: '登録・編集・削除' },
-      { key: 'canExportOffering' as const, label: 'エクスポート' },
     ],
   },
   {

@@ -457,7 +457,6 @@ model UserPermission {
 
   canViewOffering       Boolean   @default(true)
   canEditOffering       Boolean   @default(false)
-  canExportOffering     Boolean   @default(false)
 
   canCloseFiscalYear    Boolean   @default(false)
   canUnlockFiscalYear   Boolean   @default(false)

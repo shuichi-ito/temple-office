@@ -635,8 +635,7 @@ model UserPermission {
   
   canViewOffering       Boolean   @default(true)
   canEditOffering       Boolean   @default(false)
-  canExportOffering     Boolean   @default(false)
-  
+
   canCloseFiscalYear    Boolean   @default(false)
   canUnlockFiscalYear   Boolean   @default(false)
   
@@ -1265,10 +1264,6 @@ model PasswordResetToken {
 - 件数
 - 平均金額
 
-**エクスポート**:
-- CSV形式でダウンロード
-- 管理者・スタッフのみ
-
 ### 4.7 年度締め機能
 
 #### 4.7.1 年度締め実行
@@ -1475,7 +1470,6 @@ model PasswordResetToken {
 - お布施管理:
   - 閲覧
   - 登録・編集・削除
-  - エクスポート
 - 年度締め:
   - 年度締め実行
   - 年度締め解除
@@ -2030,7 +2024,6 @@ flowchart TD
 お布施管理:
 [✓] 閲覧
 [✓] 登録・編集・削除
-[✓] エクスポート
 
 年度締め:
 [ ] 年度締め実行

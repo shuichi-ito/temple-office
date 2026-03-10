@@ -68,7 +68,6 @@ export const permissionSchema = z.object({
   canCompleteSchedule: z.boolean(),
   canViewOffering: z.boolean(),
   canEditOffering: z.boolean(),
-  canExportOffering: z.boolean(),
   canCloseFiscalYear: z.boolean(),
   canUnlockFiscalYear: z.boolean(),
   canManageTemple: z.boolean(),

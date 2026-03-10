@@ -52,7 +52,6 @@ export type PermissionInput = {
   canCompleteSchedule: boolean;
   canViewOffering: boolean;
   canEditOffering: boolean;
-  canExportOffering: boolean;
   canCloseFiscalYear: boolean;
   canUnlockFiscalYear: boolean;
   canManageTemple: boolean;

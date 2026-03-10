@@ -32,7 +32,7 @@ export const updateOfferingSchema = z
     amount: z.number().int().min(0, '金額は0以上で入力してください').nullable().optional(),
     offeringDate: z.string().trim().optional(),
     isCollected: z.boolean().optional(),
-    memo: z.string().trim().optional(),
+    memo: z.string().trim().nullable().optional(),
   })
   .refine(
     (data) => {

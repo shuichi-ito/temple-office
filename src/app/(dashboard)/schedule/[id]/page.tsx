@@ -64,6 +64,7 @@ export default function ScheduleDetailPage() {
   const [isCollected, setIsCollected] = useState(true);
   const [completeMemo, setCompleteMemo] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [completeAttempted, setCompleteAttempted] = useState(false);
 
   // 日付・時刻・備考編集
   const [editingDate, setEditingDate] = useState(false);
@@ -88,6 +89,16 @@ export default function ScheduleDetailPage() {
   }, [id]);
 
   const openCompleteModal = async () => {
+    // 予定日より前に完了する場合は確認ダイアログを表示
+    const scheduledDate = schedule!.scheduledDate.split('T')[0];
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    if (todayStr < scheduledDate) {
+      if (!confirm(`予定日（${scheduledDate}）より前に完了しようとしています。\n必要があれば予定日を変更してください。\nこのまま完了しますか？`)) {
+        return;
+      }
+    }
+
     // お布施種別一覧を取得
     try {
       const res = await fetch('/api/offering-type');
@@ -96,10 +107,13 @@ export default function ScheduleDetailPage() {
         setOfferingTypes(data.offeringTypes);
       }
     } catch { /* ignore */ }
+    setCompleteAttempted(false);
     setShowCompleteModal(true);
   };
 
   const handleComplete = async () => {
+    setCompleteAttempted(true);
+    if (isCollected && !amount) return;
     setSubmitting(true);
     try {
       const res = await fetch(`/api/schedule/${id}/complete`, {
@@ -659,15 +673,20 @@ export default function ScheduleDetailPage() {
 
               {isCollected && (
                 <div>
-                  <label className="mb-1 block text-sm font-medium">金額</label>
+                  <label className="mb-1 block text-sm font-medium">
+                    金額<span className="ml-1 text-red-500">*</span>
+                  </label>
                   <input
                     type="number"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     min="0"
-                    className="w-full rounded border px-3 py-2 text-sm"
+                    className={`w-full rounded border px-3 py-2 text-sm ${completeAttempted && !amount ? 'border-red-300' : ''}`}
                     placeholder="金額を入力"
                   />
+                  {completeAttempted && !amount && (
+                    <p className="mt-1 text-xs text-red-500">金額を入力してください</p>
+                  )}
                 </div>
               )}
 
@@ -691,7 +710,7 @@ export default function ScheduleDetailPage() {
               </button>
               <button
                 onClick={handleComplete}
-                disabled={submitting || (isCollected && !amount)}
+                disabled={submitting}
                 className="rounded bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700 disabled:opacity-50"
               >
                 {submitting ? '処理中...' : '完了する'}

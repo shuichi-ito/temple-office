@@ -176,6 +176,29 @@ export default function ScheduleDetailPage() {
     }
   };
 
+  const handleRestore = async () => {
+    if (!confirm('キャンセルを解除してスケジュールを復元しますか？')) return;
+    try {
+      const body: Record<string, unknown> = {};
+      if (schedule!.updatedAt) {
+        body.updatedAt = schedule!.updatedAt;
+      }
+      const res = await fetch(`/api/schedule/${id}/restore`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'キャンセル解除に失敗しました');
+      }
+      showToast('キャンセルを解除しました');
+      window.location.reload();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラー', 'error');
+    }
+  };
+
   const saveDate = async (date: string) => {
     try {
       // 仮想スケジュールの場合は updatedAt を送らない
@@ -393,6 +416,14 @@ export default function ScheduleDetailPage() {
                 キャンセル
               </button>
             </>
+          )}
+          {!schedule.isActive && !schedule.isCompleted && (
+            <button
+              onClick={handleRestore}
+              className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
+            >
+              キャンセル解除
+            </button>
           )}
         </div>
       </div>

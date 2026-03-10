@@ -739,6 +739,26 @@ export async function cancelSchedule(id: string, userId: string, clientUpdatedAt
   });
 }
 
+/** スケジュールのキャンセル解除（isActive = true に戻す） */
+export async function restoreSchedule(id: string, userId: string, clientUpdatedAt?: string) {
+  const schedule = await findScheduleByIdFromRepo(id);
+  if (!schedule) {
+    throw new Error('スケジュールが見つかりません');
+  }
+  if (clientUpdatedAt) assertNotStale(schedule.updatedAt, clientUpdatedAt);
+  if (schedule.isActive) {
+    throw new Error('このスケジュールはキャンセルされていません');
+  }
+  if (schedule.isCompleted) {
+    throw new Error('完了済みのスケジュールは復元できません');
+  }
+
+  return updateScheduleInRepo(id, {
+    isActive: true,
+    updatedBy: userId,
+  });
+}
+
 /**
  * 月参りスケジュールの一括変更（指定日以降を再生成）
  * PRD 4.5.4: 旧テンプレートの effectiveUntil を設定し、新テンプレートを作成

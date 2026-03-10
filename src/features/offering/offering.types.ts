@@ -30,7 +30,7 @@ export type CreateOfferingInput = {
   amount?: number | null;
   offeringDate: string; // ISO日付文字列
   isCollected: boolean;
-  memo?: string;
+  memo?: string | null;
 };
 
 /** お布施更新入力（全フィールド任意） */

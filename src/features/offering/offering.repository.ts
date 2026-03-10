@@ -148,7 +148,7 @@ export async function createOffering(data: {
   isCollected: boolean;
   collectedAt?: Date;
   fiscalYear: number;
-  memo?: string;
+  memo?: string | null;
   createdBy: string;
   updatedBy: string;
 }) {
@@ -164,7 +164,7 @@ export async function updateOffering(
     offeringDate?: Date;
     isCollected?: boolean;
     collectedAt?: Date | null;
-    memo?: string;
+    memo?: string | null;
     updatedBy: string;
   }
 ) {

@@ -19,6 +19,7 @@ export async function GET() {
         address: temple.address,
         postalCode: temple.postalCode,
         phoneNumber: temple.phoneNumber,
+        fiscalYearStartMonth: temple.fiscalYearStartMonth,
       },
     });
   } catch (error) {

@@ -52,6 +52,28 @@ function OfferingListContent() {
   const [typeFilter, setTypeFilter] = useState(() => searchParams.get('offeringTypeId') ?? '');
   const [collectedFilter, setCollectedFilter] = useState(() => searchParams.get('isCollected') ?? '');
   const [parishionerId, setParishionerId] = useState(() => searchParams.get('parishionerId') ?? '');
+  const [fromInitialized, setFromInitialized] = useState(() => !!searchParams.get('from'));
+
+  // 寺院の年度開始月から開始日をデフォルト設定
+  useEffect(() => {
+    if (fromInitialized) return;
+    fetch('/api/temple/me')
+      .then((res) => res.json())
+      .then((data) => {
+        const startMonth = data.temple?.fiscalYearStartMonth ?? 4;
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        // 現在月が年度開始月より前なら前年度
+        const fiscalYear = month < startMonth ? year - 1 : year;
+        const mm = String(startMonth).padStart(2, '0');
+        setFrom(`${fiscalYear}-${mm}-01`);
+        setFromInitialized(true);
+      })
+      .catch(() => {
+        setFromInitialized(true);
+      });
+  }, [fromInitialized]);
 
   const fetchOfferings = useCallback(async () => {
     setLoading(true);
@@ -80,8 +102,9 @@ function OfferingListContent() {
   }, [from, to, typeFilter, collectedFilter, parishionerId]);
 
   useEffect(() => {
+    if (!fromInitialized) return;
     fetchOfferings();
-  }, [fetchOfferings]);
+  }, [fetchOfferings, fromInitialized]);
 
   // フィルタ状態をURLに同期（ブラウザバック時の復元用）
   useEffect(() => {

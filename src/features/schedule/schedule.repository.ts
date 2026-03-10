@@ -115,6 +115,12 @@ export async function findScheduleById(id: string) {
           graveCemeteryName: true,
         },
       },
+      offering: {
+        select: {
+          id: true,
+          amount: true,
+        },
+      },
     },
   });
 }

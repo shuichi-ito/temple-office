@@ -21,6 +21,7 @@ type ScheduleDetail = {
   completedAt: string | null;
   isModified: boolean;
   offeringId: string | null;
+  offeringAmount: number | null;
   memo: string | null;
   updatedAt: string;
   parishioner: {
@@ -656,12 +657,17 @@ export default function ScheduleDetailPage() {
         {schedule.offeringId && (
           <section>
             <h2 className="mb-3 border-b pb-1 text-lg font-semibold">お布施記録</h2>
-            <Link
-              href={`/offering/${schedule.offeringId}`}
-              className="text-sm text-blue-600 hover:underline"
-            >
-              お布施記録を表示
-            </Link>
+            <p className="text-sm">
+              {schedule.offeringAmount != null
+                ? `${schedule.offeringAmount.toLocaleString()}円`
+                : '金額未設定'}
+              （<Link
+                href={`/offering/${schedule.offeringId}`}
+                className="text-blue-600 hover:underline"
+              >
+                詳細表示
+              </Link>）
+            </p>
           </section>
         )}
         </div>

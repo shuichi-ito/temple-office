@@ -130,6 +130,7 @@ export type ScheduleDetail = {
   exceptionType: string | null;
   originalDate: Date | null;
   offeringId: string | null;
+  offeringAmount: number | null;
   memo: string | null;
   parishioner: {
     id: string;
@@ -172,6 +173,7 @@ export type VirtualSchedule = {
   exceptionType: null;
   originalDate: null;
   offeringId: null;
+  offeringAmount: null;
   memo: null;
   isVirtual: true;
   parishioner: {

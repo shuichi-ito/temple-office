@@ -207,6 +207,7 @@ export function computeVirtualMonthlySchedules(
         exceptionType: null,
         originalDate: null,
         offeringId: null,
+        offeringAmount: null,
         memo: null,
         isVirtual: true,
         parishioner: template.parishioner,
@@ -576,6 +577,7 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
       exceptionType: null,
       originalDate: null,
       offeringId: null,
+      offeringAmount: null,
       memo: null,
       parishioner: template.parishioner
         ? {
@@ -613,6 +615,7 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
     exceptionType: schedule.exceptionType,
     originalDate: schedule.originalDate,
     offeringId: schedule.offeringId,
+    offeringAmount: schedule.offering?.amount ?? null,
     memo: schedule.memo,
     parishioner: schedule.parishioner
       ? {

@@ -102,7 +102,6 @@ export default function UserDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState('');
 
   useEffect(() => {
     fetch(`/api/user/${id}`)
@@ -157,7 +156,6 @@ export default function UserDetailPage() {
   const handleSavePermission = async () => {
     if (!editingPermission) return;
     setSaving(true);
-    setSaveMessage('');
 
     try {
       const res = await fetch(`/api/user/${id}/permission`, {
@@ -172,9 +170,9 @@ export default function UserDetailPage() {
       }
 
       setPermission(editingPermission);
-      setSaveMessage('権限を更新しました');
+      showToast('権限を更新しました');
     } catch (e) {
-      setSaveMessage(e instanceof Error ? e.message : '通信エラーが発生しました');
+      showToast(e instanceof Error ? e.message : '通信エラーが発生しました', 'error');
     } finally {
       setSaving(false);
     }
@@ -306,18 +304,6 @@ export default function UserDetailPage() {
       {/* 権限設定タブ（PRD 4.10.3） */}
       {tab === 'permission' && editingPermission && (
         <div className="mt-6">
-          {saveMessage && (
-            <div
-              className={`mb-4 rounded border p-3 text-sm ${
-                saveMessage.includes('更新しました')
-                  ? 'border-green-300 bg-green-50 text-green-700'
-                  : 'border-red-300 bg-red-50 text-red-700'
-              }`}
-            >
-              {saveMessage}
-            </div>
-          )}
-
           <div className="space-y-6">
             {permissionGroups.map((group) => (
               <div key={group.label} className="rounded border p-4">

@@ -17,6 +17,7 @@ type DeceasedDetail = {
   secularName: string;
   secularNameKana: string;
   buddhistName: string;
+  relationship: string | null;
   deathDate: string;
   birthDate: string | null;
   gender: string;
@@ -168,6 +169,10 @@ export default function DeceasedDetailPage() {
             <div>
               <dt className="font-medium text-gray-500">法名</dt>
               <dd>{deceased.buddhistName}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-gray-500">門徒との続柄</dt>
+              <dd>{deceased.relationship?.trim() || 'なし'}</dd>
             </div>
             <div>
               <dt className="font-medium text-gray-500">命日</dt>

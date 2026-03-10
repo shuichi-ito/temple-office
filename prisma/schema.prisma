@@ -114,6 +114,7 @@ model Deceased {
   secularName          String    // 俗名
   secularNameKana      String    // 俗名（ふりがな・ひらがな）
   buddhistName         String    // 法名
+  relationship         String?   // 門徒との続柄（例: 父、母、祖父 等）
   birthDate            DateTime? // 生年月日（享年計算用）
   deathDate            DateTime  // 命日
   gender               String    // 性別（"male" / "female" / "other"）

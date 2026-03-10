@@ -13,6 +13,7 @@ export const createDeceasedSchema = z.object({
     .min(1, '俗名ふりがなを入力してください')
     .regex(hiraganaRegex, 'ふりがなはひらがなで入力してください'),
   buddhistName: z.string().trim().min(1, '法名を入力してください'),
+  relationship: z.string().trim().nullable().optional(),
   deathDate: z.string().trim().min(1, '命日を入力してください'),
   gender: z.enum(['male', 'female', 'other'], {
     error: '性別を選択してください',

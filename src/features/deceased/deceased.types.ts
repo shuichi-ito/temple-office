@@ -24,6 +24,7 @@ export type CreateDeceasedInput = {
   secularName: string;
   secularNameKana: string;
   buddhistName: string;
+  relationship?: string | null; // 門徒との続柄
   deathDate: string; // ISO日付文字列 YYYY-MM-DD
   gender: Gender;
   birthDate?: string; // ISO日付文字列 YYYY-MM-DD
@@ -72,6 +73,7 @@ export type DeceasedDetail = {
   secularName: string;
   secularNameKana: string;
   buddhistName: string;
+  relationship: string | null;
   deathDate: Date;
   birthDate: Date | null;
   gender: string;

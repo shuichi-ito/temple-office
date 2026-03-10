@@ -31,6 +31,14 @@ export default function ParishionerEditPage() {
   const originalVisitEnabledRef = useRef<boolean>(false);
   // 楽観的ロック用: データ取得時の updatedAt を保持
   const updatedAtRef = useRef<string>('');
+  // 名前変更検出用: 初期ロード時の姓・名を保持
+  const originalNameRef = useRef<{ familyName: string; givenName: string }>({ familyName: '', givenName: '' });
+
+  // 続柄確認モーダル用
+  type DeceasedRelationship = { id: string; secularName: string; relationship: string };
+  const [showRelationshipModal, setShowRelationshipModal] = useState(false);
+  const [deceasedRelationships, setDeceasedRelationships] = useState<DeceasedRelationship[]>([]);
+  const [isUpdatingRelationships, setIsUpdatingRelationships] = useState(false);
 
   // 月忌日変更確認ダイアログ
   const [showVisitOffConfirm, setShowVisitOffConfirm] = useState(false);
@@ -66,6 +74,7 @@ export default function ParishionerEditPage() {
         originalMemorialDayRef.current = p.monthlyMemorialDay;
         originalVisitEnabledRef.current = p.monthlyVisitEnabled;
         updatedAtRef.current = p.updatedAt;
+        originalNameRef.current = { familyName: p.familyName, givenName: p.givenName || '' };
         reset({
           familyName: p.familyName,
           familyNameKana: p.familyNameKana,
@@ -200,6 +209,32 @@ export default function ParishionerEditPage() {
       }
 
       showToast('門徒情報を更新しました');
+
+      // 名前が変更された場合、故人の続柄確認モーダルを表示
+      const nameChanged =
+        data.familyName !== originalNameRef.current.familyName ||
+        (data.givenName || '') !== originalNameRef.current.givenName;
+      if (nameChanged) {
+        try {
+          const deceasedRes = await fetch(`/api/parishioner/${id}/deceased`);
+          if (deceasedRes.ok) {
+            const deceasedData = await deceasedRes.json();
+            const deceasedList = deceasedData.deceased;
+            if (deceasedList && deceasedList.length > 0) {
+              setDeceasedRelationships(
+                deceasedList.map((d: { id: string; secularName: string; relationship: string | null }) => ({
+                  id: d.id,
+                  secularName: d.secularName,
+                  relationship: d.relationship || '',
+                }))
+              );
+              setShowRelationshipModal(true);
+              return; // モーダル表示中は遷移しない
+            }
+          }
+        } catch { /* 故人取得失敗時は続柄確認をスキップ */ }
+      }
+
       router.push(`/parishioner/${id}`);
     } catch {
       showToast('通信エラーが発生しました', 'error');
@@ -557,6 +592,75 @@ export default function ParishionerEditPage() {
                 className="flex-1 rounded bg-orange-600 px-3 py-2 text-sm text-white hover:bg-orange-700 disabled:opacity-50"
               >
                 {isSubmitting ? '更新中...' : '無効にして更新'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 続柄確認モーダル（門徒名変更時に故人との続柄を更新） */}
+      {showRelationshipModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+            <h2 className="text-lg font-bold">故人との続柄の確認</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              門徒名が変更されました。故人との続柄を確認・更新してください。
+            </p>
+            <div className="mt-4 space-y-3">
+              {deceasedRelationships.map((d, i) => (
+                <div key={d.id} className="flex items-center gap-3">
+                  <span className="min-w-[5rem] text-sm font-medium">{d.secularName}</span>
+                  <input
+                    type="text"
+                    value={d.relationship}
+                    onChange={(e) => {
+                      const updated = [...deceasedRelationships];
+                      updated[i] = { ...d, relationship: e.target.value };
+                      setDeceasedRelationships(updated);
+                    }}
+                    placeholder="例: 父、母、祖父"
+                    className="flex-1 rounded border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowRelationshipModal(false);
+                  router.push(`/parishioner/${id}`);
+                }}
+                className="flex-1 rounded border px-3 py-2 text-sm hover:bg-gray-100"
+              >
+                スキップ
+              </button>
+              <button
+                type="button"
+                disabled={isUpdatingRelationships}
+                onClick={async () => {
+                  setIsUpdatingRelationships(true);
+                  try {
+                    // 各故人の続柄を更新
+                    for (const d of deceasedRelationships) {
+                      await fetch(`/api/deceased/${d.id}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ relationship: d.relationship || null }),
+                      });
+                    }
+                    showToast('続柄を更新しました');
+                  } catch {
+                    showToast('続柄の更新に失敗しました', 'error');
+                  } finally {
+                    setIsUpdatingRelationships(false);
+                    setShowRelationshipModal(false);
+                    router.push(`/parishioner/${id}`);
+                  }
+                }}
+                className="flex-1 rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {isUpdatingRelationships ? '更新中...' : '更新'}
               </button>
             </div>
           </div>

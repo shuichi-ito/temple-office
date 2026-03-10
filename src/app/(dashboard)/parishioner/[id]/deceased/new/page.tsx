@@ -259,6 +259,16 @@ export default function DeceasedNewPage() {
             </div>
 
             <div>
+              <label className="mb-1 block text-sm font-medium">門徒との続柄</label>
+              <input
+                type="text"
+                {...register('relationship')}
+                placeholder="例: 父、母、祖父"
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
               <label className="mb-1 block text-sm font-medium">
                 命日 <span className="text-red-500">*</span>
               </label>

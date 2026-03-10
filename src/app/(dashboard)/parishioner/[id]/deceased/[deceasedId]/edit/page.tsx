@@ -87,6 +87,7 @@ export default function DeceasedEditPage() {
           secularName: d.secularName,
           secularNameKana: d.secularNameKana,
           buddhistName: d.buddhistName,
+          relationship: d.relationship || '',
           deathDate: d.deathDate ? d.deathDate.split('T')[0] : '',
           gender: d.gender,
           birthDate: d.birthDate ? d.birthDate.split('T')[0] : '',
@@ -262,6 +263,16 @@ export default function DeceasedEditPage() {
               {errors.buddhistName && (
                 <p className="mt-1 text-sm text-red-500">{errors.buddhistName.message}</p>
               )}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium">門徒との続柄</label>
+              <input
+                type="text"
+                {...register('relationship')}
+                placeholder="例: 父、母、祖父"
+                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              />
             </div>
 
             <div>

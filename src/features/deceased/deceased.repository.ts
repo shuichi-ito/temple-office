@@ -22,6 +22,7 @@ export async function createDeceased(data: {
   secularName: string;
   secularNameKana: string;
   buddhistName: string;
+  relationship?: string | null;
   deathDate: Date;
   gender: string;
   birthDate?: Date;
@@ -61,6 +62,7 @@ export async function updateDeceased(
     secularName?: string;
     secularNameKana?: string;
     buddhistName?: string;
+    relationship?: string | null;
     deathDate?: Date;
     gender?: string;
     birthDate?: Date;

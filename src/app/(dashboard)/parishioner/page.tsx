@@ -225,7 +225,7 @@ function ParishionerListContent() {
       </div>
 
       <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
-        <div className="p-4">
+        <div className="border-b px-4 py-3 space-y-3">
           <form onSubmit={handleSearch} className="flex gap-2">
             <div className="relative w-full md:w-64">
               <input
@@ -253,9 +253,7 @@ function ParishionerListContent() {
               検索
             </button>
           </form>
-        </div>
 
-        <div className="border-b px-4 py-3">
           <div className="flex items-center gap-2">
             <label className="text-sm text-gray-600">月忌日:</label>
             <div className="relative">

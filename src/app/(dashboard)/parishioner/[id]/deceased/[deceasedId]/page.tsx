@@ -255,14 +255,22 @@ export default function DeceasedDetailPage() {
                       ))}
                     </div>
                   ) : (
-                    <span className="text-gray-400">設定なし</span>
+                    <span className="text-gray-900">設定なし</span>
                   );
                 })()}
               </dd>
             </div>
-            <div className="flex gap-4">
-              <dt className="font-medium text-gray-500">百箇日</dt>
-              <dd>{deceased.performHyakkaichi ? '実施する' : '実施しない'}</dd>
+            <div>
+              <dt className="mb-1 font-medium text-gray-500">百箇日</dt>
+              <dd>
+                {deceased.performHyakkaichi ? (
+                  <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">
+                    百箇日
+                  </span>
+                ) : (
+                  <span className="text-gray-900">設定なし</span>
+                )}
+              </dd>
             </div>
             <div>
               <dt className="mb-1 font-medium text-gray-500">年回設定</dt>
@@ -279,7 +287,7 @@ export default function DeceasedDetailPage() {
                     ))}
                   </div>
                 ) : (
-                  <span className="text-gray-400">設定なし</span>
+                  <span className="text-gray-900">設定なし</span>
                 )}
               </dd>
             </div>

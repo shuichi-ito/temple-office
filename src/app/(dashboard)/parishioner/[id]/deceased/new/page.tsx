@@ -515,7 +515,7 @@ export default function DeceasedNewPage() {
           <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
             <p className="text-lg font-semibold text-gray-900">月参り日の確認</p>
             <p className="mt-2 text-sm text-gray-700">
-              現在の月参り日は毎月{monthlyDayStatus.currentMonthlyDay}日です。
+              現在の門徒の月参り日は毎月{monthlyDayStatus.currentMonthlyDay}日です。
               新しい故人の命日（{newDeathDay}日）に変更しますか？
             </p>
             <div className="mt-4 flex justify-end gap-2">

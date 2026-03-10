@@ -10,40 +10,7 @@
       "mcp__ide__getDiagnostics",
       "mcp__Claude_Preview__preview_start",
 
-      "Bash(cd *)",
-      "Bash(ls *)",
-      "Bash(cat *)",
-      "Bash(echo *)",
-      "Bash(wc *)",
-      "Bash(grep *)",
-      "Bash(find *)",
-      "Bash(where *)",
-      "Bash(test *)",
-      "Bash(curl *)",
-      "Bash(netstat *)",
-      "Bash(taskkill *)",
-      "Bash(tasklist *)",
-      "Bash(cp *)",
-      "Bash(mv *)",
-      "Bash(rm *)",
-      "Bash(mkdir *)",
-      "Bash(touch *)",
-      "Bash(pwd *)",
-      "Bash(which *)",
-      "Bash(head *)",
-      "Bash(tail *)",
-      "Bash(sort *)",
-      "Bash(sed *)",
-      "Bash(awk *)",
-      "Bash(chmod *)",
-      "Bash(lsof *)",
-      "Bash(kill *)",
-      "Bash(ps *)",
-
-      "Bash(node *)",
-      "Bash(npm *)",
-      "Bash(npx *)",
-      "Bash(git *)"
+      "Bash"
     ],
     "deny": [
       "Bash(git revert *)",
@@ -56,7 +23,12 @@
       "Bash(git branch -d *)",
       "Bash(git rebase *)",
       "Bash(git stash drop *)",
-      "Bash(git stash clear *)"
+      "Bash(git stash clear *)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(chmod -R 777 *)",
+      "Bash(shutdown *)",
+      "Bash(reboot *)"
     ]
   }
 }

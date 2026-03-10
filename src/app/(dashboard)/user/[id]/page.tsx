@@ -31,16 +31,13 @@ type Permission = {
   canEditDeceased: boolean;
   canViewSchedule: boolean;
   canEditSchedule: boolean;
-  canCompleteSchedule: boolean;
   canViewOffering: boolean;
   canEditOffering: boolean;
   canCloseFiscalYear: boolean;
-  canUnlockFiscalYear: boolean;
   canManageTemple: boolean;
   canManageOfferingType: boolean;
   canViewUser: boolean;
   canEditUser: boolean;
-  canDeleteUser: boolean;
 };
 
 // 権限グループ定義（PRD 4.10.3）
@@ -63,8 +60,7 @@ const permissionGroups = [
     label: 'スケジュール管理',
     items: [
       { key: 'canViewSchedule' as const, label: '閲覧' },
-      { key: 'canEditSchedule' as const, label: '登録・編集・削除' },
-      { key: 'canCompleteSchedule' as const, label: '完了（お布施記録作成）' },
+      { key: 'canEditSchedule' as const, label: '編集・キャンセル・完了' },
     ],
   },
   {
@@ -77,8 +73,7 @@ const permissionGroups = [
   {
     label: '年度締め',
     items: [
-      { key: 'canCloseFiscalYear' as const, label: '年度締め実行' },
-      { key: 'canUnlockFiscalYear' as const, label: '年度締め解除' },
+      { key: 'canCloseFiscalYear' as const, label: '年度締め・解除' },
     ],
   },
   {
@@ -91,10 +86,10 @@ const permissionGroups = [
   {
     label: 'ユーザー管理',
     items: [
-      { key: 'canViewUser' as const, label: 'ユーザー一覧閲覧' },
-      { key: 'canEditUser' as const, label: 'ユーザー登録・編集' },
-      { key: 'canDeleteUser' as const, label: 'ユーザー削除' },
+      { key: 'canViewUser' as const, label: '閲覧' },
+      { key: 'canEditUser' as const, label: '登録・編集・削除' },
     ],
+    note: '※ 自分自身のプロフィール編集は全ユーザーが可能です',
   },
 ];
 
@@ -340,6 +335,9 @@ export default function UserDetailPage() {
                     </label>
                   ))}
                 </div>
+                {'note' in group && group.note && (
+                  <p className="mt-2 text-xs text-gray-500">{group.note}</p>
+                )}
               </div>
             ))}
           </div>

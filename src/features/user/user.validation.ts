@@ -65,16 +65,13 @@ export const permissionSchema = z.object({
   canEditDeceased: z.boolean(),
   canViewSchedule: z.boolean(),
   canEditSchedule: z.boolean(),
-  canCompleteSchedule: z.boolean(),
   canViewOffering: z.boolean(),
   canEditOffering: z.boolean(),
   canCloseFiscalYear: z.boolean(),
-  canUnlockFiscalYear: z.boolean(),
   canManageTemple: z.boolean(),
   canManageOfferingType: z.boolean(),
   canViewUser: z.boolean(),
   canEditUser: z.boolean(),
-  canDeleteUser: z.boolean(),
 });
 
 export type PermissionFormData = z.infer<typeof permissionSchema>;

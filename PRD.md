@@ -631,20 +631,17 @@ model UserPermission {
   
   canViewSchedule       Boolean   @default(true)
   canEditSchedule       Boolean   @default(false)
-  canCompleteSchedule   Boolean   @default(false)
   
   canViewOffering       Boolean   @default(true)
   canEditOffering       Boolean   @default(false)
 
   canCloseFiscalYear    Boolean   @default(false)
-  canUnlockFiscalYear   Boolean   @default(false)
   
   canManageTemple       Boolean   @default(false)
   canManageOfferingType Boolean   @default(false)
   
   canViewUser           Boolean   @default(false)
   canEditUser           Boolean   @default(false)
-  canDeleteUser         Boolean   @default(false)
 
   // リレーション
   user                  User      @relation(fields: [userId], references: [id])
@@ -1465,21 +1462,19 @@ model PasswordResetToken {
   - 登録・編集・削除
 - スケジュール管理:
   - 閲覧
-  - 登録・編集・削除
-  - 完了（お布施記録作成）
+  - 編集・キャンセル・完了
 - お布施管理:
   - 閲覧
   - 登録・編集・削除
 - 年度締め:
-  - 年度締め実行
-  - 年度締め解除
+  - 年度締め・解除
 - マスタ管理:
   - 寺院マスタ
   - お布施種別マスタ
 - ユーザー管理:
-  - ユーザー一覧閲覧
-  - ユーザー登録・編集
-  - ユーザー削除
+  - 閲覧
+  - 登録・編集・削除
+  - ※ 自分自身のプロフィール編集は全ユーザーが可能
 
 **デフォルト権限**（役割ごと）:
 - **管理者**: 全権限
@@ -2018,25 +2013,23 @@ flowchart TD
 
 スケジュール管理:
 [✓] 閲覧
-[✓] 登録・編集・削除
-[✓] 完了（お布施記録作成）
+[✓] 編集・キャンセル・完了
 
 お布施管理:
 [✓] 閲覧
 [✓] 登録・編集・削除
 
 年度締め:
-[ ] 年度締め実行
-[ ] 年度締め解除
+[ ] 年度締め・解除
 
 マスタ管理:
 [ ] 寺院マスタ
 [ ] お布施種別マスタ
 
 ユーザー管理:
-[ ] ユーザー一覧閲覧
-[ ] ユーザー登録・編集
-[ ] ユーザー削除
+[ ] 閲覧
+[ ] 登録・編集・削除
+※ 自分自身のプロフィール編集は全ユーザーが可能
 
         [キャンセル]  [保存]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -453,20 +453,17 @@ model UserPermission {
 
   canViewSchedule       Boolean   @default(true)
   canEditSchedule       Boolean   @default(false)
-  canCompleteSchedule   Boolean   @default(false)
 
   canViewOffering       Boolean   @default(true)
   canEditOffering       Boolean   @default(false)
 
   canCloseFiscalYear    Boolean   @default(false)
-  canUnlockFiscalYear   Boolean   @default(false)
 
   canManageTemple       Boolean   @default(false)
   canManageOfferingType Boolean   @default(false)
 
   canViewUser           Boolean   @default(false)
   canEditUser           Boolean   @default(false)
-  canDeleteUser         Boolean   @default(false)
 
   // リレーション
   user                  User      @relation(fields: [userId], references: [id])

@@ -49,16 +49,13 @@ export type PermissionInput = {
   canEditDeceased: boolean;
   canViewSchedule: boolean;
   canEditSchedule: boolean;
-  canCompleteSchedule: boolean;
   canViewOffering: boolean;
   canEditOffering: boolean;
   canCloseFiscalYear: boolean;
-  canUnlockFiscalYear: boolean;
   canManageTemple: boolean;
   canManageOfferingType: boolean;
   canViewUser: boolean;
   canEditUser: boolean;
-  canDeleteUser: boolean;
 };
 
 /** 権限レスポンス */

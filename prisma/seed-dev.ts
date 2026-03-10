@@ -47,32 +47,32 @@ function getDefaultPermissions(role: string): Record<string, boolean> {
       return {
         canViewParishioner: true, canEditParishioner: true,
         canViewDeceased: true, canEditDeceased: true,
-        canViewSchedule: true, canEditSchedule: true, canCompleteSchedule: true,
+        canViewSchedule: true, canEditSchedule: true,
         canViewOffering: true, canEditOffering: true,
-        canCloseFiscalYear: true, canUnlockFiscalYear: true,
+        canCloseFiscalYear: true,
         canManageTemple: true, canManageOfferingType: true,
-        canViewUser: true, canEditUser: true, canDeleteUser: true,
+        canViewUser: true, canEditUser: true,
       };
     case 'staff':
       return {
         canViewParishioner: true, canEditParishioner: true,
         canViewDeceased: true, canEditDeceased: true,
-        canViewSchedule: true, canEditSchedule: true, canCompleteSchedule: true,
+        canViewSchedule: true, canEditSchedule: true,
         canViewOffering: true, canEditOffering: true,
-        canCloseFiscalYear: false, canUnlockFiscalYear: false,
+        canCloseFiscalYear: false,
         canManageTemple: false, canManageOfferingType: false,
-        canViewUser: false, canEditUser: false, canDeleteUser: false,
+        canViewUser: false, canEditUser: false,
       };
     case 'viewer':
     default:
       return {
         canViewParishioner: true, canEditParishioner: false,
         canViewDeceased: true, canEditDeceased: false,
-        canViewSchedule: true, canEditSchedule: false, canCompleteSchedule: false,
+        canViewSchedule: true, canEditSchedule: false,
         canViewOffering: true, canEditOffering: false,
-        canCloseFiscalYear: false, canUnlockFiscalYear: false,
+        canCloseFiscalYear: false,
         canManageTemple: false, canManageOfferingType: false,
-        canViewUser: false, canEditUser: false, canDeleteUser: false,
+        canViewUser: false, canEditUser: false,
       };
   }
 }

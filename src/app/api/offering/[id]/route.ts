@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { updateOfferingSchema } from '@/features/offering';
-import { canViewOffering, canEditOffering } from '@/lib/role';
+import { canViewOffering, canEditOffering, canDeleteOffering } from '@/lib/role';
 import {
   getOfferingById,
   editOffering,
@@ -50,7 +50,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 /** DELETE /api/offering/[id] — お布施記録論理削除 */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const authResult = await requireAuth(canEditOffering);
+    const authResult = await requireAuth(canDeleteOffering);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 

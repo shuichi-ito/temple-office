@@ -622,24 +622,34 @@ model UserPermission {
   id                    String    @id @default(uuid())
   userId                String
 
-  // 各機能の権限
+  // 門徒管理の権限
   canViewParishioner    Boolean   @default(true)
+  canCreateParishioner  Boolean   @default(false)
   canEditParishioner    Boolean   @default(false)
-  
+  canDeleteParishioner  Boolean   @default(false)
+
+  // 故人管理の権限
   canViewDeceased       Boolean   @default(true)
+  canCreateDeceased     Boolean   @default(false)
   canEditDeceased       Boolean   @default(false)
-  
+  canDeleteDeceased     Boolean   @default(false)
+
+  // スケジュール管理の権限
   canViewSchedule       Boolean   @default(true)
   canEditSchedule       Boolean   @default(false)
-  
-  canViewOffering       Boolean   @default(true)
-  canEditOffering       Boolean   @default(false)
+  canCancelSchedule     Boolean   @default(false)
+  canCompleteSchedule   Boolean   @default(false)
 
+  // お布施管理の権限
+  canViewOffering       Boolean   @default(true)
+  canCreateOffering     Boolean   @default(false)
+  canEditOffering       Boolean   @default(false)
+  canDeleteOffering     Boolean   @default(false)
+
+  // 管理機能の権限
   canCloseFiscalYear    Boolean   @default(false)
-  
   canManageTemple       Boolean   @default(false)
   canManageOfferingType Boolean   @default(false)
-  
   canViewUser           Boolean   @default(false)
   canEditUser           Boolean   @default(false)
 
@@ -1451,38 +1461,27 @@ model PasswordResetToken {
 
 **画面**:
 - ユーザー詳細画面内に「権限設定」タブ
-- 全ユーザーに対して表示
+- **スタッフのみ表示**（管理者は全権限固定、閲覧者は閲覧のみ固定のためカスタマイズ不要）
 
-**設定項目**（チェックボックス）:
+**設定項目**（チェックボックス、スタッフが持ちうる権限のみ。各操作を個別に設定可能）:
 - 門徒管理:
-  - 閲覧
-  - 登録・編集・削除
+  - 閲覧 / 登録 / 編集 / 削除
 - 故人管理:
-  - 閲覧
-  - 登録・編集・削除
+  - 閲覧 / 登録 / 編集 / 削除
 - スケジュール管理:
-  - 閲覧
-  - 編集・キャンセル・完了
+  - 閲覧 / 編集 / キャンセル / 完了
 - お布施管理:
-  - 閲覧
-  - 登録・編集・削除
-- 年度締め:
-  - 年度締め・解除
-- マスタ管理:
-  - 寺院マスタ
-  - お布施種別マスタ
-- ユーザー管理:
-  - 閲覧
-  - 登録・編集・削除
-  - ※ 自分自身のプロフィール編集は全ユーザーが可能
+  - 閲覧 / 登録 / 編集 / 削除
+
+※ 年度締め・マスタ管理・ユーザー管理はスタッフに権限がないため設定項目に含めない
 
 **デフォルト権限**（役割ごと）:
 - **管理者**: 全権限
-- **スタッフ**: マスタ管理・ユーザー管理以外すべて
+- **スタッフ**: 年度締め・マスタ管理・ユーザー管理以外すべて
 - **閲覧者**: すべて閲覧のみ
 
 **カスタマイズ**:
-- 管理者が個別に権限をON/OFFできる
+- 管理者がスタッフの権限を個別にON/OFFできる
 - 保存時に `UserPermission` テーブルを更新
 
 #### 4.10.4 ユーザー編集・削除
@@ -2018,18 +2017,6 @@ flowchart TD
 お布施管理:
 [✓] 閲覧
 [✓] 登録・編集・削除
-
-年度締め:
-[ ] 年度締め・解除
-
-マスタ管理:
-[ ] 寺院マスタ
-[ ] お布施種別マスタ
-
-ユーザー管理:
-[ ] 閲覧
-[ ] 登録・編集・削除
-※ 自分自身のプロフィール編集は全ユーザーが可能
 
         [キャンセル]  [保存]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

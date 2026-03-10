@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { createParishionerSchema } from '@/features/parishioner';
-import { canViewParishioner, canEditParishioner } from '@/lib/role';
+import { canViewParishioner, canCreateParishioner } from '@/lib/role';
 import {
   getParishioners,
   registerParishioner,
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
 /** POST /api/parishioner — 門徒登録 */
 export async function POST(request: NextRequest) {
   try {
-    const authResult = await requireAuth(canEditParishioner);
+    const authResult = await requireAuth(canCreateParishioner);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 

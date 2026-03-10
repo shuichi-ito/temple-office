@@ -30,11 +30,21 @@ export const PERMISSIONS = [
   'view:users',
   'edit:users',
   'view:parishioner',
+  'create:parishioner',
   'edit:parishioner',
+  'delete:parishioner',
+  'view:deceased',
+  'create:deceased',
+  'edit:deceased',
+  'delete:deceased',
   'view:schedule',
   'edit:schedule',
+  'cancel:schedule',
+  'complete:schedule',
   'view:offering',
+  'create:offering',
   'edit:offering',
+  'delete:offering',
   'manage:offering-type',
   'close:fiscal-year',
   'manage:temple',
@@ -49,11 +59,21 @@ const PERMISSION_MAP: Record<Permission, readonly Role[]> = {
   'view:users': ['manager'],
   'edit:users': ['manager'],
   'view:parishioner': ['manager', 'staff', 'viewer'],
+  'create:parishioner': ['manager', 'staff'],
   'edit:parishioner': ['manager', 'staff'],
+  'delete:parishioner': ['manager', 'staff'],
+  'view:deceased': ['manager', 'staff', 'viewer'],
+  'create:deceased': ['manager', 'staff'],
+  'edit:deceased': ['manager', 'staff'],
+  'delete:deceased': ['manager', 'staff'],
   'view:schedule': ['manager', 'staff', 'viewer'],
   'edit:schedule': ['manager', 'staff'],
+  'cancel:schedule': ['manager', 'staff'],
+  'complete:schedule': ['manager', 'staff'],
   'view:offering': ['manager', 'staff', 'viewer'],
+  'create:offering': ['manager', 'staff'],
   'edit:offering': ['manager', 'staff'],
+  'delete:offering': ['manager', 'staff'],
   'manage:offering-type': ['manager'],
   'close:fiscal-year': ['manager'],
   'manage:temple': ['manager'],
@@ -79,12 +99,27 @@ export const canViewUsers = (role: string) => can('view:users', role);
 export const canEditUsers = (role: string) => can('edit:users', role);
 export const canViewParishioner = (role: string) =>
   can('view:parishioner', role);
+export const canCreateParishioner = (role: string) =>
+  can('create:parishioner', role);
 export const canEditParishioner = (role: string) =>
   can('edit:parishioner', role);
+export const canDeleteParishioner = (role: string) =>
+  can('delete:parishioner', role);
+export const canViewDeceased = (role: string) => can('view:deceased', role);
+export const canCreateDeceased = (role: string) => can('create:deceased', role);
+export const canEditDeceased = (role: string) => can('edit:deceased', role);
+export const canDeleteDeceased = (role: string) => can('delete:deceased', role);
 export const canViewSchedule = (role: string) => can('view:schedule', role);
 export const canEditSchedule = (role: string) => can('edit:schedule', role);
+export const canCancelSchedule = (role: string) => can('cancel:schedule', role);
+export const canCompleteSchedule = (role: string) =>
+  can('complete:schedule', role);
 export const canViewOffering = (role: string) => can('view:offering', role);
+export const canCreateOffering = (role: string) =>
+  can('create:offering', role);
 export const canEditOffering = (role: string) => can('edit:offering', role);
+export const canDeleteOffering = (role: string) =>
+  can('delete:offering', role);
 export const canManageOfferingType = (role: string) =>
   can('manage:offering-type', role);
 export const canCloseFiscalYear = (role: string) =>

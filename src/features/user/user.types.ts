@@ -44,13 +44,21 @@ export type UpdateUserInput = {
 /** 権限設定（PRD 4.10.3） */
 export type PermissionInput = {
   canViewParishioner: boolean;
+  canCreateParishioner: boolean;
   canEditParishioner: boolean;
+  canDeleteParishioner: boolean;
   canViewDeceased: boolean;
+  canCreateDeceased: boolean;
   canEditDeceased: boolean;
+  canDeleteDeceased: boolean;
   canViewSchedule: boolean;
   canEditSchedule: boolean;
+  canCancelSchedule: boolean;
+  canCompleteSchedule: boolean;
   canViewOffering: boolean;
+  canCreateOffering: boolean;
   canEditOffering: boolean;
+  canDeleteOffering: boolean;
   canCloseFiscalYear: boolean;
   canManageTemple: boolean;
   canManageOfferingType: boolean;

@@ -1,7 +1,7 @@
 // スケジュールキャンセル解除 API
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, handleError } from '@/lib/api-utils';
-import { canEditSchedule } from '@/lib/role';
+import { canCancelSchedule } from '@/lib/role';
 import { restoreSchedule } from '@/features/schedule/schedule.service';
 
 type RouteParams = { params: Promise<{ id: string }> };
@@ -9,7 +9,7 @@ type RouteParams = { params: Promise<{ id: string }> };
 /** PATCH /api/schedule/[id]/restore — キャンセル済みスケジュールを復元 */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
-    const authResult = await requireAuth(canEditSchedule);
+    const authResult = await requireAuth(canCancelSchedule);
     if (!authResult.ok) return authResult.response;
 
     const { id } = await params;

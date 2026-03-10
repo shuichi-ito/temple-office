@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { scheduleCompleteSchema } from '@/features/schedule';
-import { canEditSchedule } from '@/lib/role';
+import { canCompleteSchedule } from '@/lib/role';
 import {
   completeSchedule,
 } from '@/features/schedule/schedule.service';
@@ -12,7 +12,7 @@ type RouteParams = { params: Promise<{ id: string }> };
 /** POST /api/schedule/[id]/complete — スケジュール完了 + お布施記録作成 */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const authResult = await requireAuth(canEditSchedule);
+    const authResult = await requireAuth(canCompleteSchedule);
     if (!authResult.ok) return authResult.response;
 
     const { id } = await params;

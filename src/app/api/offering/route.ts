@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { createOfferingSchema, offeringSearchSchema } from '@/features/offering';
-import { canViewOffering, canEditOffering } from '@/lib/role';
+import { canViewOffering, canCreateOffering } from '@/lib/role';
 import {
   getOfferings,
   registerOffering,
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
 /** POST /api/offering — 手動お布施記録登録 */
 export async function POST(request: NextRequest) {
   try {
-    const authResult = await requireAuth(canEditOffering);
+    const authResult = await requireAuth(canCreateOffering);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 

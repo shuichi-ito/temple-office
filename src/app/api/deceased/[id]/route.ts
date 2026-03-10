@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { updateDeceasedSchema } from '@/features/deceased';
-import { canViewParishioner, canEditParishioner } from '@/lib/role';
+import { canViewDeceased, canEditDeceased, canDeleteDeceased } from '@/lib/role';
 import { getParishionerById } from '@/features/parishioner/parishioner.service';
 import {
   getDeceasedById,
@@ -18,17 +18,14 @@ async function checkDeceasedAccess(
   deceasedId: string,
   userTempleId: string,
   userRole: string,
-  requireEdit: boolean
+  permissionType: 'view' | 'edit' | 'delete'
 ) {
   // 権限チェック
-  if (requireEdit) {
-    if (!canEditParishioner(userRole)) {
-      return { error: '権限がありません', status: 403 };
-    }
-  } else {
-    if (!canViewParishioner(userRole)) {
-      return { error: '権限がありません', status: 403 };
-    }
+  const permissionFn = permissionType === 'delete' ? canDeleteDeceased
+    : permissionType === 'edit' ? canEditDeceased
+    : canViewDeceased;
+  if (!permissionFn(userRole)) {
+    return { error: '権限がありません', status: 403 };
   }
 
   // 故人取得
@@ -51,7 +48,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     const { session } = authResult;
 
     const { id } = await params;
-    const result = await checkDeceasedAccess(id, session.user.templeId, session.user.role, false);
+    const result = await checkDeceasedAccess(id, session.user.templeId, session.user.role, 'view');
     if ('error' in result) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }
@@ -73,7 +70,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const { session } = authResult;
 
     const { id } = await params;
-    const accessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, true);
+    const accessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, 'edit');
     if ('error' in accessResult) {
       return NextResponse.json({ error: accessResult.error }, { status: accessResult.status });
     }
@@ -104,7 +101,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const { session } = authResult;
 
     const { id } = await params;
-    const accessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, true);
+    const accessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, 'delete');
     if ('error' in accessResult) {
       return NextResponse.json({ error: accessResult.error }, { status: accessResult.status });
     }

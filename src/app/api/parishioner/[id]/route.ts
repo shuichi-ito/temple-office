@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { updateParishionerSchema } from '@/features/parishioner';
-import { canViewParishioner, canEditParishioner } from '@/lib/role';
+import { canViewParishioner, canEditParishioner, canDeleteParishioner } from '@/lib/role';
 import {
   getParishionerById,
   editParishioner,
@@ -140,7 +140,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 /** DELETE /api/parishioner/[id] — 門徒論理削除 */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const authResult = await requireAuth(canEditParishioner);
+    const authResult = await requireAuth(canDeleteParishioner);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 

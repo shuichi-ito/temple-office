@@ -137,20 +137,20 @@ function getDefaultPermissions(role: string): Record<string, boolean> {
   switch (role) {
     case 'manager':
       return {
-        canViewParishioner: true, canEditParishioner: true,
-        canViewDeceased: true, canEditDeceased: true,
-        canViewSchedule: true, canEditSchedule: true,
-        canViewOffering: true, canEditOffering: true,
+        canViewParishioner: true, canCreateParishioner: true, canEditParishioner: true, canDeleteParishioner: true,
+        canViewDeceased: true, canCreateDeceased: true, canEditDeceased: true, canDeleteDeceased: true,
+        canViewSchedule: true, canEditSchedule: true, canCancelSchedule: true, canCompleteSchedule: true,
+        canViewOffering: true, canCreateOffering: true, canEditOffering: true, canDeleteOffering: true,
         canCloseFiscalYear: true,
         canManageTemple: true, canManageOfferingType: true,
         canViewUser: true, canEditUser: true,
       };
     case 'staff':
       return {
-        canViewParishioner: true, canEditParishioner: true,
-        canViewDeceased: true, canEditDeceased: true,
-        canViewSchedule: true, canEditSchedule: true,
-        canViewOffering: true, canEditOffering: true,
+        canViewParishioner: true, canCreateParishioner: true, canEditParishioner: true, canDeleteParishioner: true,
+        canViewDeceased: true, canCreateDeceased: true, canEditDeceased: true, canDeleteDeceased: true,
+        canViewSchedule: true, canEditSchedule: true, canCancelSchedule: true, canCompleteSchedule: true,
+        canViewOffering: true, canCreateOffering: true, canEditOffering: true, canDeleteOffering: true,
         canCloseFiscalYear: false,
         canManageTemple: false, canManageOfferingType: false,
         canViewUser: false, canEditUser: false,
@@ -158,10 +158,10 @@ function getDefaultPermissions(role: string): Record<string, boolean> {
     case 'viewer':
     default:
       return {
-        canViewParishioner: true, canEditParishioner: false,
-        canViewDeceased: true, canEditDeceased: false,
-        canViewSchedule: true, canEditSchedule: false,
-        canViewOffering: true, canEditOffering: false,
+        canViewParishioner: true, canCreateParishioner: false, canEditParishioner: false, canDeleteParishioner: false,
+        canViewDeceased: true, canCreateDeceased: false, canEditDeceased: false, canDeleteDeceased: false,
+        canViewSchedule: true, canEditSchedule: false, canCancelSchedule: false, canCompleteSchedule: false,
+        canViewOffering: true, canCreateOffering: false, canEditOffering: false, canDeleteOffering: false,
         canCloseFiscalYear: false,
         canManageTemple: false, canManageOfferingType: false,
         canViewUser: false, canEditUser: false,

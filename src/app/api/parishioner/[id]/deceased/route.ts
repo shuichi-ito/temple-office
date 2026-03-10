@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, validateBody, handleError } from '@/lib/api-utils';
 import { createDeceasedSchema } from '@/features/deceased';
-import { canViewParishioner, canEditParishioner } from '@/lib/role';
+import { canViewParishioner, canCreateDeceased } from '@/lib/role';
 import { getParishionerById } from '@/features/parishioner/parishioner.service';
 import {
   getDeceasedByParishioner,
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 /** POST /api/parishioner/[id]/deceased — 故人登録 */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const authResult = await requireAuth(canEditParishioner);
+    const authResult = await requireAuth(canCreateDeceased);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 

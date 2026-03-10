@@ -446,16 +446,24 @@ model UserPermission {
 
   // 各機能の権限
   canViewParishioner    Boolean   @default(true)
+  canCreateParishioner  Boolean   @default(false)
   canEditParishioner    Boolean   @default(false)
+  canDeleteParishioner  Boolean   @default(false)
 
   canViewDeceased       Boolean   @default(true)
+  canCreateDeceased     Boolean   @default(false)
   canEditDeceased       Boolean   @default(false)
+  canDeleteDeceased     Boolean   @default(false)
 
   canViewSchedule       Boolean   @default(true)
   canEditSchedule       Boolean   @default(false)
+  canCancelSchedule     Boolean   @default(false)
+  canCompleteSchedule   Boolean   @default(false)
 
   canViewOffering       Boolean   @default(true)
+  canCreateOffering     Boolean   @default(false)
   canEditOffering       Boolean   @default(false)
+  canDeleteOffering     Boolean   @default(false)
 
   canCloseFiscalYear    Boolean   @default(false)
 

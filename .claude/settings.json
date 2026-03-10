@@ -36,6 +36,9 @@
       "Bash(sed *)",
       "Bash(awk *)",
       "Bash(chmod *)",
+      "Bash(lsof *)",
+      "Bash(kill *)",
+      "Bash(ps *)",
 
       "Bash(node *)",
       "Bash(npm *)",

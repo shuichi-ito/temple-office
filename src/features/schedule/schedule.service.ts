@@ -520,24 +520,37 @@ export async function getSchedules(params: ScheduleSearchParams): Promise<Schedu
     const templates = await findMonthlyTemplatesForRange(templeId, from, to, parishionerId);
 
     if (templates.length > 0) {
-      // 2b. 仮想スケジュール計算
+      // 2b. 門徒ID → isActive のマップ（無効門徒フィルタ用）
+      const parishionerActiveMap = new Map<string, boolean>();
+      for (const tmpl of templates) {
+        if (tmpl.parishioner) {
+          parishionerActiveMap.set(tmpl.parishioner.id, tmpl.parishioner.isActive);
+        }
+      }
+
+      // 2c. 仮想スケジュール計算
       const allVirtual: VirtualSchedule[] = [];
       for (const tmpl of templates) {
         const virtual = computeVirtualMonthlySchedules(tmpl, from, to);
         allVirtual.push(...virtual);
       }
 
-      // 2c. DB上の月参り実レコード取得（完了済み＋例外）
+      // 2d. DB上の月参り実レコード取得（完了済み＋例外）
       const templateIds = templates.map((t) => t.id);
       const dbRecords = await findMonthlyRecordsByTemplateIds(templateIds, from, to);
 
-      // 2d. マージ
+      // 2e. マージ
       const merged = mergeVirtualWithExceptions(allVirtual, dbRecords as Parameters<typeof mergeVirtualWithExceptions>[1]);
 
-      // 2e. isCompleted/isActive フィルタを適用
+      // 2f. フィルタ適用（isCompleted/isActive + 無効門徒の未完了スケジュール除外）
       monthlyItems = merged.filter((item) => {
         if (isCompleted !== undefined && item.isCompleted !== isCompleted) return false;
         if (isActive !== undefined && item.isActive !== isActive) return false;
+        // 無効化された門徒の未完了スケジュールは除外（完了済みは実績として表示維持）
+        if (!item.isCompleted && item.parishioner) {
+          const active = parishionerActiveMap.get(item.parishioner.id);
+          if (active === false) return false;
+        }
         return true;
       });
     }

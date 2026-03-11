@@ -167,7 +167,8 @@
 - **仮想スケジュールの完了**: `materializeVirtualSchedule()` でまず実レコード化してから、通常の完了ロジックを実行
 - **フロントエンド**: 仮想IDの場合は楽観的ロック（`updatedAt`）をスキップ。編集/キャンセル/完了後にレスポンスのIDが変わった場合は `router.replace` でリダイレクト
 - **`getSchedules` の3クエリパターン**: (1)月参り以外をDB検索 (2)月参りテンプレート取得 (3)月参り実レコード取得 → 仮想計算＋マージ＋結合ソート。N+1問題を回避
-- **テンプレート範囲検索**: `findMonthlyTemplatesForRange` は `effectiveFrom`/`effectiveUntil` と日付範囲の重なりで検索し、`isActive` でフィルタしない（`effectiveUntil` で制御するため）
+- **テンプレート範囲検索**: `findMonthlyTemplatesForRange` は `effectiveFrom`/`effectiveUntil` と日付範囲の重なりで検索し、テンプレート自体の `isActive` でフィルタしない（`effectiveUntil` で制御するため）。ただし門徒の `isActive` でフィルタする（無効化された門徒の月参りは除外）
+- **スケジュール一覧と門徒の無効化**: 無効化された門徒のスケジュールはデータを変更せずクエリ時にフィルタする（有効化で自動復帰）。完了済みスケジュールは実績として常に表示する
 - **門徒の `monthlyVisitEnabled` トグル**: OFF→ON でテンプレートがなければ新規作成、ON→OFF で既存テンプレートの `effectiveUntil` を設定
 - **門徒削除時のスケジュールカウント**: 非月参りDBスケジュール数 + 有効な月参りテンプレート数の合計でチェック（仮想月参りはDBにないため）
 

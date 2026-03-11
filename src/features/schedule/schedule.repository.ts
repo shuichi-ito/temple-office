@@ -60,12 +60,22 @@ export async function createManySchedules(
 export async function findSchedulesByDateRange(
   params: ScheduleSearchParams & { excludeScheduleType?: string }
 ) {
+  // 無効化された門徒の未完了スケジュールは除外（完了済みは実績として表示を維持）
+  // 門徒を有効化すれば未完了スケジュールも自動復帰する
+  const activeParishionerCondition = {
+    OR: [
+      { parishioner: { isActive: true } },
+      { isCompleted: true },
+    ],
+  };
+
   const where: Record<string, unknown> = {
     templeId: params.templeId,
     scheduledDate: {
       gte: params.from,
       lte: params.to,
     },
+    AND: [activeParishionerCondition],
   };
 
   if (params.scheduleType) where.scheduleType = params.scheduleType;
@@ -334,7 +344,8 @@ export async function findScheduleTemplateById(id: string) {
 /**
  * 日付範囲に重なる月参りテンプレートを取得
  * effectiveFrom <= to かつ (effectiveUntil >= from OR effectiveUntil IS NULL) で検索
- * isActive でフィルタしない（effectiveUntil で制御するため）
+ * テンプレート自体の isActive でフィルタしない（effectiveUntil で制御するため）
+ * 門徒の isActive でもフィルタしない（完了済み月参りを漏らさないため、service層でフィルタする）
  */
 export async function findMonthlyTemplatesForRange(
   templeId: string,
@@ -364,6 +375,7 @@ export async function findMonthlyTemplatesForRange(
           givenName: true,
           address: true,
           phoneNumber: true,
+          isActive: true,
         },
       },
     },

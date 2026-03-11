@@ -59,7 +59,6 @@ export default function UserEditPage() {
           name: u.name,
           nameKana: u.nameKana,
           role: u.role,
-          isActive: u.isActive,
           memo: u.memo || '',
         });
         setLoading(false);
@@ -191,12 +190,7 @@ export default function UserEditPage() {
               </select>
             </div>
 
-            <div>
-              <label className="flex items-center gap-2">
-                <input type="checkbox" {...register('isActive')} />
-                <span className="text-sm">アカウント有効</span>
-              </label>
-            </div>
+
           </fieldset>
 
           <fieldset className="space-y-4">

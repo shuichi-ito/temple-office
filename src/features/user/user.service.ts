@@ -102,6 +102,19 @@ export async function editUser(
     throw new Error('自分自身の役割は変更できません');
   }
 
+  // 自分自身の無効化は不可
+  if (id === currentUserId && input.isActive === false) {
+    throw new Error('自分自身を無効化することはできません');
+  }
+
+  // 最後の管理者の無効化は不可
+  if (input.isActive === false && user.role === 'manager') {
+    const managerCount = await countActiveManagersByTemple(user.templeId);
+    if (managerCount <= 1) {
+      throw new Error('最後の管理者を無効化することはできません');
+    }
+  }
+
   // メールアドレス変更時の重複チェック
   if (input.email && input.email !== user.email) {
     const existing = await findUserByEmail(input.email);

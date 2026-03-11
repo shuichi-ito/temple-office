@@ -131,6 +131,30 @@ export default function UserDetailPage() {
       });
   }, [id]);
 
+  const handleToggleActive = async () => {
+    if (!user) return;
+    const newActive = !user.isActive;
+    const action = newActive ? '有効化' : '無効化';
+    if (!confirm(`「${user.name}」を${action}しますか？`)) return;
+
+    try {
+      const res = await fetch(`/api/user/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: newActive, updatedAt: user.updatedAt }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || `${action}に失敗しました`);
+      }
+      const data = await res.json();
+      setUser(data.user);
+      showToast(`ユーザーを${action}しました`);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラーが発生しました', 'error');
+    }
+  };
+
   const handleDelete = async () => {
     if (!user) return;
     if (!confirm(`「${user.name}」を削除しますか？`)) return;
@@ -194,7 +218,14 @@ export default function UserDetailPage() {
     <>
       <Breadcrumb items={buildBreadcrumbs('/user/[id]', { id })} />
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">ユーザー詳細: {user.name}</h1>
+        <h1 className="text-2xl font-bold">
+          ユーザー詳細: {user.name}
+          {!user.isActive && (
+            <span className="ml-2 align-middle rounded bg-red-100 px-2 py-0.5 text-sm font-normal text-red-700">
+              無効
+            </span>
+          )}
+        </h1>
         <div className="flex gap-2">
           <Link
             href={`/user/${id}/edit`}
@@ -202,6 +233,21 @@ export default function UserDetailPage() {
           >
             編集
           </Link>
+          {user.isActive ? (
+            <button
+              onClick={handleToggleActive}
+              className="rounded border border-orange-300 bg-white px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"
+            >
+              無効化
+            </button>
+          ) : (
+            <button
+              onClick={handleToggleActive}
+              className="rounded border border-green-300 bg-white px-4 py-2 text-sm text-green-600 hover:bg-green-50"
+            >
+              有効化
+            </button>
+          )}
           <button
             onClick={handleDelete}
             className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"

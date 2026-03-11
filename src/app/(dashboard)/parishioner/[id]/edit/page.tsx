@@ -265,7 +265,8 @@ export default function ParishionerEditPage() {
     }
 
     // 月忌日が変更され、かつ月参りが有効な場合 → 確認ダイアログ表示
-    if (isMemorialDayChanged(data) && data.monthlyMemorialDay) {
+    // 月参りOFFの場合はスケジュール再生成不要なのでダイアログを表示しない
+    if (isMemorialDayChanged(data) && data.monthlyMemorialDay && data.monthlyVisitEnabled) {
       pendingSubmitData.current = data;
       setRescheduleFrom(toDateInputString());
       setShowRescheduleDialog(true);

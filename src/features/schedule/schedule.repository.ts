@@ -27,7 +27,7 @@ export async function createScheduleTemplate(data: {
 /** テンプレートの有効期限を更新 */
 export async function updateScheduleTemplate(
   id: string,
-  data: { effectiveUntil?: Date; isActive?: boolean; updatedBy: string }
+  data: { effectiveFrom?: Date; effectiveUntil?: Date | null; repeatDay?: number; isActive?: boolean; updatedBy: string }
 ) {
   return getClient().scheduleTemplate.update({ where: { id }, data });
 }
@@ -283,8 +283,25 @@ export async function findCompletedCeremonyTypesByDeceasedId(deceasedId: string)
   });
 }
 
-/** 門徒IDで有効な月参りテンプレートを取得（月忌日変更時の再生成用） */
+/** 門徒IDで現在有効な月参りテンプレートを取得（月忌日変更時の再生成用・故人登録時用） */
 export async function findMonthlyTemplateByParishionerId(parishionerId: string) {
+  return getClient().scheduleTemplate.findFirst({
+    where: {
+      parishionerId,
+      scheduleType: 'monthly',
+      isActive: true,
+      effectiveUntil: null,
+      deletedAt: null,
+    },
+    orderBy: { effectiveFrom: 'desc' },
+  });
+}
+
+/**
+ * 門徒IDで最新の月参りテンプレートを取得（effectiveUntil の状態を問わない）
+ * 月参りOFF→ON時のテンプレート再利用判定に使用
+ */
+export async function findLatestMonthlyTemplateByParishionerId(parishionerId: string) {
   return getClient().scheduleTemplate.findFirst({
     where: {
       parishionerId,
@@ -392,6 +409,7 @@ export async function findMonthlyTemplatesForRange(
         },
       },
     },
+    orderBy: { effectiveFrom: 'desc' },
   });
 }
 

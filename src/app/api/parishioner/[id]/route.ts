@@ -16,6 +16,7 @@ import {
 import { getJSTTodayStart } from '@/lib/date-utils';
 import {
   findMonthlyTemplateByParishionerId,
+  findLatestMonthlyTemplateByParishionerId,
   findAllActiveMonthlyTemplatesByParishionerId,
   createScheduleTemplate,
   updateScheduleTemplate,
@@ -108,11 +109,21 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       const monthlyDay = parishioner.monthlyMemorialDay;
 
       if (!wasEnabled && isNowEnabled && monthlyDay) {
-        // OFF → ON: 有効なテンプレートがなければ新規作成
-        // effectiveUntil 設定済み（ON→OFFで終了済み）のテンプレートは「有効」とみなさない
-        const existingTemplate = await findMonthlyTemplateByParishionerId(id);
-        if (!existingTemplate || existingTemplate.effectiveUntil) {
-          // monthlyVisitStartDate が指定されていればその日付を、なければ今日を使用
+        // OFF → ON: 既存テンプレートがあれば再利用（effectiveUntil をクリア）、なければ新規作成
+        const latestTemplate = await findLatestMonthlyTemplateByParishionerId(id);
+        if (latestTemplate && latestTemplate.effectiveUntil) {
+          // 終了済みテンプレートを再有効化（repeatDay・effectiveFrom も更新）
+          const effectiveFrom = monthlyVisitStartDate
+            ? new Date(monthlyVisitStartDate)
+            : getJSTTodayStart();
+          await updateScheduleTemplate(latestTemplate.id, {
+            effectiveFrom,
+            effectiveUntil: null,
+            repeatDay: monthlyDay,
+            updatedBy: session.user.id,
+          });
+        } else if (!latestTemplate) {
+          // テンプレートなし → 新規作成
           const effectiveFrom = monthlyVisitStartDate
             ? new Date(monthlyVisitStartDate)
             : getJSTTodayStart();
@@ -128,6 +139,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
             updatedBy: session.user.id,
           });
         }
+        // latestTemplate が存在し effectiveUntil が null（既に有効）→ 何もしない
       } else if (wasEnabled && !isNowEnabled) {
         // ON → OFF: 有効な月参りテンプレートを全件終了
         // findMonthlyTemplateByParishionerId は1件しか返さないため、

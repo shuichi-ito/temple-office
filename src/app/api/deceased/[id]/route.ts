@@ -10,6 +10,7 @@ import {
   removeDeceased,
   deactivateDeceasedService,
   activateDeceasedService,
+  checkMonthlyDayStatus,
 } from '@/features/deceased/deceased.service';
 import { getCompletedCeremonyTypes } from '@/features/schedule/schedule.service';
 
@@ -58,7 +59,10 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     // 完了済み儀式種別を取得（編集画面のグレーアウト用）
     const completedCeremonyTypes = await getCompletedCeremonyTypes(id);
 
-    return NextResponse.json({ deceased: result.deceased, completedCeremonyTypes });
+    // 月参り日ステータスを取得（命日変更時の月参り日確認ポップアップ用）
+    const monthlyDayStatus = await checkMonthlyDayStatus(result.deceased.parishionerId);
+
+    return NextResponse.json({ deceased: result.deceased, completedCeremonyTypes, monthlyDayStatus });
   } catch (error) {
     return handleError(error, [['見つかりません', 404]]);
   }
@@ -97,8 +101,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: accessResult.error }, { status: accessResult.status });
     }
 
-    // regenerateSchedules / effectiveFrom / updatedAt はスキーマ外パラメータ
-    const { regenerateSchedules, effectiveFrom, updatedAt: clientUpdatedAt, ...formData } = body;
+    // regenerateSchedules / effectiveFrom / updatedAt / updateMonthlyDay はスキーマ外パラメータ
+    const { regenerateSchedules, effectiveFrom, updatedAt: clientUpdatedAt, updateMonthlyDay, ...formData } = body;
     const validation = validateBody(formData, updateDeceasedSchema);
     if (!validation.ok) return validation.response;
 
@@ -107,6 +111,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       effectiveFrom: typeof effectiveFrom === 'string' ? effectiveFrom : undefined,
       templeId: session.user.templeId,
       clientUpdatedAt,
+      updateMonthlyDay: !!updateMonthlyDay,
     });
     return NextResponse.json({ message: '故人情報を更新しました', deceased });
   } catch (error) {

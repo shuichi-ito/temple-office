@@ -1448,3 +1448,33 @@ export async function getCompletedCeremonyTypes(deceasedId: string) {
 
   return { completedNenkaTypes, completedSevenDaysTypes, isHyakkaichiCompleted };
 }
+
+// ─── 命日変更時の未完了スケジュール一括削除（日付再計算の前処理） ───
+
+/**
+ * 故人に紐づく七日法要の未完了スケジュールを全て論理削除する
+ * 命日変更時に呼び出し、その後 syncSevenDaysSchedules で正しい日付で再作成する
+ */
+export async function softDeleteUncompletedSevenDaysSchedules(
+  deceasedId: string,
+  userId: string
+) {
+  const templates = await findSevenDaysTemplatesByDeceasedId(deceasedId);
+  for (const tmpl of templates) {
+    await softDeleteUncompletedSchedulesByTemplateId(tmpl.id, userId);
+  }
+}
+
+/**
+ * 故人に紐づく百箇日の未完了スケジュールを全て論理削除する
+ * 命日変更時に呼び出し、その後 syncHyakkaichiSchedule で正しい日付で再作成する
+ */
+export async function softDeleteUncompletedHyakkaichiSchedules(
+  deceasedId: string,
+  userId: string
+) {
+  const templates = await findHyakkaichiTemplatesByDeceasedId(deceasedId);
+  for (const tmpl of templates) {
+    await softDeleteUncompletedSchedulesByTemplateId(tmpl.id, userId);
+  }
+}

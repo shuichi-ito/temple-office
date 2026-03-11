@@ -18,6 +18,8 @@ import {
   regenerateNenkaSchedules,
   syncSevenDaysSchedules,
   syncHyakkaichiSchedule,
+  softDeleteUncompletedSevenDaysSchedules,
+  softDeleteUncompletedHyakkaichiSchedules,
 } from '@/features/schedule/schedule.service';
 import { countOfferingsByDeceased } from '@/features/offering/offering.repository';
 import { getEnabledSevenDaysTypes, getEnabledNenkaTypes } from '@/features/schedule/schedule.types';
@@ -156,8 +158,9 @@ export async function registerDeceased(
 
 /**
  * 故人更新（PRD 4.4.3）
- * regenerateSchedules=true かつ effectiveFrom が指定された場合、
- * 年回設定変更に伴いスケジュールを再生成する
+ * - 法要設定変更時: regenerateSchedules=true でスケジュール同期
+ * - 命日変更時: 未完了スケジュールを自動で正しい日付に再生成（確認ダイアログなし）
+ * - updateMonthlyDay=true: 月参り日を新しい命日の日に変更
  */
 export async function editDeceased(
   id: string,
@@ -168,10 +171,17 @@ export async function editDeceased(
     effectiveFrom?: string;
     templeId?: string;
     clientUpdatedAt?: string;
+    updateMonthlyDay?: boolean;
   }
 ) {
   const existing = await getDeceasedById(id);
   if (options?.clientUpdatedAt) assertNotStale(existing.updatedAt, options.clientUpdatedAt);
+
+  // 命日が変更されたか判定
+  const deathDateChanged = !!(
+    input.deathDate &&
+    new Date(input.deathDate).getTime() !== existing.deathDate.getTime()
+  );
 
   // 故人更新 + スケジュール同期をアトミックに実行
   return withTransaction(async () => {
@@ -207,9 +217,46 @@ export async function editDeceased(
       updatedBy: userId,
     });
 
-    // 法要スケジュール同期（PRD 4.4.3: 法要設定変更時の動作）
-    // 七日法要・百箇日・年回の全種別を同期する
-    if (options?.regenerateSchedules && options.templeId) {
+    // 命日変更時: 未完了スケジュールを全削除してから再生成（完了済みは保持）
+    // 命日変更は法要設定変更を内包するため、両方同時に起きても二重実行しない
+    if (deathDateChanged && options?.templeId) {
+      const newDeathDate = new Date(input.deathDate!);
+      const ceremonyInput = { ...existing, ...input };
+
+      // 七日法要: 未完了を削除 → 新しい命日で再作成
+      await softDeleteUncompletedSevenDaysSchedules(id, userId);
+      await syncSevenDaysSchedules({
+        deceasedId: id,
+        templeId: options.templeId,
+        parishionerId: existing.parishionerId,
+        deathDate: newDeathDate,
+        enabledSevenDaysTypes: getEnabledSevenDaysTypes(ceremonyInput),
+        userId,
+      });
+
+      // 百箇日: 未完了を削除 → 新しい命日で再作成
+      await softDeleteUncompletedHyakkaichiSchedules(id, userId);
+      await syncHyakkaichiSchedule({
+        deceasedId: id,
+        templeId: options.templeId,
+        parishionerId: existing.parishionerId,
+        deathDate: newDeathDate,
+        performHyakkaichi: ceremonyInput.performHyakkaichi ?? false,
+        userId,
+      });
+
+      // 年回: 全期間の未完了を削除 → 再生成（effectiveFrom を過去の日付にして全範囲対象）
+      await regenerateNenkaSchedules({
+        deceasedId: id,
+        templeId: options.templeId,
+        parishionerId: existing.parishionerId,
+        deathDate: newDeathDate,
+        enabledNenkaTypes: getEnabledNenkaTypes(ceremonyInput),
+        effectiveFrom: new Date(0), // 全期間対象
+        userId,
+      });
+    } else if (options?.regenerateSchedules && options.templeId) {
+      // 法要設定変更のみ（命日変更なし）: 既存のフロー
       const deathDate = input.deathDate ? new Date(input.deathDate) : existing.deathDate;
       const ceremonyInput = { ...existing, ...input };
 
@@ -245,6 +292,15 @@ export async function editDeceased(
           userId,
         });
       }
+    }
+
+    // 月参り日の更新（フロントからの指示に基づく）
+    if (options?.updateMonthlyDay && input.deathDate) {
+      const newDay = new Date(input.deathDate).getUTCDate();
+      await updateParishioner(existing.parishionerId, {
+        monthlyMemorialDay: newDay,
+        updatedBy: userId,
+      });
     }
 
     return updated;

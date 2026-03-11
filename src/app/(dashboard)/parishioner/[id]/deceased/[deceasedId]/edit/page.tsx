@@ -19,12 +19,19 @@ import { lookupAddress } from '@/lib/postal-code';
 import { getGraveMapUrl } from '@/lib/google-maps';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
 import { inputStyles, preventEnterSubmit } from '@/components/ui/FormField';
 
 type CompletedCeremonyTypes = {
   completedNenkaTypes: string[];
   completedSevenDaysTypes: string[];
   isHyakkaichiCompleted: boolean;
+};
+
+type MonthlyDayStatus = {
+  hasExistingDeceased: boolean;
+  currentMonthlyDay: number | null;
+  monthlyVisitEnabled: boolean;
 };
 
 // 故人編集画面（PRD 4.4.3）
@@ -42,12 +49,19 @@ export default function DeceasedEditPage() {
 
   // 初期ロード時の法要設定を保持（変更検知用）
   const initialCeremonyRef = useRef<Record<string, boolean>>({});
+  // 初期ロード時の命日を保持（命日変更検知用）
+  const initialDeathDateRef = useRef<string>('');
   // 完了済み儀式種別（グレーアウト用）
   const completedRef = useRef<CompletedCeremonyTypes>({
     completedNenkaTypes: [], completedSevenDaysTypes: [], isHyakkaichiCompleted: false,
   });
   // 楽観的ロック用
   const updatedAtRef = useRef<string>('');
+  // 月参り日ステータス
+  const [monthlyDayStatus, setMonthlyDayStatus] = useState<MonthlyDayStatus | null>(null);
+  // 月参り日変更確認モーダル
+  const [showMonthlyDayConfirm, setShowMonthlyDayConfirm] = useState(false);
+  const [pendingData, setPendingData] = useState<CreateDeceasedFormData | null>(null);
 
   const {
     register,
@@ -80,9 +94,15 @@ export default function DeceasedEditPage() {
           ceremonyInitial[nt.field] = !!d[nt.field];
         }
         initialCeremonyRef.current = ceremonyInitial;
+        // 初期命日を保持（命日変更検知用）
+        initialDeathDateRef.current = d.deathDate ? d.deathDate.split('T')[0] : '';
         // 完了済み儀式種別を保存
         if (data.completedCeremonyTypes) {
           completedRef.current = data.completedCeremonyTypes;
+        }
+        // 月参り日ステータスを保存
+        if (data.monthlyDayStatus) {
+          setMonthlyDayStatus(data.monthlyDayStatus);
         }
         updatedAtRef.current = d.updatedAt;
 
@@ -173,14 +193,46 @@ export default function DeceasedEditPage() {
     return false;
   }
 
-  /** フォーム送信（法要設定変更時は自動でスケジュール同期） */
+  /** フォーム送信（命日変更・法要設定変更時は自動でスケジュール同期） */
   const onSubmit = async (data: CreateDeceasedFormData) => {
     const ceremonyChanged = hasCeremonyChanged(data);
-    await submitData(data, ceremonyChanged);
+    const deathDateChanged = data.deathDate !== initialDeathDateRef.current;
+
+    // 命日の「日」が変わった AND 月参りが有効 → 月参り日変更確認ポップアップ
+    if (deathDateChanged && monthlyDayStatus?.monthlyVisitEnabled) {
+      const oldDay = initialDeathDateRef.current
+        ? new Date(initialDeathDateRef.current).getUTCDate()
+        : null;
+      const newDay = new Date(data.deathDate).getUTCDate();
+
+      if (oldDay !== null && oldDay !== newDay && monthlyDayStatus.currentMonthlyDay !== null) {
+        setPendingData(data);
+        setShowMonthlyDayConfirm(true);
+        return;
+      }
+    }
+
+    // 確認不要 → 直接送信
+    // 命日変更時はスケジュール再生成を自動実行（regenerate フラグを立てる）
+    await submitData(data, ceremonyChanged || deathDateChanged, false);
+  };
+
+  /** 月参り日変更確認モーダルのハンドラ */
+  const handleMonthlyDayConfirm = async (updateDay: boolean) => {
+    setShowMonthlyDayConfirm(false);
+    if (pendingData) {
+      const ceremonyChanged = hasCeremonyChanged(pendingData);
+      await submitData(pendingData, ceremonyChanged || true, updateDay);
+      setPendingData(null);
+    }
   };
 
   /** API にデータを送信 */
-  async function submitData(data: CreateDeceasedFormData, regenerate: boolean) {
+  async function submitData(
+    data: CreateDeceasedFormData,
+    regenerate: boolean,
+    updateMonthlyDay: boolean
+  ) {
     setIsSubmitting(true);
 
     try {
@@ -188,6 +240,9 @@ export default function DeceasedEditPage() {
       if (regenerate) {
         body.regenerateSchedules = true;
         body.effectiveFrom = toDateInputString();
+      }
+      if (updateMonthlyDay) {
+        body.updateMonthlyDay = true;
       }
 
       const res = await fetch(`/api/deceased/${deceasedId}`, {
@@ -210,6 +265,10 @@ export default function DeceasedEditPage() {
       setIsSubmitting(false);
     }
   }
+
+  // 命日の「日」を取得（モーダル表示用）
+  const deathDateValue = watch('deathDate');
+  const newDeathDay = deathDateValue ? new Date(deathDateValue).getUTCDate() : null;
 
   if (loading) {
     return <p className="text-gray-500">読み込み中...</p>;
@@ -462,6 +521,54 @@ export default function DeceasedEditPage() {
         </form>
       </Card>
 
+      {/* 月参り日変更確認モーダル（命日の「日」が変わった場合） */}
+      <Modal
+        open={showMonthlyDayConfirm && !!monthlyDayStatus}
+        onClose={() => {
+          setShowMonthlyDayConfirm(false);
+          setPendingData(null);
+        }}
+        maxWidth="md"
+      >
+        {monthlyDayStatus && (
+          <>
+            <p className="text-lg font-semibold text-gray-900">月参り日の確認</p>
+            <p className="mt-2 text-sm text-gray-700">
+              現在の門徒の月参り日は毎月{monthlyDayStatus.currentMonthlyDay}日です。
+              新しい命日（{newDeathDay}日）に変更しますか？
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button
+                type="button"
+                onClick={() => {
+                  setShowMonthlyDayConfirm(false);
+                  setPendingData(null);
+                }}
+                disabled={isSubmitting}
+                variant="secondary"
+              >
+                キャンセル
+              </Button>
+              <Button
+                type="button"
+                onClick={() => handleMonthlyDayConfirm(false)}
+                disabled={isSubmitting}
+                variant="secondary"
+              >
+                変更しない（{monthlyDayStatus.currentMonthlyDay}日のまま）
+              </Button>
+              <Button
+                type="button"
+                onClick={() => handleMonthlyDayConfirm(true)}
+                disabled={isSubmitting}
+                variant="primary"
+              >
+                {newDeathDay}日に変更する
+              </Button>
+            </div>
+          </>
+        )}
+      </Modal>
     </>
   );
 }

@@ -9,6 +9,7 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { createUserSchema, type CreateUserFormData } from '@/features/user';
 import { useToast } from '@/components/Toast';
+import { preventEnterSubmit } from '@/components/ui/FormField';
 
 type Temple = { id: string; name: string };
 
@@ -81,7 +82,7 @@ export default function UserNewPage() {
       <h1 className="mt-2 text-2xl font-bold">ユーザー登録</h1>
 
       <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} onKeyDown={preventEnterSubmit} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">アカウント情報</legend>
 

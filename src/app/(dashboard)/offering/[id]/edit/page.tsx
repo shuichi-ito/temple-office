@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useToast } from '@/components/Toast';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
+import { preventEnterSubmit } from '@/components/ui/FormField';
 
 type OfferingType = { id: string; name: string };
 
@@ -88,7 +89,7 @@ export default function OfferingEditPage() {
       <h1 className="mt-2 text-2xl font-bold">お布施記録編集</h1>
 
       <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} onKeyDown={preventEnterSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium">お布施種別</label>
             <select

@@ -11,6 +11,7 @@ import { createTempleSchema, type CreateTempleFormData } from '@/features/temple
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
 import { getAddressMapUrl } from '@/lib/google-maps';
+import { preventEnterSubmit } from '@/components/ui/FormField';
 
 // 寺院編集画面（PRD 4.2.3）
 // 編集は全フィールドを送るため createTempleSchema を使用
@@ -131,7 +132,7 @@ export default function TempleEditPage() {
       <h1 className="mt-2 text-2xl font-bold">寺院編集</h1>
 
       <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} onKeyDown={preventEnterSubmit} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
 

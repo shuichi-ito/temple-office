@@ -19,7 +19,7 @@ import { lookupAddress } from '@/lib/postal-code';
 import { getGraveMapUrl } from '@/lib/google-maps';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { inputStyles } from '@/components/ui/FormField';
+import { inputStyles, preventEnterSubmit } from '@/components/ui/FormField';
 
 type CompletedCeremonyTypes = {
   completedNenkaTypes: string[];
@@ -221,7 +221,7 @@ export default function DeceasedEditPage() {
       <h1 className="mt-2 text-2xl font-bold">故人編集</h1>
 
       <Card variant="form">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} onKeyDown={preventEnterSubmit} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
 

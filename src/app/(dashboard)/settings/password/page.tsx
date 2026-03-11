@@ -9,6 +9,7 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { useToast } from '@/components/Toast';
 import { changePasswordSchema, type ChangePasswordFormData } from '@/features/user';
+import { preventEnterSubmit } from '@/components/ui/FormField';
 
 // パスワード変更画面
 export default function PasswordChangePage() {
@@ -85,7 +86,7 @@ export default function PasswordChangePage() {
           変更後は自動的にログアウトされます。新しいパスワードで再ログインしてください。
         </p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} onKeyDown={preventEnterSubmit} className="space-y-6">
           <div>
             <label className="mb-1 block text-sm font-medium">
               現在のパスワード <span className="text-red-500">*</span>

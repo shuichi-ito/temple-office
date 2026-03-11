@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { toDateInputString } from '@/lib/date-utils';
+import { preventEnterSubmit } from '@/components/ui/FormField';
 
 type OfferingType = { id: string; name: string };
 type ParishionerOption = { id: string; familyName: string; givenName: string | null };
@@ -79,7 +80,7 @@ export default function OfferingNewPage() {
       <h1 className="mt-2 text-2xl font-bold">お布施記録 手動登録</h1>
 
       <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} onKeyDown={preventEnterSubmit} className="space-y-4">
           <div>
             <label className="mb-1 block text-sm font-medium">
               門徒 <span className="text-red-500">*</span>

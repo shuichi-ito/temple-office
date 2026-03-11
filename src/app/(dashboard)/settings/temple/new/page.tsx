@@ -9,6 +9,7 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { createTempleSchema, type CreateTempleFormData } from '@/features/temple';
 import { useToast } from '@/components/Toast';
+import { preventEnterSubmit } from '@/components/ui/FormField';
 
 // 寺院登録画面（PRD 4.2.2）
 export default function TempleNewPage() {
@@ -69,7 +70,7 @@ export default function TempleNewPage() {
       <h1 className="mt-2 text-2xl font-bold">寺院登録</h1>
 
       <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} onKeyDown={preventEnterSubmit} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
 

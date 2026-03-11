@@ -226,7 +226,7 @@ function SchedulePrintContent() {
               </table>
             </div>
 
-            <div className="flex items-center gap-3 p-4">
+            <div className="p-4">
               <button
                 onClick={handlePreview}
                 disabled={selectedIds.size === 0}
@@ -234,9 +234,6 @@ function SchedulePrintContent() {
               >
                 印刷プレビュー（{selectedIds.size}件）
               </button>
-              <span className="text-sm text-gray-500">
-                {selectedIds.size}件選択中
-              </span>
             </div>
           </>
         )}

@@ -38,6 +38,7 @@ import {
   softDeleteUncompletedSchedulesByTemplateId,
   countNonDeletedSchedulesByTemplateId,
   findCompletedCeremonyTypesByDeceasedId,
+  hardDeleteSchedule,
 } from './schedule.repository';
 
 // ─── 日付ユーティリティ ───
@@ -208,6 +209,7 @@ export function computeVirtualMonthlySchedules(
         originalDate: null,
         offeringId: null,
         offeringAmount: null,
+        offeringIsCollected: false,
         memo: null,
         isVirtual: true,
         parishioner: template.parishioner,
@@ -591,6 +593,7 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
       originalDate: null,
       offeringId: null,
       offeringAmount: null,
+      offeringIsCollected: false,
       memo: null,
       parishioner: template.parishioner
         ? {
@@ -629,6 +632,7 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
     originalDate: schedule.originalDate,
     offeringId: schedule.offeringId,
     offeringAmount: schedule.offering?.amount ?? null,
+    offeringIsCollected: schedule.offering?.isCollected ?? false,
     memo: schedule.memo,
     parishioner: schedule.parishioner
       ? {
@@ -772,6 +776,71 @@ export async function restoreSchedule(id: string, userId: string, clientUpdatedA
   return updateScheduleInRepo(id, {
     isActive: true,
     updatedBy: userId,
+  });
+}
+
+/**
+ * 完了済みスケジュールの完了取消
+ * - Offering を物理削除し、Schedule の完了状態をリセット
+ * - 月参り（scheduleType = 'monthly'）の場合は Schedule 自体も物理削除して仮想スケジュールに戻す
+ * - 締め済み会計年度の場合はエラー
+ */
+export async function uncompleteSchedule(id: string, userId: string, clientUpdatedAt?: string) {
+  const schedule = await findScheduleByIdFromRepo(id);
+  if (!schedule) {
+    throw new Error('スケジュールが見つかりません');
+  }
+  if (clientUpdatedAt) assertNotStale(schedule.updatedAt, clientUpdatedAt);
+  if (!schedule.isCompleted) {
+    throw new Error('このスケジュールは完了していません');
+  }
+
+  // 締め済みチェック
+  if (schedule.offeringId) {
+    const temple = await findTempleById(schedule.templeId);
+    if (!temple) throw new Error('寺院が見つかりません');
+    const client = getClient();
+    const offering = await client.offering.findFirst({ where: { id: schedule.offeringId } });
+    if (offering) {
+      const fiscalYear = getFiscalYear(offering.offeringDate, temple.fiscalYearStartMonth);
+      const closing = await findFiscalYearClosing(schedule.templeId, fiscalYear);
+      if (closing?.isClosed) {
+        throw new Error(`会計年度 ${fiscalYear} は締め済みのため完了取消できません`);
+      }
+    }
+  }
+
+  const isMonthly = schedule.scheduleType === 'monthly';
+
+  return withTransaction(async () => {
+    const client = getClient();
+
+    // Offering を物理削除
+    if (schedule.offeringId) {
+      // まず Schedule の offeringId を外す（FK制約）
+      await client.schedule.update({
+        where: { id },
+        data: { offeringId: null, updatedBy: userId },
+      });
+      await client.offering.delete({ where: { id: schedule.offeringId } });
+    }
+
+    if (isMonthly) {
+      // 月参りは Schedule レコードを物理削除して仮想スケジュールに戻す
+      await hardDeleteSchedule(id);
+      return { deleted: true, scheduleType: 'monthly' };
+    } else {
+      // 年回・七日法要・百箇日等は完了フラグをリセット
+      const updated = await client.schedule.update({
+        where: { id },
+        data: {
+          isCompleted: false,
+          completedAt: null,
+          updatedBy: userId,
+        },
+      });
+      return { deleted: false, schedule: updated };
+    }
   });
 }
 

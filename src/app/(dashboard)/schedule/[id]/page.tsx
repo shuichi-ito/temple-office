@@ -22,6 +22,7 @@ type ScheduleDetail = {
   isModified: boolean;
   offeringId: string | null;
   offeringAmount: number | null;
+  offeringIsCollected: boolean;
   memo: string | null;
   updatedAt: string;
   parishioner: {
@@ -195,6 +196,39 @@ export default function ScheduleDetailPage() {
       }
       showToast('キャンセルを解除しました');
       window.location.reload();
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラー', 'error');
+    }
+  };
+
+  const handleUncomplete = async () => {
+    // 徴収済みの場合は警告付き確認
+    const message = schedule?.offeringIsCollected
+      ? 'このスケジュールには徴収済みのお布施があります。完了を取り消すとお布施記録も削除されます。よろしいですか？'
+      : 'スケジュールの完了を取り消しますか？お布施記録も削除されます。';
+    if (!confirm(message)) return;
+    try {
+      const body: Record<string, unknown> = {};
+      if (schedule!.updatedAt) {
+        body.updatedAt = schedule!.updatedAt;
+      }
+      const res = await fetch(`/api/schedule/${id}/uncomplete`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '完了取消に失敗しました');
+      }
+      const data = await res.json();
+      showToast('スケジュールの完了を取り消しました');
+      // 月参りの場合はレコードが削除されるので一覧にリダイレクト
+      if (data.deleted) {
+        router.push('/schedule');
+      } else {
+        window.location.reload();
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
     }
@@ -417,6 +451,14 @@ export default function ScheduleDetailPage() {
                 キャンセル
               </button>
             </>
+          )}
+          {schedule.isCompleted && (
+            <button
+              onClick={handleUncomplete}
+              className="rounded border border-orange-300 bg-white px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"
+            >
+              完了取消
+            </button>
           )}
           {!schedule.isActive && !schedule.isCompleted && (
             <button

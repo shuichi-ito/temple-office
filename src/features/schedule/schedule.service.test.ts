@@ -293,6 +293,7 @@ describe('mergeVirtualWithExceptions', () => {
       originalDate: null,
       offeringId: null,
       offeringAmount: null,
+      offeringIsCollected: false,
       memo: null,
       isVirtual: true,
       parishioner: { id: 'par-001', familyName: '山田', givenName: '太郎', address: '東京都', phoneNumber: null },

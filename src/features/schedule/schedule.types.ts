@@ -131,6 +131,7 @@ export type ScheduleDetail = {
   originalDate: Date | null;
   offeringId: string | null;
   offeringAmount: number | null;
+  offeringIsCollected: boolean;
   memo: string | null;
   parishioner: {
     id: string;
@@ -174,6 +175,7 @@ export type VirtualSchedule = {
   originalDate: null;
   offeringId: null;
   offeringAmount: null;
+  offeringIsCollected: false;
   memo: null;
   isVirtual: true;
   parishioner: {

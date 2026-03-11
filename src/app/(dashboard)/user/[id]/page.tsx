@@ -74,7 +74,7 @@ const permissionGroups = [
       { key: 'canViewSchedule' as const, label: '閲覧' },
       { key: 'canEditSchedule' as const, label: '編集' },
       { key: 'canCancelSchedule' as const, label: 'キャンセル' },
-      { key: 'canCompleteSchedule' as const, label: '完了' },
+      { key: 'canCompleteSchedule' as const, label: '完了 / 完了取消' },
     ],
   },
   {

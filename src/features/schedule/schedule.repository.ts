@@ -140,6 +140,7 @@ export async function findScheduleById(id: string) {
         select: {
           id: true,
           amount: true,
+          isCollected: true,
         },
       },
     },
@@ -460,4 +461,9 @@ export async function createSingleSchedule(data: {
   updatedBy: string;
 }) {
   return getClient().schedule.create({ data });
+}
+
+/** スケジュールを物理削除する（完了取消で月参りを仮想に戻す用） */
+export async function hardDeleteSchedule(id: string) {
+  return getClient().schedule.delete({ where: { id } });
 }

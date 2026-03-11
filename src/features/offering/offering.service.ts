@@ -1,6 +1,7 @@
 // お布施管理 - ビジネスロジック
 
 import { assertNotStale } from '@/lib/optimistic-lock';
+import { getClient } from '@/lib/prisma';
 import { getFiscalYear } from '@/lib/fiscal-year';
 import type {
   CreateOfferingInput,
@@ -309,7 +310,10 @@ export async function editOffering(
   });
 }
 
-/** お布施記録を論理削除（締め済み年度は不可。受領済みはforce必須） */
+/** お布施記録を削除（締め済み年度は不可。受領済みはforce必須）
+ * - 紐づくスケジュールがある場合: 論理削除せず未受領（isCollected=false, amount=null）に変更
+ * - 紐づくスケジュールがない場合: 論理削除
+ */
 export async function removeOffering(
   id: string,
   templeId: string,
@@ -326,6 +330,21 @@ export async function removeOffering(
   // 受領済みお布施の削除は force フラグが必要（税務データ保全）
   if (offering.isCollected && !force) {
     throw new Error('受領済みのお布施記録です。削除するには確認が必要です');
+  }
+
+  // 紐づくスケジュールがあれば未受領に変更（スケジュール詳細でお布施記録を維持するため）
+  const linkedSchedule = await getClient().schedule.findFirst({
+    where: { offeringId: id, deletedAt: null },
+    select: { id: true },
+  });
+
+  if (linkedSchedule) {
+    return updateOfferingInRepo(id, {
+      isCollected: false,
+      amount: null,
+      collectedAt: null,
+      updatedBy: userId,
+    });
   }
 
   return softDeleteOffering(id, userId);

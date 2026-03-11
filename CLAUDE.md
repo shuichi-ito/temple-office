@@ -154,8 +154,8 @@
 
 ### 共通UIコンポーネント（src/components/ui/）
 - **新規・編集ページでは以下の共通コンポーネントを使う**。既存ページは編集時に段階的に移行する
-- **Button**: `<Button variant="primary|secondary|danger|orange|green" size="sm|md">` — ボタン要素用。デフォルト: `variant="primary" size="md"`
-- **LinkButton**: `<LinkButton href="..." variant="primary|secondary" size="sm|md">` — Next.js Link をボタンスタイルで描画。Button.tsx からnamed export
+- **Button**: `<Button variant="primary|secondary|danger|orange|green" size="sm|md" icon={...}>` — ボタン要素用。デフォルト: `variant="primary" size="md"`。`icon` prop に lucide-react アイコンを渡す（例: `<Button icon={<Plus className="h-4 w-4" />}>新規登録</Button>`）
+- **LinkButton**: `<LinkButton href="..." variant="primary|secondary" size="sm|md" icon={...}>` — Next.js Link をボタンスタイルで描画。Button.tsx からnamed export。`icon` prop は Button と同様
 - **Badge**: `<Badge color="green|red|orange|blue|yellow|gray">` — ステータスバッジ用
 - **Card**: `<Card variant="list|detail|form">` — ページコンテンツのカードラッパー用。デフォルト: `variant="list"`
 - **FormField**: `<FormField label="ラベル" required error={errors.field?.message}>` — フォームフィールドのラベル+エラー表示用
@@ -166,6 +166,10 @@
 - 各コンポーネントは `className` prop でスタイルを追加できる（`w-full`, `flex-1`, `mt-4` 等）
 - ロールバッジには `ROLE_BADGE_COLORS`（`@/lib/role`）と `<Badge>` を組み合わせて使う: `<Badge color={ROLE_BADGE_COLORS[role]}>`
 - 概念実証の移行例: `src/app/(dashboard)/parishioner/[id]/page.tsx`
+
+### アイコンとアニメーションの規約
+- アイコンには `lucide-react` を使用する。インラインSVGは使わない
+- アニメーション keyframes は `src/app/globals.css` に一元定義する（各コンポーネントに散らさない）
 
 ### 詳細画面の共通UIパターン
 - 備考（memo）は基本情報セクションの `<dl>` グリッド内にインライン表示する（独立した `<section>` にしない）

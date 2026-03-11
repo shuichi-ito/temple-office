@@ -44,11 +44,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: number) => void }) {
+  const [isExiting, setIsExiting] = useState(false);
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      onRemove(toast.id);
-    }, 4000);
-    return () => clearTimeout(timer);
+    // 3700ms で退出アニメーション開始、4000ms で DOM から除去
+    const exitTimer = setTimeout(() => setIsExiting(true), 3700);
+    const removeTimer = setTimeout(() => onRemove(toast.id), 4000);
+    return () => {
+      clearTimeout(exitTimer);
+      clearTimeout(removeTimer);
+    };
+  }, [toast.id, onRemove]);
+
+  const handleClose = useCallback(() => {
+    setIsExiting(true);
+    // 退出アニメーション（150ms）完了後に除去
+    setTimeout(() => onRemove(toast.id), 150);
   }, [toast.id, onRemove]);
 
   const bgClass =
@@ -60,13 +71,13 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: number) =
 
   return (
     <div
-      className={`${bgClass} animate-slide-in rounded-lg px-4 py-3 text-sm text-white shadow-lg`}
+      className={`${bgClass} ${isExiting ? 'animate-slide-out' : 'animate-slide-in'} rounded-lg px-4 py-3 text-sm text-white shadow-lg`}
       style={{ minWidth: '240px', maxWidth: '400px' }}
     >
       <div className="flex items-center justify-between gap-3">
         <span>{toast.message}</span>
         <button
-          onClick={() => onRemove(toast.id)}
+          onClick={handleClose}
           className="shrink-0 text-white/70 hover:text-white"
         >
           &times;

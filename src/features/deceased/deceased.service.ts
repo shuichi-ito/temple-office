@@ -1,5 +1,6 @@
 // 故人管理 - ビジネスロジック
 import { assertNotStale } from '@/lib/optimistic-lock';
+import { ensureNoRelatedOfferings } from '@/lib/deletion-guard';
 import { withTransaction } from '@/lib/prisma';
 import type { CreateDeceasedInput, UpdateDeceasedInput } from './deceased.types';
 import {
@@ -16,6 +17,7 @@ import {
   syncSevenDaysSchedules,
   syncHyakkaichiSchedule,
 } from '@/features/schedule/schedule.service';
+import { countOfferingsByDeceased } from '@/features/offering/offering.repository';
 import { getEnabledSevenDaysTypes, getEnabledNenkaTypes } from '@/features/schedule/schedule.types';
 
 /** 故人一覧取得（門徒に紐づく） */
@@ -250,5 +252,9 @@ export async function editDeceased(
 /** 故人削除（論理削除 + 連鎖削除） */
 export async function removeDeceased(id: string, userId: string) {
   await getDeceasedById(id); // 存在確認
+
+  // お布施記録が紐づく故人は削除不可（税務データ保全）
+  await ensureNoRelatedOfferings(() => countOfferingsByDeceased(id));
+
   return softDeleteDeceased(id, userId);
 }

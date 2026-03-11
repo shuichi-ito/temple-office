@@ -32,6 +32,7 @@ export type ParishionerListItem = {
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   isShared: boolean;
+  isActive: boolean;
 };
 
 /** 門徒詳細レスポンス */
@@ -50,6 +51,7 @@ export type ParishionerDetail = {
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   isShared: boolean;
+  isActive: boolean;
   memo: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -59,4 +61,5 @@ export type ParishionerDetail = {
 export type ParishionerSearchParams = {
   search?: string;
   templeId: string;
+  includeInactive?: boolean;
 };

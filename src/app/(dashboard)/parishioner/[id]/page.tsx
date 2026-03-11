@@ -24,6 +24,7 @@ type ParishionerDetail = {
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   isShared: boolean;
+  isActive: boolean;
   memo: string | null;
   createdAt: string;
   updatedAt: string;
@@ -151,6 +152,31 @@ export default function ParishionerDetailPage() {
     }
   };
 
+  const handleToggleActive = async () => {
+    if (!parishioner) return;
+    const newActive = !parishioner.isActive;
+    const action = newActive ? '有効化' : '無効化';
+    const fullName = `${parishioner.familyName}${parishioner.givenName ? ` ${parishioner.givenName}` : ''}`;
+    if (!confirm(`「${fullName}」を${action}しますか？`)) return;
+
+    try {
+      const res = await fetch(`/api/parishioner/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: newActive, updatedAt: parishioner.updatedAt }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || `${action}に失敗しました`);
+      }
+      const data = await res.json();
+      setParishioner(data.parishioner);
+      showToast(`門徒を${action}しました`);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラーが発生しました', 'error');
+    }
+  };
+
   if (loading) {
     return <p className="text-gray-500">読み込み中...</p>;
   }
@@ -170,7 +196,14 @@ export default function ParishionerDetailPage() {
     <>
       <Breadcrumb items={buildBreadcrumbs('/parishioner/[id]', { id })} />
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">門徒詳細: {fullName} 様</h1>
+        <h1 className="text-2xl font-bold">
+          門徒詳細: {fullName} 様
+          {!parishioner.isActive && (
+            <span className="ml-2 align-middle rounded bg-red-100 px-2 py-0.5 text-sm font-normal text-red-700">
+              無効
+            </span>
+          )}
+        </h1>
         <div className="flex gap-2">
           <Link
             href={`/parishioner/${id}/edit`}
@@ -178,6 +211,21 @@ export default function ParishionerDetailPage() {
           >
             編集
           </Link>
+          {parishioner.isActive ? (
+            <button
+              onClick={handleToggleActive}
+              className="rounded border border-orange-300 bg-white px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"
+            >
+              無効化
+            </button>
+          ) : (
+            <button
+              onClick={handleToggleActive}
+              className="rounded border border-green-300 bg-white px-4 py-2 text-sm text-green-600 hover:bg-green-50"
+            >
+              有効化
+            </button>
+          )}
           <button
             onClick={handleDelete}
             className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"

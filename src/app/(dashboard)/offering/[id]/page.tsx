@@ -47,9 +47,20 @@ export default function OfferingDetailPage() {
   }, [id]);
 
   const handleDelete = async () => {
-    if (!confirm('このお布施記録を削除しますか？')) return;
+    if (!offering) return;
+
+    // 受領済みの場合は税務影響を警告する強い確認
+    if (offering.isCollected) {
+      if (!confirm('この受領済みお布施記録を削除しますか？\n\n受領済みの記録を削除すると、会計データや税務申告に影響する可能性があります。')) return;
+    } else {
+      if (!confirm('このお布施記録を削除しますか？')) return;
+    }
+
     try {
-      const res = await fetch(`/api/offering/${id}`, { method: 'DELETE' });
+      const url = offering.isCollected
+        ? `/api/offering/${id}?force=true`
+        : `/api/offering/${id}`;
+      const res = await fetch(url, { method: 'DELETE' });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || '削除に失敗しました');

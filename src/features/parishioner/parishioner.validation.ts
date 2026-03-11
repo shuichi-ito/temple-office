@@ -42,7 +42,9 @@ export const createParishionerSchema = z.object({
 
 export type CreateParishionerFormData = z.infer<typeof createParishionerSchema>;
 
-/** 門徒更新のバリデーションスキーマ（全フィールド任意） */
-export const updateParishionerSchema = createParishionerSchema.partial();
+/** 門徒更新のバリデーションスキーマ（全フィールド任意 + isActive） */
+export const updateParishionerSchema = createParishionerSchema.partial().extend({
+  isActive: z.boolean().optional(),
+});
 
 export type UpdateParishionerFormData = z.infer<typeof updateParishionerSchema>;

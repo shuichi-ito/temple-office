@@ -83,6 +83,20 @@ export async function countOfferingsByType(offeringTypeId: string) {
   });
 }
 
+/** 門徒に紐づくお布施記録の全件数をカウント（削除制約用） */
+export async function countOfferingsByParishioner(parishionerId: string) {
+  return getClient().offering.count({
+    where: { parishionerId },
+  });
+}
+
+/** 故人に紐づくお布施記録の全件数をカウント（削除制約用） */
+export async function countOfferingsByDeceased(deceasedId: string) {
+  return getClient().offering.count({
+    where: { deceasedId },
+  });
+}
+
 // ─── Offering ───
 
 /** お布施記録一覧取得（フィルタ付き） */

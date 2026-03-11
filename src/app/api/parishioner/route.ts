@@ -17,10 +17,12 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search') || undefined;
+    const includeInactive = searchParams.get('includeInactive') === 'true';
 
     const parishioners = await getParishioners({
       search,
       templeId: session.user.templeId,
+      includeInactive,
     });
     return NextResponse.json({ parishioners });
   } catch (error) {

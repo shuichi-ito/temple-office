@@ -309,11 +309,12 @@ export async function editOffering(
   });
 }
 
-/** お布施記録を論理削除（締め済み年度は不可） */
+/** お布施記録を論理削除（締め済み年度は不可。受領済みはforce必須） */
 export async function removeOffering(
   id: string,
   templeId: string,
-  userId: string
+  userId: string,
+  force?: boolean
 ) {
   const offering = await findOfferingByIdFromRepo(id);
   if (!offering) {
@@ -321,6 +322,11 @@ export async function removeOffering(
   }
 
   await ensureFiscalYearNotClosed(templeId, offering.fiscalYear);
+
+  // 受領済みお布施の削除は force フラグが必要（税務データ保全）
+  if (offering.isCollected && !force) {
+    throw new Error('受領済みのお布施記録です。削除するには確認が必要です');
+  }
 
   return softDeleteOffering(id, userId);
 }

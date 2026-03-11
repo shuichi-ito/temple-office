@@ -80,6 +80,9 @@ model Parishioner {
   // データ共有設定
   isShared             Boolean   @default(false) // 他の寺院と共有するか
 
+  // 状態
+  isActive             Boolean   @default(true)  // 有効/無効（お布施記録がある門徒は削除不可→無効化で対応）
+
   // その他
   memo                 String?   // 備考欄
 

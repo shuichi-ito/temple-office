@@ -109,6 +109,6 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     await removeDeceased(id, session.user.id);
     return NextResponse.json({ message: '故人を削除しました' });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404]]);
+    return handleError(error, [['見つかりません', 404], ['できません', 409]]);
   }
 }

@@ -154,6 +154,6 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     await removeParishioner(id, session.user.id);
     return NextResponse.json({ message: '門徒を削除しました' });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404], ['してください', 409]]);
+    return handleError(error, [['見つかりません', 404], ['してください', 409], ['できません', 409]]);
   }
 }

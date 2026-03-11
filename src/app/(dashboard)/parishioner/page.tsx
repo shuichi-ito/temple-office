@@ -18,6 +18,7 @@ type Parishioner = {
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   isShared: boolean;
+  isActive: boolean;
 };
 
 // 五十音行の分類マップ
@@ -72,6 +73,11 @@ function ParishionerRow({ p }: { p: Parishioner }) {
           <span className="block">
             {p.familyName}
             {p.givenName ? ` ${p.givenName}` : ''}
+            {!p.isActive && (
+              <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-700">
+                無効
+              </span>
+            )}
             {p.isShared && (
               <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-700">
                 共有
@@ -133,14 +139,17 @@ function ParishionerListContent() {
     const param = searchParams.get('sortOrder');
     return param === 'asc' || param === 'desc' ? param : null;
   });
+  const [includeInactive, setIncludeInactive] = useState(() => searchParams.get('includeInactive') === 'true');
 
-  const fetchParishioners = async (searchQuery?: string) => {
+  const fetchParishioners = async (searchQuery?: string, inactive?: boolean) => {
     setLoading(true);
     setError('');
     try {
-      const url = searchQuery
-        ? `/api/parishioner?search=${encodeURIComponent(searchQuery)}`
-        : '/api/parishioner';
+      const params = new URLSearchParams();
+      if (searchQuery) params.set('search', searchQuery);
+      if (inactive) params.set('includeInactive', 'true');
+      const qs = params.toString();
+      const url = `/api/parishioner${qs ? '?' + qs : ''}`;
       const res = await fetch(url);
       if (!res.ok) {
         const data = await res.json();
@@ -158,7 +167,7 @@ function ParishionerListContent() {
   // 初期表示: URLにsearchパラメータがあればその値で検索
   const initialSearch = searchParams.get('search');
   useEffect(() => {
-    fetchParishioners(initialSearch || undefined);
+    fetchParishioners(initialSearch || undefined, includeInactive);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -168,9 +177,10 @@ function ParishionerListContent() {
     if (search) params.set('search', search);
     if (filterDay !== '') params.set('filterDay', String(filterDay));
     if (sortOrder) params.set('sortOrder', sortOrder);
+    if (includeInactive) params.set('includeInactive', 'true');
     const qs = params.toString();
     window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? '?' + qs : ''));
-  }, [search, filterDay, sortOrder]);
+  }, [search, filterDay, sortOrder, includeInactive]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -179,7 +189,7 @@ function ParishionerListContent() {
     if (query && isKatakana(query)) {
       query = toHiragana(query);
     }
-    fetchParishioners(query);
+    fetchParishioners(query, includeInactive);
   };
 
   // ソートトグル: null → asc → desc → null
@@ -238,7 +248,7 @@ function ParishionerListContent() {
               {search && (
                 <button
                   type="button"
-                  onClick={() => { setSearch(''); fetchParishioners(); }}
+                  onClick={() => { setSearch(''); fetchParishioners(undefined, includeInactive); }}
                   className="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-gray-400 hover:text-gray-600"
                   aria-label="検索クリア"
                 >
@@ -254,30 +264,44 @@ function ParishionerListContent() {
             </button>
           </form>
 
-          <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600">月忌日:</label>
-            <div className="relative">
-              <select
-                value={filterDay}
-                onChange={(e) => setFilterDay(e.target.value === '' ? '' : Number(e.target.value))}
-                className="w-28 rounded border px-3 py-1.5 pr-10 text-sm focus:border-blue-500 focus:outline-none"
-              >
-                <option value="">すべて</option>
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-                  <option key={d} value={d}>{d}日</option>
-                ))}
-              </select>
-              {filterDay !== '' && (
-                <button
-                  type="button"
-                  onClick={() => setFilterDay('')}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 px-2 py-1 text-gray-400 hover:text-gray-600"
-                  aria-label="フィルタクリア"
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
+              <label className="text-sm text-gray-600">月忌日:</label>
+              <div className="relative">
+                <select
+                  value={filterDay}
+                  onChange={(e) => setFilterDay(e.target.value === '' ? '' : Number(e.target.value))}
+                  className="w-28 rounded border px-3 py-1.5 pr-10 text-sm focus:border-blue-500 focus:outline-none"
                 >
-                  ✕
-                </button>
-              )}
+                  <option value="">すべて</option>
+                  {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+                    <option key={d} value={d}>{d}日</option>
+                  ))}
+                </select>
+                {filterDay !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => setFilterDay('')}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 px-2 py-1 text-gray-400 hover:text-gray-600"
+                    aria-label="フィルタクリア"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
             </div>
+            <label className="flex items-center gap-1.5 text-sm text-gray-600">
+              <input
+                type="checkbox"
+                checked={includeInactive}
+                onChange={(e) => {
+                  setIncludeInactive(e.target.checked);
+                  fetchParishioners(search || undefined, e.target.checked);
+                }}
+                className="rounded border-gray-300"
+              />
+              無効を含む
+            </label>
           </div>
         </div>
 

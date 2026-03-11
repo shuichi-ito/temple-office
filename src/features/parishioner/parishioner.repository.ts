@@ -37,9 +37,12 @@ export async function findParishioners(params: ParishionerSearchParams) {
       }
     : undefined;
 
+  // 無効な門徒を含めるかどうか（デフォルト: 有効のみ）
+  const activeCondition = params.includeInactive ? undefined : { isActive: true };
+
   return getClient().parishioner.findMany({
     where: {
-      AND: [templeCondition, ...(searchCondition ? [searchCondition] : [])],
+      AND: [templeCondition, ...(searchCondition ? [searchCondition] : []), ...(activeCondition ? [activeCondition] : [])],
     },
     orderBy: [{ familyNameKana: 'asc' }, { givenNameKana: 'asc' }],
   });
@@ -90,6 +93,7 @@ export async function updateParishioner(
     monthlyMemorialDay?: number | null;
     monthlyVisitEnabled?: boolean;
     isShared?: boolean;
+    isActive?: boolean;
     memo?: string;
     updatedBy: string;
   }
@@ -97,6 +101,22 @@ export async function updateParishioner(
   return getClient().parishioner.update({
     where: { id },
     data,
+  });
+}
+
+/** 門徒を無効化（isActive = false。deletedAt はセットしない） */
+export async function deactivateParishioner(id: string, updatedBy: string) {
+  return getClient().parishioner.update({
+    where: { id },
+    data: { isActive: false, updatedBy },
+  });
+}
+
+/** 門徒を有効化（isActive = true） */
+export async function activateParishioner(id: string, updatedBy: string) {
+  return getClient().parishioner.update({
+    where: { id },
+    data: { isActive: true, updatedBy },
   });
 }
 

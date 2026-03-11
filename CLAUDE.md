@@ -66,6 +66,7 @@
 - **無効化**: `isActive = false` のみ更新。`deletedAt` はセットしない。一覧に表示され続け、再有効化が可能
 - **論理削除**: `deletedAt` をセット。`$extends` により一覧から消える。復元不可
 - 「無効化ボタン」の実装で `softDelete` 系関数を呼ばないこと
+- 現在 `isActive` を持つモデル: `OfferingType`, `Parishioner`, `User`
 
 ### Prisma クライアントの自動再生成（Git フック）
 - `git pull` / `git merge` で `prisma/schema.prisma` が変更された場合、`post-merge` フックが自動で `prisma generate` を実行する

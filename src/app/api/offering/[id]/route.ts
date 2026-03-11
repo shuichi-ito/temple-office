@@ -47,7 +47,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   }
 }
 
-/** DELETE /api/offering/[id] — お布施記録論理削除 */
+/** DELETE /api/offering/[id] — お布施記録論理削除（受領済みはforce必須） */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
     const authResult = await requireAuth(canDeleteOffering);
@@ -55,10 +55,13 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const { session } = authResult;
 
     const { id } = await params;
-    await removeOffering(id, session.user.templeId, session.user.id);
+    const { searchParams } = new URL(request.url);
+    const force = searchParams.get('force') === 'true';
+
+    await removeOffering(id, session.user.templeId, session.user.id, force);
 
     return NextResponse.json({ message: 'お布施記録を削除しました' });
   } catch (error) {
-    return handleError(error, [['見つかりません', 404], ['締め済み', 403]]);
+    return handleError(error, [['見つかりません', 404], ['締め済み', 403], ['確認が必要', 409]]);
   }
 }

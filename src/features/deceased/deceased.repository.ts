@@ -96,6 +96,22 @@ export async function updateDeceased(
   });
 }
 
+/** 故人を無効化（isActive = false。deletedAt はセットしない） */
+export async function deactivateDeceased(id: string, updatedBy: string) {
+  return getClient().deceased.update({
+    where: { id },
+    data: { isActive: false, updatedBy },
+  });
+}
+
+/** 故人を有効化（isActive = true） */
+export async function activateDeceased(id: string, updatedBy: string) {
+  return getClient().deceased.update({
+    where: { id },
+    data: { isActive: true, updatedBy },
+  });
+}
+
 /**
  * 故人を論理削除（PRD 4.4.4）
  * ScheduleTemplate・未完了Schedule も連鎖して論理削除

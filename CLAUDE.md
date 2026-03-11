@@ -66,7 +66,7 @@
 - **無効化**: `isActive = false` のみ更新。`deletedAt` はセットしない。一覧に表示され続け、再有効化が可能
 - **論理削除**: `deletedAt` をセット。`$extends` により一覧から消える。復元不可
 - 「無効化ボタン」の実装で `softDelete` 系関数を呼ばないこと
-- 現在 `isActive` を持つモデル: `OfferingType`, `Parishioner`, `User`
+- 現在 `isActive` を持つモデル: `Deceased`, `OfferingType`, `Parishioner`, `User`
 
 ### Prisma クライアントの自動再生成（Git フック）
 - `git pull` / `git merge` で `prisma/schema.prisma` が変更された場合、`post-merge` フックが自動で `prisma generate` を実行する
@@ -169,6 +169,7 @@
 - **`getSchedules` の3クエリパターン**: (1)月参り以外をDB検索 (2)月参りテンプレート取得 (3)月参り実レコード取得 → 仮想計算＋マージ＋結合ソート。N+1問題を回避
 - **テンプレート範囲検索**: `findMonthlyTemplatesForRange` は `effectiveFrom`/`effectiveUntil` と日付範囲の重なりで検索し、テンプレート自体の `isActive` でフィルタしない（`effectiveUntil` で制御するため）。ただし門徒の `isActive` でフィルタする（無効化された門徒の月参りは除外）
 - **スケジュール一覧と門徒の無効化**: 無効化された門徒のスケジュールはデータを変更せずクエリ時にフィルタする（有効化で自動復帰）。完了済みスケジュールは実績として常に表示する
+- **スケジュール一覧と故人の無効化**: 無効化された故人のスケジュールも同様にクエリ時にフィルタする（有効化で自動復帰）。完了済みスケジュールは実績として常に表示する。月参りは門徒に紐づくため故人の無効化の影響を受けない
 - **門徒の `monthlyVisitEnabled` トグル**: OFF→ON でテンプレートがなければ新規作成、ON→OFF で既存テンプレートの `effectiveUntil` を設定
 - **門徒削除時のスケジュールカウント**: 非月参りDBスケジュール数 + 有効な月参りテンプレート数の合計でチェック（仮想月参りはDBにないため）
 

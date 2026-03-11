@@ -122,6 +122,9 @@ model Deceased {
   deathDate            DateTime  // 命日
   gender               String    // 性別（"male" / "female" / "other"）
 
+  // 無効化フラグ（門徒と同様。無効化すると未完了スケジュールが一覧から除外される）
+  isActive             Boolean   @default(true)
+
   // 墓の情報
   gravePostalCode      String?   // 墓の郵便番号
   graveAddress         String?   // 墓の住所

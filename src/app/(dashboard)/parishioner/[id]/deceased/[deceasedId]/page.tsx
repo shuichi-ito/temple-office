@@ -21,6 +21,7 @@ type DeceasedDetail = {
   deathDate: string;
   birthDate: string | null;
   gender: string;
+  isActive: boolean;
   gravePostalCode: string | null;
   graveAddress: string | null;
   graveCemeteryName: string | null;
@@ -110,6 +111,30 @@ export default function DeceasedDetailPage() {
     }
   };
 
+  const handleToggleActive = async () => {
+    if (!deceased) return;
+    const newActive = !deceased.isActive;
+    const action = newActive ? '有効化' : '無効化';
+    if (!confirm(`「${deceased.secularName}」を${action}しますか？`)) return;
+
+    try {
+      const res = await fetch(`/api/deceased/${deceasedId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: newActive }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || `${action}に失敗しました`);
+      }
+      const data = await res.json();
+      setDeceased(data.deceased);
+      showToast(`故人を${action}しました`);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : '通信エラーが発生しました', 'error');
+    }
+  };
+
   if (loading) {
     return <p className="text-gray-500">読み込み中...</p>;
   }
@@ -139,7 +164,14 @@ export default function DeceasedDetailPage() {
     <>
       <Breadcrumb items={buildBreadcrumbs('/parishioner/[id]/deceased/[deceasedId]', { id: parishionerId, deceasedId })} />
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">故人詳細: {deceased.secularName}</h1>
+        <h1 className="text-2xl font-bold">
+          故人詳細: {deceased.secularName}
+          {!deceased.isActive && (
+            <span className="ml-2 align-middle rounded bg-red-100 px-2 py-0.5 text-sm font-normal text-red-700">
+              無効
+            </span>
+          )}
+        </h1>
         <div className="flex gap-2">
           <Link
             href={`/parishioner/${parishionerId}/deceased/${deceasedId}/edit`}
@@ -147,6 +179,21 @@ export default function DeceasedDetailPage() {
           >
             編集
           </Link>
+          {deceased.isActive ? (
+            <button
+              onClick={handleToggleActive}
+              className="rounded border border-orange-300 bg-white px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"
+            >
+              無効化
+            </button>
+          ) : (
+            <button
+              onClick={handleToggleActive}
+              className="rounded border border-green-300 bg-white px-4 py-2 text-sm text-green-600 hover:bg-green-50"
+            >
+              有効化
+            </button>
+          )}
           <button
             onClick={handleDelete}
             className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"

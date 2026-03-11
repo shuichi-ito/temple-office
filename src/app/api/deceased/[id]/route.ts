@@ -8,6 +8,8 @@ import {
   getDeceasedById,
   editDeceased,
   removeDeceased,
+  deactivateDeceasedService,
+  activateDeceasedService,
 } from '@/features/deceased/deceased.service';
 import { getCompletedCeremonyTypes } from '@/features/schedule/schedule.service';
 
@@ -76,6 +78,15 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     }
 
     const body = await request.json();
+
+    // 無効化/有効化リクエスト（isActive のみの場合）
+    if (typeof body.isActive === 'boolean' && Object.keys(body).filter(k => k !== 'isActive' && k !== 'updatedAt').length === 0) {
+      const deceased = body.isActive
+        ? await activateDeceasedService(id, session.user.id)
+        : await deactivateDeceasedService(id, session.user.id);
+      return NextResponse.json({ message: body.isActive ? '故人を有効化しました' : '故人を無効化しました', deceased });
+    }
+
     // regenerateSchedules / effectiveFrom / updatedAt はスキーマ外パラメータ
     const { regenerateSchedules, effectiveFrom, updatedAt: clientUpdatedAt, ...formData } = body;
     const validation = validateBody(formData, updateDeceasedSchema);

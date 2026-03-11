@@ -69,13 +69,24 @@ export async function findSchedulesByDateRange(
     ],
   };
 
+  // 無効化された故人の未完了スケジュールは除外（完了済みは実績として表示を維持）
+  // 故人を有効化すれば未完了スケジュールも自動復帰する
+  // deceasedId が null のスケジュール（月参り等）は対象外
+  const activeDeceasedCondition = {
+    OR: [
+      { deceased: null },
+      { deceased: { isActive: true } },
+      { isCompleted: true },
+    ],
+  };
+
   const where: Record<string, unknown> = {
     templeId: params.templeId,
     scheduledDate: {
       gte: params.from,
       lte: params.to,
     },
-    AND: [activeParishionerCondition],
+    AND: [activeParishionerCondition, activeDeceasedCondition],
   };
 
   if (params.scheduleType) where.scheduleType = params.scheduleType;

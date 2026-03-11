@@ -77,6 +77,7 @@ export type DeceasedDetail = {
   deathDate: Date;
   birthDate: Date | null;
   gender: string;
+  isActive: boolean;
   gravePostalCode: string | null;
   graveAddress: string | null;
   graveCemeteryName: string | null;

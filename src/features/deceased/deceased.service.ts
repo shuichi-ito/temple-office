@@ -8,6 +8,8 @@ import {
   findDeceasedById,
   createDeceased,
   updateDeceased,
+  deactivateDeceased,
+  activateDeceased,
   softDeleteDeceased,
 } from './deceased.repository';
 import { findParishionerById, updateParishioner } from '@/features/parishioner/parishioner.repository';
@@ -254,7 +256,22 @@ export async function removeDeceased(id: string, userId: string) {
   await getDeceasedById(id); // 存在確認
 
   // お布施記録が紐づく故人は削除不可（税務データ保全）
-  await ensureNoRelatedOfferings(() => countOfferingsByDeceased(id));
+  await ensureNoRelatedOfferings(
+    () => countOfferingsByDeceased(id),
+    '削除ではなく無効化をご利用ください'
+  );
 
   return softDeleteDeceased(id, userId);
+}
+
+/** 故人無効化（isActive = false。論理削除ではない） */
+export async function deactivateDeceasedService(id: string, userId: string) {
+  await getDeceasedById(id);
+  return deactivateDeceased(id, userId);
+}
+
+/** 故人再有効化（isActive = true） */
+export async function activateDeceasedService(id: string, userId: string) {
+  await getDeceasedById(id);
+  return activateDeceased(id, userId);
 }

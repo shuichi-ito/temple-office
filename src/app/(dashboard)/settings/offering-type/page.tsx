@@ -38,7 +38,7 @@ export default function OfferingTypeManagePage() {
     setLoading(true);
     setFetchError('');
     try {
-      const res = await fetch('/api/offering-type');
+      const res = await fetch('/api/offering-type?manage=true');
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || 'お布施種別の取得に失敗しました');

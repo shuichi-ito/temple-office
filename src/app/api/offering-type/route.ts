@@ -9,9 +9,12 @@ import {
 } from '@/features/offering/offering.service';
 
 /** GET /api/offering-type — お布施種別一覧 */
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const authResult = await requireAuth(canViewOffering);
+    // 管理画面からのアクセスは管理者権限を要求
+    const isManage = new URL(request.url).searchParams.get('manage') === 'true';
+    const permissionFn = isManage ? canManageOfferingType : canViewOffering;
+    const authResult = await requireAuth(permissionFn);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 

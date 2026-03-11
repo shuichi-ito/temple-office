@@ -207,9 +207,10 @@ export async function aggregateOfferings(params: OfferingStatsParams) {
   };
   if (params.parishionerId) where.parishionerId = params.parishionerId;
 
+  // groupBy は $extends の論理削除フィルタ対象外のため、明示的に deletedAt: null を指定
   const grouped = await getClient().offering.groupBy({
     by: ['offeringTypeId'],
-    where,
+    where: { ...where, deletedAt: null },
     _count: { id: true },
     _sum: { amount: true },
   });
@@ -254,9 +255,10 @@ export async function aggregateOfferingsByParishioner(params: OfferingStatsParam
   };
   if (params.parishionerId) where.parishionerId = params.parishionerId;
 
+  // groupBy は $extends の論理削除フィルタ対象外のため、明示的に deletedAt: null を指定
   const grouped = await getClient().offering.groupBy({
     by: ['parishionerId'],
-    where,
+    where: { ...where, deletedAt: null },
     _count: { id: true },
     _sum: { amount: true },
   });

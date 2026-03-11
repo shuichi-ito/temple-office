@@ -46,12 +46,13 @@ export async function GET() {
         to: new Date(dayAfterTomorrow.getTime() - 1), // dayAfterTomorrow の直前まで
         isActive: true,
       }),
-      // 今月の受領済み統計
+      // 今月の受領済み統計（aggregate は $extends の論理削除フィルタ対象外のため明示的に指定）
       getClient().offering.aggregate({
         where: {
           templeId,
           offeringDate: { gte: monthStart, lte: monthEnd },
           isCollected: true,
+          deletedAt: null,
         },
         _count: true,
         _sum: { amount: true },
@@ -62,6 +63,7 @@ export async function GET() {
           templeId,
           offeringDate: { gte: lastMonthStart, lte: lastMonthEnd },
           isCollected: true,
+          deletedAt: null,
         },
         _count: true,
         _sum: { amount: true },

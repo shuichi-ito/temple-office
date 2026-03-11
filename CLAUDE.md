@@ -35,6 +35,7 @@
 ### Prisma クエリの注意点
 - `prisma.ts` の `$extends` で論理削除フィルタを実装しているが、`findUnique` + `include` の組み合わせでフィルタが正しく動作しないケースがある
 - ID で1件取得する場合は `findFirst({ where: { id } })` を使う（`findFirst` は `$extends` の `where` 自動付与が確実に動作する）
+- `$extends` の論理削除フィルタは `findMany`, `findFirst`, `findUnique`, `count`, `groupBy`, `aggregate` に対応済み。新しい Prisma クエリメソッド（`$queryRaw` 等）を使う場合は `deletedAt` フィルタを手動で追加すること
 
 ### トランザクションの規約（AsyncLocalStorage パターン）
 - **repository 関数では `prisma` を直接使わず `getClient()` を使う**: `import { getClient } from '@/lib/prisma'` でインポートし、`getClient().model.operation()` で呼び出す。これにより `withTransaction()` 内から呼ばれた場合に自動的にトランザクションに参加する

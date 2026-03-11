@@ -51,6 +51,18 @@ const prismaClientSingleton = () => {
           }
           return query(args);
         },
+        async groupBy({ model, args, query }) {
+          if (SOFT_DELETE_MODELS.has(model)) {
+            args.where = { deletedAt: null, ...args.where };
+          }
+          return query(args);
+        },
+        async aggregate({ model, args, query }) {
+          if (SOFT_DELETE_MODELS.has(model)) {
+            args.where = { deletedAt: null, ...args.where };
+          }
+          return query(args);
+        },
       },
     },
   });

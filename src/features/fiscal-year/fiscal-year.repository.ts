@@ -49,9 +49,10 @@ export async function upsertFiscalYearClosing(data: {
 
 /** 指定寺院の全会計年度を取得（Offering テーブルから） */
 export async function findDistinctFiscalYears(templeId: string): Promise<number[]> {
+  // groupBy は $extends の論理削除フィルタ対象外のため、明示的に deletedAt: null を指定
   const result = await getClient().offering.groupBy({
     by: ['fiscalYear'],
-    where: { templeId },
+    where: { templeId, deletedAt: null },
     orderBy: { fiscalYear: 'desc' },
   });
   return result.map((r) => r.fiscalYear);
@@ -62,11 +63,13 @@ export async function aggregateOfferingsByFiscalYear(
   templeId: string,
   fiscalYear: number
 ): Promise<{ totalAmount: number; count: number }> {
+  // aggregate は $extends の論理削除フィルタ対象外のため、明示的に deletedAt: null を指定
   const result = await getClient().offering.aggregate({
     where: {
       templeId,
       fiscalYear,
       isCollected: true,
+      deletedAt: null,
     },
     _sum: { amount: true },
     _count: { id: true },

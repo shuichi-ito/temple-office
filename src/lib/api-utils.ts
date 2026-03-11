@@ -44,6 +44,21 @@ export async function requireAuth(
     };
   }
 
+  // 無効化されたアカウントのセッションを拒否（ログイン済みでも操作不可にする）
+  const user = await getClient().user.findFirst({
+    where: { id: session.user.id },
+    select: { isActive: true },
+  });
+  if (!user || !user.isActive) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'アカウントが無効化されています' },
+        { status: 401 },
+      ),
+    };
+  }
+
   if (permissionFn) {
     // 1. ロールベースチェック
     if (!permissionFn(session.user.role)) {

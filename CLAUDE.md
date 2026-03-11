@@ -92,7 +92,7 @@
 
 ### route.ts の実装パターン（api-utils ヘルパー）
 - 新規 route.ts を作成する際は `src/lib/api-utils.ts` のヘルパー関数を使う。認証・バリデーション・エラー処理を直書きしない
-- **`requireAuth(permissionFn?)`**: セッション取得 + 権限チェック。未認証→401、権限なし→403
+- **`requireAuth(permissionFn?)`**: セッション取得 + アカウント有効性チェック + 権限チェック。未認証→401、アカウント無効→401（「アカウントが無効化されています」）、権限なし→403。毎リクエストDBから `isActive` を確認するため、ログイン済みユーザーが無効化された場合も即座に拒否される
 - **`validateBody(body, schema)`**: Zod バリデーション。失敗→400（issues 配列）
 - **`handleError(error, mapping?, defaultStatus?)`**: catch ブロック用。キーワード→ステータスのマッピング
 - 実装パターンは `src/app/api/parishioner/[id]/route.ts` を参照

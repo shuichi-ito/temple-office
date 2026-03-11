@@ -21,19 +21,31 @@ const sizeStyles = {
 type ButtonProps = {
   variant?: keyof typeof variantStyles;
   size?: keyof typeof sizeStyles;
+  /** ボタンテキストの前に表示するアイコン（例: <Plus className="h-4 w-4" />） */
+  icon?: React.ReactNode;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 export function Button({
   variant = 'primary',
   size = 'md',
+  icon,
   className,
+  children,
   ...props
 }: ButtonProps) {
   return (
     <button
-      className={clsx(variantStyles[variant], sizeStyles[size], className)}
+      className={clsx(
+        'inline-flex items-center gap-1.5 transition-colors duration-150 active:scale-[0.97]',
+        variantStyles[variant],
+        sizeStyles[size],
+        className,
+      )}
       {...props}
-    />
+    >
+      {icon && <span className="shrink-0">{icon}</span>}
+      {children}
+    </button>
   );
 }
 
@@ -41,6 +53,8 @@ type LinkButtonProps = {
   href: string;
   variant?: keyof typeof variantStyles;
   size?: keyof typeof sizeStyles;
+  /** リンクテキストの前に表示するアイコン */
+  icon?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 };
@@ -49,6 +63,7 @@ export function LinkButton({
   href,
   variant = 'primary',
   size = 'md',
+  icon,
   className,
   children,
 }: LinkButtonProps) {
@@ -56,12 +71,13 @@ export function LinkButton({
     <Link
       href={href}
       className={clsx(
-        'inline-block',
+        'inline-flex items-center gap-1.5 transition-colors duration-150',
         variantStyles[variant],
         sizeStyles[size],
         className,
       )}
     >
+      {icon && <span className="shrink-0">{icon}</span>}
       {children}
     </Link>
   );

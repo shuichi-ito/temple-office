@@ -44,7 +44,9 @@ input[type="file"] {
   cursor: pointer;
 }
 
-/* トースト通知のスライドインアニメーション */
+/* ─── アニメーション ─── */
+
+/* トースト通知のスライドイン */
 @keyframes slide-in {
   from {
     transform: translateX(100%);
@@ -58,4 +60,50 @@ input[type="file"] {
 
 .animate-slide-in {
   animation: slide-in 0.3s ease-out;
+}
+
+/* トースト通知のスライドアウト（退出用） */
+@keyframes slide-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.animate-slide-out {
+  animation: slide-out 0.15s ease-in forwards;
+}
+
+/* モーダル背景のフェードイン */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* モーダルコンテンツのスケールイン */
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
 }

@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 
 export const inputStyles =
-  'w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none';
+  'w-full rounded border px-3 py-2 transition-colors duration-150 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none';
 
 type FormFieldProps = {
   label: string;

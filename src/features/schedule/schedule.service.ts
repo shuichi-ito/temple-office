@@ -630,9 +630,11 @@ export async function getScheduleById(id: string): Promise<ScheduleDetail> {
     isModified: schedule.isModified,
     exceptionType: schedule.exceptionType,
     originalDate: schedule.originalDate,
-    offeringId: schedule.offeringId,
-    offeringAmount: schedule.offering?.amount ?? null,
-    offeringIsCollected: schedule.offering?.isCollected ?? false,
+    // include 経由のリレーションには $extends の論理削除フィルタが効かないため、
+    // deletedAt を手動チェックして削除済みお布施を除外する
+    offeringId: schedule.offering?.deletedAt ? null : schedule.offeringId,
+    offeringAmount: schedule.offering?.deletedAt ? null : (schedule.offering?.amount ?? null),
+    offeringIsCollected: schedule.offering?.deletedAt ? false : (schedule.offering?.isCollected ?? false),
     memo: schedule.memo,
     parishioner: schedule.parishioner
       ? {

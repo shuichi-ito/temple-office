@@ -141,6 +141,7 @@ export async function findScheduleById(id: string) {
           id: true,
           amount: true,
           isCollected: true,
+          deletedAt: true,
         },
       },
     },

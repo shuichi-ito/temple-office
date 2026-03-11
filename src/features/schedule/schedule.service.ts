@@ -39,6 +39,7 @@ import {
   countNonDeletedSchedulesByTemplateId,
   findCompletedCeremonyTypesByDeceasedId,
   hardDeleteSchedule,
+  findDeathDatesByParishionerIds,
 } from './schedule.repository';
 
 // ─── 日付ユーティリティ ───
@@ -138,6 +139,7 @@ export function generateNenkaSchedules(
 /**
  * テンプレートのルールから日付範囲内の仮想月参りスケジュールを計算する
  * DBには保存せず、毎回動的に生成する
+ * excludeYearMonths: 除外する年月のセット（"YYYY-MM" 形式）。祥月命日の月を除外するために使用
  */
 export function computeVirtualMonthlySchedules(
   template: {
@@ -156,7 +158,8 @@ export function computeVirtualMonthlySchedules(
     } | null;
   },
   from: Date,
-  to: Date
+  to: Date,
+  excludeYearMonths?: Set<string>
 ): VirtualSchedule[] {
   if (!template.repeatDay) return [];
 
@@ -183,11 +186,20 @@ export function computeVirtualMonthlySchedules(
     currentYear < endYear ||
     (currentYear === endYear && currentMonth <= endMonth)
   ) {
+    const mm = String(currentMonth).padStart(2, '0');
+    const yearMonth = `${currentYear}-${mm}`;
+
+    // 祥月命日の月は月参り不要（年11回。命日の月を除外）
+    if (excludeYearMonths?.has(yearMonth)) {
+      currentMonth++;
+      if (currentMonth > 12) { currentMonth = 1; currentYear++; }
+      continue;
+    }
+
     const scheduledDate = adjustDateForMonth(currentYear, currentMonth, day);
 
     // 日付が範囲内にあるかチェック
     if (scheduledDate >= rangeStart && scheduledDate <= rangeEnd) {
-      const mm = String(currentMonth).padStart(2, '0');
       const virtualId = `virtual-${template.id}-${currentYear}-${mm}`;
       const now = new Date();
 
@@ -530,10 +542,51 @@ export async function getSchedules(params: ScheduleSearchParams): Promise<Schedu
         }
       }
 
-      // 2c. 仮想スケジュール計算
+      // 2b2. 門徒ごとの月参りルールを算出（故人の命日情報から）
+      // - 上限日: 最大命日 + 49年の同月末（50回忌 = 弔い上げ。以降は月参り不要）
+      // - 除外月: 各故人の祥月命日の月（命日と同年同月は月参り不要。年11回）
+      const parishionerIds = [...parishionerActiveMap.keys()];
+      const deathDates = await findDeathDatesByParishionerIds(parishionerIds);
+
+      // 門徒ごとの最大命日 → 上限日マップ
+      const monthlyLimitMap = new Map<string, Date>();
+      // 門徒ごとの祥月命日除外年月セット
+      const excludeYearMonthsMap = new Map<string, Set<string>>();
+
+      for (const { parishionerId: pId, deathDate } of deathDates) {
+        // 上限日: 最大命日を更新
+        const existing = monthlyLimitMap.get(pId);
+        if (!existing || deathDate > existing) {
+          const limitYear = deathDate.getUTCFullYear() + 49;
+          const limitMonth = deathDate.getUTCMonth(); // 0-based
+          const monthEnd = new Date(Date.UTC(limitYear, limitMonth + 1, 0, 23, 59, 59, 999));
+          monthlyLimitMap.set(pId, monthEnd);
+        }
+
+        // 除外月: 命日から49年分の祥月命日の月を登録
+        const deathYear = deathDate.getUTCFullYear();
+        const deathMonth = deathDate.getUTCMonth() + 1; // 1-based
+        let excludeSet = excludeYearMonthsMap.get(pId);
+        if (!excludeSet) {
+          excludeSet = new Set<string>();
+          excludeYearMonthsMap.set(pId, excludeSet);
+        }
+        const mm = String(deathMonth).padStart(2, '0');
+        for (let y = deathYear; y <= deathYear + 49; y++) {
+          excludeSet.add(`${y}-${mm}`);
+        }
+      }
+
+      // 2c. 仮想スケジュール計算（門徒ごとの上限日・除外月を適用）
+      // 故人がゼロ件の門徒は仮想スケジュールを生成しない（月参りの対象外）
       const allVirtual: VirtualSchedule[] = [];
       for (const tmpl of templates) {
-        const virtual = computeVirtualMonthlySchedules(tmpl, from, to);
+        if (!tmpl.parishionerId) continue;
+        const limit = monthlyLimitMap.get(tmpl.parishionerId);
+        if (!limit) continue; // 故人ゼロ件 → スキップ
+        const effectiveTo = limit < to ? limit : to;
+        const excludeYearMonths = excludeYearMonthsMap.get(tmpl.parishionerId);
+        const virtual = computeVirtualMonthlySchedules(tmpl, from, effectiveTo, excludeYearMonths);
         allVirtual.push(...virtual);
       }
 

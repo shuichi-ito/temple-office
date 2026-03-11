@@ -468,3 +468,25 @@ export async function createSingleSchedule(data: {
 export async function hardDeleteSchedule(id: string) {
   return getClient().schedule.delete({ where: { id } });
 }
+
+/**
+ * 門徒IDリストから、各門徒の故人の命日情報を取得する
+ * 月参り仮想スケジュールの上限計算（最大命日 + 49年）と
+ * 祥月命日の月除外に使用
+ */
+export async function findDeathDatesByParishionerIds(
+  parishionerIds: string[]
+): Promise<{ parishionerId: string; deathDate: Date }[]> {
+  if (parishionerIds.length === 0) return [];
+
+  return getClient().deceased.findMany({
+    where: {
+      parishionerId: { in: parishionerIds },
+      deletedAt: null,
+    },
+    select: {
+      parishionerId: true,
+      deathDate: true,
+    },
+  });
+}

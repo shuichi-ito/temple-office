@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import type { Session } from 'next-auth';
 import { auth } from '@/lib/auth';
 import type { ZodType, output as ZodOutput } from 'zod';
-import prisma from '@/lib/prisma';
+import { getClient } from '@/lib/prisma';
 import { getDefaultPermissions, type PermissionChecker } from '@/lib/role';
 
 // ────────────────────────────────────────────
@@ -65,7 +65,7 @@ export async function requireAuth(
         // ロールが保証する権限 → カスタム権限に関わらず許可
       } else {
         // ロールのデフォルトでは不許可 → カスタムで明示的に true の場合のみ許可
-        const userPermission = await prisma.userPermission.findUnique({
+        const userPermission = await getClient().userPermission.findUnique({
           where: { userId: session.user.id },
         });
         if (

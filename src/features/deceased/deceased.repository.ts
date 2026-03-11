@@ -1,9 +1,9 @@
 // 故人管理 - DB操作（Prismaクエリのみ）
-import prisma from '@/lib/prisma';
+import { getClient, withTransaction } from '@/lib/prisma';
 
 /** 門徒に紐づく故人一覧取得（命日順） */
 export async function findDeceasedByParishionerId(parishionerId: string) {
-  return prisma.deceased.findMany({
+  return getClient().deceased.findMany({
     where: { parishionerId },
     orderBy: { deathDate: 'asc' },
   });
@@ -11,7 +11,7 @@ export async function findDeceasedByParishionerId(parishionerId: string) {
 
 /** 故人をIDで取得 */
 export async function findDeceasedById(id: string) {
-  return prisma.deceased.findFirst({
+  return getClient().deceased.findFirst({
     where: { id },
   });
 }
@@ -50,7 +50,7 @@ export async function createDeceased(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.deceased.create({
+  return getClient().deceased.create({
     data,
   });
 }
@@ -90,7 +90,7 @@ export async function updateDeceased(
     updatedBy: string;
   }
 ) {
-  return prisma.deceased.update({
+  return getClient().deceased.update({
     where: { id },
     data,
   });
@@ -104,21 +104,23 @@ export async function updateDeceased(
 export async function softDeleteDeceased(id: string, deletedBy: string) {
   const now = new Date();
 
-  return prisma.$transaction([
+  return withTransaction(async () => {
+    const client = getClient();
+
     // ScheduleTemplate の論理削除（七日法要・百箇日・年回のテンプレート）
-    prisma.scheduleTemplate.updateMany({
+    await client.scheduleTemplate.updateMany({
       where: { deceasedId: id, deletedAt: null },
       data: { deletedAt: now, deletedBy },
-    }),
+    });
     // 未完了 Schedule の論理削除（完了済みは保持）
-    prisma.schedule.updateMany({
+    await client.schedule.updateMany({
       where: { deceasedId: id, isCompleted: false, deletedAt: null },
       data: { deletedAt: now, deletedBy },
-    }),
+    });
     // Deceased の論理削除
-    prisma.deceased.update({
+    await client.deceased.update({
       where: { id },
       data: { deletedAt: now, deletedBy },
-    }),
-  ]);
+    });
+  });
 }

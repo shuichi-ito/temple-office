@@ -1,12 +1,12 @@
 // お布施管理 - DB操作（Prismaクエリのみ）
-import prisma from '@/lib/prisma';
+import { getClient } from '@/lib/prisma';
 import type { OfferingSearchParams, OfferingStatsParams } from './offering.types';
 
 // ─── OfferingType ───
 
 /** お布施種別一覧取得（表示順ソート） */
 export async function findOfferingTypes(activeOnly: boolean = true) {
-  return prisma.offeringType.findMany({
+  return getClient().offeringType.findMany({
     where: activeOnly ? { isActive: true } : undefined,
     orderBy: { displayOrder: 'asc' },
   });
@@ -14,12 +14,12 @@ export async function findOfferingTypes(activeOnly: boolean = true) {
 
 /** お布施種別を名前で取得（スケジュール完了時の自動マッピング用） */
 export async function findOfferingTypeByName(name: string) {
-  return prisma.offeringType.findFirst({ where: { name, isActive: true } });
+  return getClient().offeringType.findFirst({ where: { name, isActive: true } });
 }
 
 /** お布施種別をIDで取得 */
 export async function findOfferingTypeById(id: string) {
-  return prisma.offeringType.findUnique({ where: { id } });
+  return getClient().offeringType.findUnique({ where: { id } });
 }
 
 /** お布施種別を作成（PRD 4.6.1） */
@@ -30,7 +30,7 @@ export async function createOfferingType(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.offeringType.create({ data });
+  return getClient().offeringType.create({ data });
 }
 
 /** お布施種別を更新 */
@@ -44,12 +44,12 @@ export async function updateOfferingType(
     updatedBy: string;
   }
 ) {
-  return prisma.offeringType.update({ where: { id }, data });
+  return getClient().offeringType.update({ where: { id }, data });
 }
 
 /** お布施種別を無効化（isActive = false のみ。deletedAt はセットしない） */
 export async function deactivateOfferingType(id: string, updatedBy: string) {
-  return prisma.offeringType.update({
+  return getClient().offeringType.update({
     where: { id },
     data: {
       isActive: false,
@@ -60,7 +60,7 @@ export async function deactivateOfferingType(id: string, updatedBy: string) {
 
 /** お布施種別を論理削除（deletedAt をセット。一覧から完全に除外される） */
 export async function softDeleteOfferingType(id: string, deletedBy: string) {
-  return prisma.offeringType.update({
+  return getClient().offeringType.update({
     where: { id },
     data: {
       deletedAt: new Date(),
@@ -71,14 +71,14 @@ export async function softDeleteOfferingType(id: string, deletedBy: string) {
 
 /** お布施種別に紐づく未お布施記録数をカウント（無効化制約用） */
 export async function countUncollectedOfferingsByType(offeringTypeId: string) {
-  return prisma.offering.count({
+  return getClient().offering.count({
     where: { offeringTypeId, isCollected: false },
   });
 }
 
 /** お布施種別に紐づくお布施記録の全件数をカウント（削除制約用） */
 export async function countOfferingsByType(offeringTypeId: string) {
-  return prisma.offering.count({
+  return getClient().offering.count({
     where: { offeringTypeId },
   });
 }
@@ -102,7 +102,7 @@ export async function findOfferings(params: OfferingSearchParams) {
   if (params.parishionerId) where.parishionerId = params.parishionerId;
   if (params.fiscalYear !== undefined) where.fiscalYear = params.fiscalYear;
 
-  return prisma.offering.findMany({
+  return getClient().offering.findMany({
     where,
     include: {
       parishioner: {
@@ -121,7 +121,7 @@ export async function findOfferings(params: OfferingSearchParams) {
 
 /** お布施記録をIDで取得（詳細表示用） */
 export async function findOfferingById(id: string) {
-  return prisma.offering.findUnique({
+  return getClient().offering.findUnique({
     where: { id },
     include: {
       parishioner: {
@@ -152,7 +152,7 @@ export async function createOffering(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.offering.create({ data });
+  return getClient().offering.create({ data });
 }
 
 /** お布施記録を更新 */
@@ -168,12 +168,12 @@ export async function updateOffering(
     updatedBy: string;
   }
 ) {
-  return prisma.offering.update({ where: { id }, data });
+  return getClient().offering.update({ where: { id }, data });
 }
 
 /** お布施記録を論理削除 */
 export async function softDeleteOffering(id: string, deletedBy: string) {
-  return prisma.offering.update({
+  return getClient().offering.update({
     where: { id },
     data: { deletedAt: new Date(), deletedBy },
   });
@@ -193,7 +193,7 @@ export async function aggregateOfferings(params: OfferingStatsParams) {
   };
   if (params.parishionerId) where.parishionerId = params.parishionerId;
 
-  const grouped = await prisma.offering.groupBy({
+  const grouped = await getClient().offering.groupBy({
     by: ['offeringTypeId'],
     where,
     _count: { id: true },
@@ -202,7 +202,7 @@ export async function aggregateOfferings(params: OfferingStatsParams) {
 
   // 種別名を取得するために種別IDを収集
   const typeIds = grouped.map((g) => g.offeringTypeId);
-  const types = await prisma.offeringType.findMany({
+  const types = await getClient().offeringType.findMany({
     where: { id: { in: typeIds } },
     select: { id: true, name: true, displayOrder: true },
   });
@@ -240,7 +240,7 @@ export async function aggregateOfferingsByParishioner(params: OfferingStatsParam
   };
   if (params.parishionerId) where.parishionerId = params.parishionerId;
 
-  const grouped = await prisma.offering.groupBy({
+  const grouped = await getClient().offering.groupBy({
     by: ['parishionerId'],
     where,
     _count: { id: true },
@@ -249,7 +249,7 @@ export async function aggregateOfferingsByParishioner(params: OfferingStatsParam
 
   // 門徒名を取得
   const parishionerIds = grouped.map((g) => g.parishionerId);
-  const parishioners = await prisma.parishioner.findMany({
+  const parishioners = await getClient().parishioner.findMany({
     where: { id: { in: parishionerIds } },
     select: { id: true, familyName: true, givenName: true, familyNameKana: true },
   });
@@ -289,7 +289,7 @@ export async function aggregateOfferingsByMonth(params: OfferingStatsParams) {
   };
   if (params.parishionerId) where.parishionerId = params.parishionerId;
 
-  const offerings = await prisma.offering.findMany({
+  const offerings = await getClient().offering.findMany({
     where,
     select: { offeringDate: true, amount: true },
     orderBy: { offeringDate: 'asc' },
@@ -320,7 +320,7 @@ export async function aggregateOfferingsByMonth(params: OfferingStatsParams) {
 
 /** 会計年度の締め状態を取得 */
 export async function findFiscalYearClosing(templeId: string, fiscalYear: number) {
-  return prisma.fiscalYearClosing.findUnique({
+  return getClient().fiscalYearClosing.findUnique({
     where: { templeId_fiscalYear: { templeId, fiscalYear } },
   });
 }

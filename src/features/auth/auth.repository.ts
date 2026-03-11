@@ -1,14 +1,14 @@
 // 認証 - DB操作（Prismaクエリのみ）
-import prisma from '@/lib/prisma';
+import { getClient, withTransaction } from '@/lib/prisma';
 
 /** ユーザー総数を取得（セットアップ済みかの判定用） */
 export async function getUserCount(): Promise<number> {
-  return prisma.user.count();
+  return getClient().user.count();
 }
 
 /** メールアドレスでユーザーを検索 */
 export async function findUserByEmail(email: string) {
-  return prisma.user.findFirst({
+  return getClient().user.findFirst({
     where: { email, isActive: true },
     include: { temple: true },
   });
@@ -17,7 +17,7 @@ export async function findUserByEmail(email: string) {
 /** ユーザーの最終ログイン日時を更新 */
 export async function updateLastLoginAt(userId: string) {
   // $extends の論理削除フィルタを通さない直接更新
-  return prisma.user.update({
+  return getClient().user.update({
     where: { id: userId },
     data: { lastLoginAt: new Date() },
   });
@@ -25,7 +25,7 @@ export async function updateLastLoginAt(userId: string) {
 
 /** ログイン試行用: メールアドレスでユーザーを検索（ロック情報含む） */
 export async function findUserForLogin(email: string) {
-  return prisma.user.findFirst({
+  return getClient().user.findFirst({
     where: { email },
     select: {
       id: true,
@@ -43,7 +43,7 @@ export async function findUserForLogin(email: string) {
 
 /** 失敗カウンターをインクリメント */
 export async function incrementFailedAttempts(userId: string) {
-  return prisma.user.update({
+  return getClient().user.update({
     where: { id: userId },
     data: { failedLoginAttempts: { increment: 1 } },
   });
@@ -51,7 +51,7 @@ export async function incrementFailedAttempts(userId: string) {
 
 /** 失敗カウンターをリセット（ログイン成功時） */
 export async function resetFailedAttempts(userId: string) {
-  return prisma.user.update({
+  return getClient().user.update({
     where: { id: userId },
     data: { failedLoginAttempts: 0, lockedUntil: null },
   });
@@ -59,7 +59,7 @@ export async function resetFailedAttempts(userId: string) {
 
 /** アカウントをロック */
 export async function lockAccount(userId: string, minutes: number) {
-  return prisma.user.update({
+  return getClient().user.update({
     where: { id: userId },
     data: { lockedUntil: new Date(Date.now() + minutes * 60 * 1000) },
   });
@@ -83,9 +83,11 @@ export async function createTempleAndOwner(params: {
     nameKana: string;
   };
 }) {
-  return prisma.$transaction(async (tx) => {
+  return withTransaction(async () => {
+    const client = getClient();
+
     // 寺院を作成
-    const temple = await tx.temple.create({
+    const temple = await client.temple.create({
       data: {
         ...params.temple,
         createdBy: 'system',
@@ -94,7 +96,7 @@ export async function createTempleAndOwner(params: {
     });
 
     // 管理者ユーザーを作成
-    const user = await tx.user.create({
+    const user = await client.user.create({
       data: {
         email: params.user.email,
         passwordHash: params.user.passwordHash,

@@ -1,5 +1,5 @@
 // スケジュール管理 - DB操作（Prismaクエリのみ）
-import prisma from '@/lib/prisma';
+import { getClient } from '@/lib/prisma';
 import type { ScheduleSearchParams } from './schedule.types';
 
 // ─── ScheduleTemplate ───
@@ -21,7 +21,7 @@ export async function createScheduleTemplate(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.scheduleTemplate.create({ data });
+  return getClient().scheduleTemplate.create({ data });
 }
 
 /** テンプレートの有効期限を更新 */
@@ -29,7 +29,7 @@ export async function updateScheduleTemplate(
   id: string,
   data: { effectiveUntil?: Date; isActive?: boolean; updatedBy: string }
 ) {
-  return prisma.scheduleTemplate.update({ where: { id }, data });
+  return getClient().scheduleTemplate.update({ where: { id }, data });
 }
 
 // ─── Schedule ───
@@ -50,7 +50,7 @@ export async function createManySchedules(
   }[]
 ) {
   // createMany は select/include をサポートしないが、バルク挿入に最適
-  return prisma.schedule.createMany({ data });
+  return getClient().schedule.createMany({ data });
 }
 
 /**
@@ -74,7 +74,7 @@ export async function findSchedulesByDateRange(
   if (params.isActive !== undefined) where.isActive = params.isActive;
   if (params.parishionerId) where.parishionerId = params.parishionerId;
 
-  return prisma.schedule.findMany({
+  return getClient().schedule.findMany({
     where,
     include: {
       parishioner: {
@@ -92,7 +92,7 @@ export async function findSchedulesByDateRange(
  * findFirst を使用: $extends の where 自動付与が確実に動作する（CLAUDE.mdルール）
  */
 export async function findScheduleById(id: string) {
-  return prisma.schedule.findFirst({
+  return getClient().schedule.findFirst({
     where: { id },
     include: {
       parishioner: {
@@ -140,7 +140,7 @@ export async function updateSchedule(
     updatedBy: string;
   }
 ) {
-  return prisma.schedule.update({ where: { id }, data });
+  return getClient().schedule.update({ where: { id }, data });
 }
 
 /**
@@ -153,7 +153,7 @@ export async function softDeleteFutureSchedules(
   deletedBy: string
 ) {
   const now = new Date();
-  return prisma.schedule.updateMany({
+  return getClient().schedule.updateMany({
     where: {
       templateId,
       scheduledDate: { gte: fromDate },
@@ -169,7 +169,7 @@ export async function softDeleteFutureSchedules(
 
 /** 故人IDに紐づく年回テンプレートを取得（再生成判定用） */
 export async function findNenkaTemplatesByDeceasedId(deceasedId: string) {
-  return prisma.scheduleTemplate.findMany({
+  return getClient().scheduleTemplate.findMany({
     where: {
       deceasedId,
       scheduleType: 'nenka',
@@ -180,7 +180,7 @@ export async function findNenkaTemplatesByDeceasedId(deceasedId: string) {
 
 /** 故人IDに紐づく七日法要テンプレートを取得（同期用） */
 export async function findSevenDaysTemplatesByDeceasedId(deceasedId: string) {
-  return prisma.scheduleTemplate.findMany({
+  return getClient().scheduleTemplate.findMany({
     where: {
       deceasedId,
       scheduleType: 'sevendays',
@@ -191,7 +191,7 @@ export async function findSevenDaysTemplatesByDeceasedId(deceasedId: string) {
 
 /** 故人IDに紐づく百箇日テンプレートを取得（同期用） */
 export async function findHyakkaichiTemplatesByDeceasedId(deceasedId: string) {
-  return prisma.scheduleTemplate.findMany({
+  return getClient().scheduleTemplate.findMany({
     where: {
       deceasedId,
       scheduleType: 'hyakkaichi',
@@ -209,7 +209,7 @@ export async function softDeleteUncompletedSchedulesByTemplateId(
   deletedBy: string
 ) {
   const now = new Date();
-  return prisma.schedule.updateMany({
+  return getClient().schedule.updateMany({
     where: {
       templateId,
       isCompleted: false,
@@ -227,7 +227,7 @@ export async function softDeleteUncompletedSchedulesByTemplateId(
  * 再有効化時にスケジュール再作成が必要かの判定に使用
  */
 export async function countNonDeletedSchedulesByTemplateId(templateId: string): Promise<number> {
-  return prisma.schedule.count({
+  return getClient().schedule.count({
     where: {
       templateId,
       deletedAt: null,
@@ -240,7 +240,7 @@ export async function countNonDeletedSchedulesByTemplateId(templateId: string): 
  * 編集画面で完了済み項目をグレーアウトするために使用
  */
 export async function findCompletedCeremonyTypesByDeceasedId(deceasedId: string) {
-  return prisma.schedule.findMany({
+  return getClient().schedule.findMany({
     where: {
       deceasedId,
       isCompleted: true,
@@ -262,7 +262,7 @@ export async function findCompletedCeremonyTypesByDeceasedId(deceasedId: string)
 
 /** 門徒IDで有効な月参りテンプレートを取得（月忌日変更時の再生成用） */
 export async function findMonthlyTemplateByParishionerId(parishionerId: string) {
-  return prisma.scheduleTemplate.findFirst({
+  return getClient().scheduleTemplate.findFirst({
     where: {
       parishionerId,
       scheduleType: 'monthly',
@@ -278,7 +278,7 @@ export async function findMonthlyTemplateByParishionerId(parishionerId: string) 
  * effectiveUntil が未設定のテンプレートを対象とする
  */
 export async function findAllActiveMonthlyTemplatesByParishionerId(parishionerId: string) {
-  return prisma.scheduleTemplate.findMany({
+  return getClient().scheduleTemplate.findMany({
     where: {
       parishionerId,
       scheduleType: 'monthly',
@@ -294,7 +294,7 @@ export async function findSchedulesByParishionerId(
   from: Date,
   limit: number = 10
 ) {
-  return prisma.schedule.findMany({
+  return getClient().schedule.findMany({
     where: {
       parishionerId,
       scheduledDate: { gte: from },
@@ -314,7 +314,7 @@ export async function findSchedulesByParishionerId(
 
 /** テンプレートをIDで1件取得（門徒情報含む） */
 export async function findScheduleTemplateById(id: string) {
-  return prisma.scheduleTemplate.findFirst({
+  return getClient().scheduleTemplate.findFirst({
     where: { id, deletedAt: null },
     include: {
       parishioner: {
@@ -354,7 +354,7 @@ export async function findMonthlyTemplatesForRange(
   };
   if (parishionerId) where.parishionerId = parishionerId;
 
-  return prisma.scheduleTemplate.findMany({
+  return getClient().scheduleTemplate.findMany({
     where,
     include: {
       parishioner: {
@@ -381,7 +381,7 @@ export async function findMonthlyRecordsByTemplateIds(
 ) {
   if (templateIds.length === 0) return [];
 
-  return prisma.schedule.findMany({
+  return getClient().schedule.findMany({
     where: {
       templateId: { in: templateIds },
       scheduleType: 'monthly',
@@ -407,7 +407,7 @@ export async function findExceptionByOriginalDate(
   templateId: string,
   originalDate: Date
 ) {
-  return prisma.schedule.findFirst({
+  return getClient().schedule.findFirst({
     where: {
       templateId,
       originalDate,
@@ -436,5 +436,5 @@ export async function createSingleSchedule(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.schedule.create({ data });
+  return getClient().schedule.create({ data });
 }

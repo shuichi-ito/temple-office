@@ -1,7 +1,7 @@
 // スケジュール管理 - ビジネスロジック
 
 import { assertNotStale } from '@/lib/optimistic-lock';
-import prisma from '@/lib/prisma';
+import { getClient, withTransaction } from '@/lib/prisma';
 import { getFiscalYear } from '@/lib/fiscal-year';
 import { findTempleById } from '@/features/temple/temple.repository';
 import { findOfferingTypeByName } from '@/features/offering/offering.repository';
@@ -775,32 +775,35 @@ export async function rescheduleMonthlyFromDate(
   parishionerId: string,
   userId: string
 ) {
-  // 1. 旧テンプレートの effectiveUntil を設定（effectiveFrom の前日、UTC基準）
-  const effectiveUntil = new Date(effectiveFrom);
-  effectiveUntil.setUTCDate(effectiveUntil.getUTCDate() - 1);
-  await updateScheduleTemplate(templateId, {
-    effectiveUntil,
-    updatedBy: userId,
+  // 旧テンプレート終了 + 例外削除 + 新テンプレート作成をアトミックに実行
+  return withTransaction(async () => {
+    // 1. 旧テンプレートの effectiveUntil を設定（effectiveFrom の前日、UTC基準）
+    const effectiveUntil = new Date(effectiveFrom);
+    effectiveUntil.setUTCDate(effectiveUntil.getUTCDate() - 1);
+    await updateScheduleTemplate(templateId, {
+      effectiveUntil,
+      updatedBy: userId,
+    });
+
+    // 2. 旧テンプレートに紐づく例外で effectiveFrom 以降のものを論理削除
+    // （日程変更済みの未完了レコードなど）
+    await softDeleteFutureSchedules(templateId, effectiveFrom, userId);
+
+    // 3. 新テンプレート作成（仮想スケジュールは自動計算される）
+    const newTemplate = await createScheduleTemplate({
+      templeId,
+      parishionerId,
+      scheduleType: 'monthly',
+      repeatPattern: 'monthly',
+      repeatDay: newDay,
+      effectiveFrom,
+      isActive: true,
+      createdBy: userId,
+      updatedBy: userId,
+    });
+
+    return newTemplate;
   });
-
-  // 2. 旧テンプレートに紐づく例外で effectiveFrom 以降のものを論理削除
-  // （日程変更済みの未完了レコードなど）
-  await softDeleteFutureSchedules(templateId, effectiveFrom, userId);
-
-  // 3. 新テンプレート作成（仮想スケジュールは自動計算される）
-  const newTemplate = await createScheduleTemplate({
-    templeId,
-    parishionerId,
-    scheduleType: 'monthly',
-    repeatPattern: 'monthly',
-    repeatDay: newDay,
-    effectiveFrom,
-    isActive: true,
-    createdBy: userId,
-    updatedBy: userId,
-  });
-
-  return newTemplate;
 }
 
 // ─── 故人登録時の一括スケジュール生成 ───
@@ -1014,8 +1017,9 @@ export async function completeSchedule(params: {
 
   // トランザクション: Offering 作成 + Schedule 更新
   const now = new Date();
-  const result = await prisma.$transaction(async (tx) => {
-    const offering = await tx.offering.create({
+  const result = await withTransaction(async () => {
+    const client = getClient();
+    const offering = await client.offering.create({
       data: {
         templeId,
         parishionerId: schedule.parishionerId ?? '',
@@ -1032,7 +1036,7 @@ export async function completeSchedule(params: {
       },
     });
 
-    const updatedSchedule = await tx.schedule.update({
+    const updatedSchedule = await client.schedule.update({
       where: { id: scheduleId },
       data: {
         isCompleted: true,

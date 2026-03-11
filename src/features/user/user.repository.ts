@@ -1,10 +1,10 @@
 // ユーザー管理 - DB操作（Prismaクエリのみ）
-import prisma from '@/lib/prisma';
+import { getClient, withTransaction } from '@/lib/prisma';
 import { getDefaultPermissions } from '@/lib/role';
 
 /** ユーザー一覧取得（所属寺院名付き） */
 export async function findUsers(params: { search?: string } = {}) {
-  return prisma.user.findMany({
+  return getClient().user.findMany({
     where: params.search
       ? {
           OR: [
@@ -22,7 +22,7 @@ export async function findUsers(params: { search?: string } = {}) {
 
 /** ユーザーをIDで取得（詳細表示用） */
 export async function findUserById(id: string) {
-  return prisma.user.findUnique({
+  return getClient().user.findUnique({
     where: { id },
     include: {
       temple: { select: { id: true, name: true } },
@@ -33,7 +33,7 @@ export async function findUserById(id: string) {
 
 /** メールアドレスでユーザーを検索（重複チェック用） */
 export async function findUserByEmail(email: string) {
-  return prisma.user.findFirst({
+  return getClient().user.findFirst({
     where: { email },
   });
 }
@@ -50,12 +50,13 @@ export async function createUser(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.$transaction(async (tx) => {
-    const user = await tx.user.create({ data });
+  return withTransaction(async () => {
+    const client = getClient();
+    const user = await client.user.create({ data });
 
     // 権限レコードを作成（デフォルト値は role に応じて設定）
     const defaults = getDefaultPermissions(data.role);
-    await tx.userPermission.create({
+    await client.userPermission.create({
       data: {
         userId: user.id,
         ...defaults,
@@ -81,12 +82,12 @@ export async function updateUser(
     updatedBy: string;
   }
 ) {
-  return prisma.user.update({ where: { id }, data });
+  return getClient().user.update({ where: { id }, data });
 }
 
 /** ユーザーを論理削除 */
 export async function softDeleteUser(id: string, deletedBy: string) {
-  return prisma.user.update({
+  return getClient().user.update({
     where: { id },
     data: {
       deletedAt: new Date(),
@@ -102,7 +103,7 @@ export async function upsertPermission(
   data: Record<string, boolean>,
   updatedBy: string
 ) {
-  return prisma.userPermission.upsert({
+  return getClient().userPermission.upsert({
     where: { userId },
     create: {
       userId,
@@ -119,15 +120,14 @@ export async function upsertPermission(
 
 /** 権限を取得 */
 export async function findPermission(userId: string) {
-  return prisma.userPermission.findUnique({
+  return getClient().userPermission.findUnique({
     where: { userId },
   });
 }
 
 /** 同一寺院の有効な管理者数をカウント（削除制約用） */
 export async function countActiveManagersByTemple(templeId: string) {
-  return prisma.user.count({
+  return getClient().user.count({
     where: { templeId, role: 'manager', isActive: true },
   });
 }
-

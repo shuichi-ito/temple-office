@@ -1,5 +1,5 @@
 // データインポート - DB操作（PRD 4.9.2）
-import prisma from '@/lib/prisma';
+import { getClient, withTransaction } from '@/lib/prisma';
 
 // テーブル名とPrismaモデルのマッピング
 // テーブルごとにupsert（id衝突時は上書き、新規は挿入）でリストアする
@@ -38,7 +38,8 @@ export async function restoreTableData(
   let restored = 0;
 
   // トランザクション内でバッチ処理
-  await prisma.$transaction(async (tx) => {
+  await withTransaction(async () => {
+    const client = getClient();
     for (const row of rows) {
       const id = row[config.idField] as string;
       if (!id) continue;
@@ -47,7 +48,7 @@ export async function restoreTableData(
       const data = castRowValues(tableName, row);
 
       // upsert: 既存レコードは上書き、新規レコードは挿入
-      await tx.$executeRawUnsafe(
+      await client.$executeRawUnsafe(
         buildUpsertQuery(config.tableName, data, config.idField),
         ...Object.values(data)
       );

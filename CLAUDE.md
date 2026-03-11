@@ -36,6 +36,13 @@
 - `prisma.ts` の `$extends` で論理削除フィルタを実装しているが、`findUnique` + `include` の組み合わせでフィルタが正しく動作しないケースがある
 - ID で1件取得する場合は `findFirst({ where: { id } })` を使う（`findFirst` は `$extends` の `where` 自動付与が確実に動作する）
 
+### トランザクションの規約（AsyncLocalStorage パターン）
+- **repository 関数では `prisma` を直接使わず `getClient()` を使う**: `import { getClient } from '@/lib/prisma'` でインポートし、`getClient().model.operation()` で呼び出す。これにより `withTransaction()` 内から呼ばれた場合に自動的にトランザクションに参加する
+- **複数テーブルへの書き込みを伴う service 関数は `withTransaction()` で囲む**: `import { withTransaction } from '@/lib/prisma'` でインポートし、`return withTransaction(async () => { ... })` で囲む
+- **`import prisma from '@/lib/prisma'` は使用禁止**: 既存コードはすべて `getClient()` に移行済み。新規コードでも `prisma` を直接インポートしない
+- **ネスト安全**: `withTransaction()` 内でさらに `withTransaction()` を呼んでも、内側は外側のトランザクションを再利用する（二重トランザクションにならない）
+- **読み取り専用の操作にはトランザクション不要**: 一覧取得・詳細取得など読み取りのみの関数は `withTransaction()` で囲まなくてよい。`getClient()` はトランザクション外では通常の prisma クライアントを返す
+
 ### Prisma 更新時の undefined / null の使い分け
 - Prisma の `update()` に渡すオブジェクトで、`undefined` は **「このフィールドを更新しない」** と解釈される（フィールドがスキップされる）
 - `null` は **「このフィールドを NULL に更新する」** と解釈される

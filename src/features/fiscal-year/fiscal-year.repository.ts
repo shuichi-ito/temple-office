@@ -1,9 +1,9 @@
 // 年度締め - DB操作（Prismaクエリのみ）
-import prisma from '@/lib/prisma';
+import { getClient } from '@/lib/prisma';
 
 /** 年度締め一覧取得（年度降順） */
 export async function findFiscalYearClosings(templeId: string) {
-  return prisma.fiscalYearClosing.findMany({
+  return getClient().fiscalYearClosing.findMany({
     where: { templeId },
     orderBy: { fiscalYear: 'desc' },
   });
@@ -11,7 +11,7 @@ export async function findFiscalYearClosings(templeId: string) {
 
 /** 年度締めを取得（templeId + fiscalYear） */
 export async function findFiscalYearClosing(templeId: string, fiscalYear: number) {
-  return prisma.fiscalYearClosing.findUnique({
+  return getClient().fiscalYearClosing.findUnique({
     where: { templeId_fiscalYear: { templeId, fiscalYear } },
   });
 }
@@ -28,7 +28,7 @@ export async function upsertFiscalYearClosing(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.fiscalYearClosing.upsert({
+  return getClient().fiscalYearClosing.upsert({
     where: {
       templeId_fiscalYear: {
         templeId: data.templeId,
@@ -49,7 +49,7 @@ export async function upsertFiscalYearClosing(data: {
 
 /** 指定寺院の全会計年度を取得（Offering テーブルから） */
 export async function findDistinctFiscalYears(templeId: string): Promise<number[]> {
-  const result = await prisma.offering.groupBy({
+  const result = await getClient().offering.groupBy({
     by: ['fiscalYear'],
     where: { templeId },
     orderBy: { fiscalYear: 'desc' },
@@ -62,7 +62,7 @@ export async function aggregateOfferingsByFiscalYear(
   templeId: string,
   fiscalYear: number
 ): Promise<{ totalAmount: number; count: number }> {
-  const result = await prisma.offering.aggregate({
+  const result = await getClient().offering.aggregate({
     where: {
       templeId,
       fiscalYear,

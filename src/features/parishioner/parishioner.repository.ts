@@ -1,5 +1,5 @@
 // 門徒管理 - DB操作（Prismaクエリのみ）
-import prisma from '@/lib/prisma';
+import { getClient } from '@/lib/prisma';
 import type { ParishionerSearchParams } from './parishioner.types';
 
 /**
@@ -37,7 +37,7 @@ export async function findParishioners(params: ParishionerSearchParams) {
       }
     : undefined;
 
-  return prisma.parishioner.findMany({
+  return getClient().parishioner.findMany({
     where: {
       AND: [templeCondition, ...(searchCondition ? [searchCondition] : [])],
     },
@@ -47,7 +47,7 @@ export async function findParishioners(params: ParishionerSearchParams) {
 
 /** 門徒をIDで取得 */
 export async function findParishionerById(id: string) {
-  return prisma.parishioner.findUnique({
+  return getClient().parishioner.findUnique({
     where: { id },
   });
 }
@@ -71,7 +71,7 @@ export async function createParishioner(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.parishioner.create({ data });
+  return getClient().parishioner.create({ data });
 }
 
 /** 門徒を更新 */
@@ -94,7 +94,7 @@ export async function updateParishioner(
     updatedBy: string;
   }
 ) {
-  return prisma.parishioner.update({
+  return getClient().parishioner.update({
     where: { id },
     data,
   });
@@ -108,7 +108,7 @@ export async function updateParishioner(
 export async function countActiveSchedulesByParishioner(parishionerId: string) {
   const [nonMonthlyCount, monthlyTemplateCount] = await Promise.all([
     // 非月参りの未完了スケジュールをカウント
-    prisma.schedule.count({
+    getClient().schedule.count({
       where: {
         parishionerId,
         isCompleted: false,
@@ -117,7 +117,7 @@ export async function countActiveSchedulesByParishioner(parishionerId: string) {
       },
     }),
     // 有効な月参りテンプレートの存在チェック
-    prisma.scheduleTemplate.count({
+    getClient().scheduleTemplate.count({
       where: {
         parishionerId,
         scheduleType: 'monthly',
@@ -135,14 +135,14 @@ export async function countActiveSchedulesByParishioner(parishionerId: string) {
 
 /** 門徒に紐づく未受領記録数をカウント（削除制約用） */
 export async function countUncollectedOfferingsByParishioner(parishionerId: string) {
-  return prisma.offering.count({
+  return getClient().offering.count({
     where: { parishionerId, isCollected: false },
   });
 }
 
 /** 門徒を論理削除（紐づくデータは連鎖削除しない: PRD 4.3.4） */
 export async function softDeleteParishioner(id: string, deletedBy: string) {
-  return prisma.parishioner.update({
+  return getClient().parishioner.update({
     where: { id },
     data: { deletedAt: new Date(), deletedBy },
   });

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuth, handleError } from '@/lib/api-utils';
 import { getJSTTodayStart, getJSTMonthStart, getJSTMonthEnd } from '@/lib/date-utils';
-import prisma from '@/lib/prisma';
+import { getClient } from '@/lib/prisma';
 import { getSchedules } from '@/features/schedule/schedule.service';
 
 // GET /api/dashboard — ダッシュボード統計 + 直近スケジュール（PRD 5.2.3）
@@ -36,7 +36,7 @@ export async function GET() {
       lastMonthOfferingStats,
       monthlyUncollectedCount,
     ] = await Promise.all([
-      prisma.parishioner.count({
+      getClient().parishioner.count({
         where: { OR: [{ templeId }, { isShared: true }] },
       }),
       // 今日・明日のスケジュール（アクティブのみ、仮想月参りを含む）
@@ -47,7 +47,7 @@ export async function GET() {
         isActive: true,
       }),
       // 今月の受領済み統計
-      prisma.offering.aggregate({
+      getClient().offering.aggregate({
         where: {
           templeId,
           offeringDate: { gte: monthStart, lte: monthEnd },
@@ -57,7 +57,7 @@ export async function GET() {
         _sum: { amount: true },
       }),
       // 先月の受領済み統計
-      prisma.offering.aggregate({
+      getClient().offering.aggregate({
         where: {
           templeId,
           offeringDate: { gte: lastMonthStart, lte: lastMonthEnd },
@@ -67,7 +67,7 @@ export async function GET() {
         _sum: { amount: true },
       }),
       // 直近30日間の未受領件数
-      prisma.offering.count({
+      getClient().offering.count({
         where: {
           templeId,
           offeringDate: { gte: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000) },

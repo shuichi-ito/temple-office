@@ -1,9 +1,9 @@
 // 寺院管理 - DB操作（Prismaクエリのみ）
-import prisma from '@/lib/prisma';
+import { getClient } from '@/lib/prisma';
 
 /** 寺院一覧取得（寺院名で部分一致検索、五十音順） */
 export async function findTemples(params: { search?: string }) {
-  return prisma.temple.findMany({
+  return getClient().temple.findMany({
     where: params.search
       ? {
           OR: [
@@ -18,7 +18,7 @@ export async function findTemples(params: { search?: string }) {
 
 /** 寺院をIDで取得 */
 export async function findTempleById(id: string) {
-  return prisma.temple.findUnique({
+  return getClient().temple.findUnique({
     where: { id },
   });
 }
@@ -36,7 +36,7 @@ export async function createTemple(data: {
   createdBy: string;
   updatedBy: string;
 }) {
-  return prisma.temple.create({ data });
+  return getClient().temple.create({ data });
 }
 
 /** 寺院を更新 */
@@ -54,7 +54,7 @@ export async function updateTemple(
     updatedBy: string;
   }
 ) {
-  return prisma.temple.update({
+  return getClient().temple.update({
     where: { id },
     data,
   });
@@ -62,21 +62,21 @@ export async function updateTemple(
 
 /** 寺院に紐づく有効な門徒数をカウント（削除制約用） */
 export async function countActiveParishionersByTemple(templeId: string) {
-  return prisma.parishioner.count({
+  return getClient().parishioner.count({
     where: { templeId },
   });
 }
 
 /** 寺院に紐づく有効なユーザー数をカウント（削除制約用） */
 export async function countActiveUsersByTemple(templeId: string) {
-  return prisma.user.count({
+  return getClient().user.count({
     where: { templeId, isActive: true },
   });
 }
 
 /** 寺院を論理削除 */
 export async function softDeleteTemple(id: string, deletedBy: string) {
-  return prisma.temple.update({
+  return getClient().temple.update({
     where: { id },
     data: { deletedAt: new Date(), deletedBy },
   });

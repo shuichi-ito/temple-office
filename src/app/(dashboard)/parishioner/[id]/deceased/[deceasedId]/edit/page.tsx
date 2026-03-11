@@ -17,6 +17,9 @@ import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
 import { getGraveMapUrl } from '@/lib/google-maps';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { inputStyles } from '@/components/ui/FormField';
 
 type CompletedCeremonyTypes = {
   completedNenkaTypes: string[];
@@ -217,7 +220,7 @@ export default function DeceasedEditPage() {
       <Breadcrumb items={buildBreadcrumbs('/parishioner/[id]/deceased/[deceasedId]/edit', { id: parishionerId, deceasedId })} />
       <h1 className="mt-2 text-2xl font-bold">故人編集</h1>
 
-      <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
+      <Card variant="form">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
@@ -229,7 +232,7 @@ export default function DeceasedEditPage() {
               <input
                 type="text"
                 {...register('secularName')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.secularName && (
                 <p className="mt-1 text-sm text-red-500">{errors.secularName.message}</p>
@@ -244,7 +247,7 @@ export default function DeceasedEditPage() {
                 type="text"
                 {...register('secularNameKana')}
                 placeholder="ひらがなで入力"
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.secularNameKana && (
                 <p className="mt-1 text-sm text-red-500">{errors.secularNameKana.message}</p>
@@ -258,7 +261,7 @@ export default function DeceasedEditPage() {
               <input
                 type="text"
                 {...register('buddhistName')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.buddhistName && (
                 <p className="mt-1 text-sm text-red-500">{errors.buddhistName.message}</p>
@@ -271,7 +274,7 @@ export default function DeceasedEditPage() {
                 type="text"
                 {...register('relationship')}
                 placeholder="例: 父、母、祖父"
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
 
@@ -282,7 +285,7 @@ export default function DeceasedEditPage() {
               <input
                 type="date"
                 {...register('deathDate')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.deathDate && (
                 <p className="mt-1 text-sm text-red-500">{errors.deathDate.message}</p>
@@ -317,7 +320,7 @@ export default function DeceasedEditPage() {
               <input
                 type="date"
                 {...register('birthDate')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
           </fieldset>
@@ -350,7 +353,7 @@ export default function DeceasedEditPage() {
               <input
                 type="text"
                 {...register('graveAddress')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
 
@@ -359,7 +362,7 @@ export default function DeceasedEditPage() {
               <input
                 type="text"
                 {...register('graveCemeteryName')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
 
@@ -436,28 +439,28 @@ export default function DeceasedEditPage() {
             <textarea
               {...register('memo')}
               rows={3}
-              className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              className={inputStyles}
             />
           </div>
 
           <div className="flex gap-3">
-            <button
+            <Button
               type="button"
               onClick={() => router.push(`/parishioner/${parishionerId}/deceased/${deceasedId}`)}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+              variant="secondary"
             >
               キャンセル
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSubmitting}
-              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              variant="primary"
             >
               {isSubmitting ? '更新中...' : '更新'}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
 
     </>
   );

@@ -9,6 +9,10 @@ import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { createParishionerSchema, type CreateParishionerFormData } from '@/features/parishioner';
 import { useToast } from '@/components/Toast';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
+import { inputStyles } from '@/components/ui/FormField';
 import { lookupAddress, validatePostalCode } from '@/lib/postal-code';
 import { getAddressMapUrl } from '@/lib/google-maps';
 
@@ -144,7 +148,7 @@ export default function ParishionerNewPage() {
       <Breadcrumb items={buildBreadcrumbs('/parishioner/new')} />
       <h1 className="mt-2 text-2xl font-bold">門徒登録</h1>
 
-      <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
+      <Card variant="form">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
@@ -157,7 +161,7 @@ export default function ParishionerNewPage() {
                 <input
                   type="text"
                   {...register('familyName')}
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                  className={inputStyles}
                 />
                 {errors.familyName && (
                   <p className="mt-1 text-sm text-red-500">{errors.familyName.message}</p>
@@ -168,7 +172,7 @@ export default function ParishionerNewPage() {
                 <input
                   type="text"
                   {...register('givenName')}
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                  className={inputStyles}
                 />
               </div>
             </div>
@@ -182,7 +186,7 @@ export default function ParishionerNewPage() {
                   type="text"
                   {...register('familyNameKana')}
                   placeholder="ひらがなで入力"
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                  className={inputStyles}
                 />
                 {errors.familyNameKana && (
                   <p className="mt-1 text-sm text-red-500">{errors.familyNameKana.message}</p>
@@ -194,7 +198,7 @@ export default function ParishionerNewPage() {
                   type="text"
                   {...register('givenNameKana')}
                   placeholder="ひらがなで入力"
-                  className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                  className={inputStyles}
                 />
                 {errors.givenNameKana && (
                   <p className="mt-1 text-sm text-red-500">{errors.givenNameKana.message}</p>
@@ -236,7 +240,7 @@ export default function ParishionerNewPage() {
               <input
                 type="text"
                 {...register('address')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.address && (
                 <p className="mt-1 text-sm text-red-500">{errors.address.message}</p>
@@ -260,7 +264,7 @@ export default function ParishionerNewPage() {
               <input
                 type="text"
                 {...register('phoneNumber')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
           </fieldset>
@@ -272,7 +276,7 @@ export default function ParishionerNewPage() {
               <label className="mb-1 block text-sm font-medium">月忌日</label>
               <select
                 {...register('monthlyMemorialDay', { valueAsNumber: true })}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               >
                 <option value="">なし</option>
                 {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
@@ -299,7 +303,7 @@ export default function ParishionerNewPage() {
               <input
                 type="text"
                 {...register('successorName')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
 
@@ -308,7 +312,7 @@ export default function ParishionerNewPage() {
               <input
                 type="text"
                 {...register('successorPhone')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
           </fieldset>
@@ -331,34 +335,20 @@ export default function ParishionerNewPage() {
               <textarea
                 {...register('memo')}
                 rows={3}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
           </fieldset>
 
           <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => router.push('/parishioner')}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
-            >
-              キャンセル
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-            >
-              {isSubmitting ? '登録中...' : '登録'}
-            </button>
+            <Button type="button" variant="secondary" onClick={() => router.push('/parishioner')}>キャンセル</Button>
+            <Button type="submit" disabled={isSubmitting}>{isSubmitting ? '登録中...' : '登録'}</Button>
           </div>
         </form>
-      </div>
+      </Card>
 
       {/* 月参りOFF確認ダイアログ */}
-      {showVisitOffConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 w-full max-w-sm rounded-lg bg-white p-6 shadow-lg">
+      <Modal open={showVisitOffConfirm} onClose={() => setShowVisitOffConfirm(false)}>
             <h2 className="text-lg font-bold">月参りが無効です</h2>
             <p className="mt-2 text-sm text-gray-600">
               月参りが無効の状態で登録すると、この門徒の月参りスケジュールが生成されません。本当によろしいですか？
@@ -385,9 +375,7 @@ export default function ParishionerNewPage() {
                 {isSubmitting ? '登録中...' : '無効のまま登録'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   );
 }

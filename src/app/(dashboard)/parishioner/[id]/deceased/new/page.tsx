@@ -16,6 +16,10 @@ import { SEVEN_DAYS_TYPES } from '@/features/schedule/schedule.types';
 import { useToast } from '@/components/Toast';
 import { lookupAddress } from '@/lib/postal-code';
 import { getGraveMapUrl } from '@/lib/google-maps';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/Modal';
+import { inputStyles } from '@/components/ui/FormField';
 
 type MonthlyDayStatus = {
   hasExistingDeceased: boolean;
@@ -210,7 +214,7 @@ export default function DeceasedNewPage() {
       <Breadcrumb items={buildBreadcrumbs('/parishioner/[id]/deceased/new', { id: parishionerId })} />
       <h1 className="mt-2 text-2xl font-bold">故人登録</h1>
 
-      <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
+      <Card variant="form">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <fieldset className="space-y-4">
             <legend className="text-lg font-semibold">基本情報</legend>
@@ -222,7 +226,7 @@ export default function DeceasedNewPage() {
               <input
                 type="text"
                 {...register('secularName')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.secularName && (
                 <p className="mt-1 text-sm text-red-500">{errors.secularName.message}</p>
@@ -237,7 +241,7 @@ export default function DeceasedNewPage() {
                 type="text"
                 {...register('secularNameKana')}
                 placeholder="ひらがなで入力"
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.secularNameKana && (
                 <p className="mt-1 text-sm text-red-500">{errors.secularNameKana.message}</p>
@@ -251,7 +255,7 @@ export default function DeceasedNewPage() {
               <input
                 type="text"
                 {...register('buddhistName')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.buddhistName && (
                 <p className="mt-1 text-sm text-red-500">{errors.buddhistName.message}</p>
@@ -264,7 +268,7 @@ export default function DeceasedNewPage() {
                 type="text"
                 {...register('relationship')}
                 placeholder="例: 父、母、祖父"
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
 
@@ -275,7 +279,7 @@ export default function DeceasedNewPage() {
               <input
                 type="date"
                 {...register('deathDate')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
               {errors.deathDate && (
                 <p className="mt-1 text-sm text-red-500">{errors.deathDate.message}</p>
@@ -310,7 +314,7 @@ export default function DeceasedNewPage() {
               <input
                 type="date"
                 {...register('birthDate')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
           </fieldset>
@@ -343,7 +347,7 @@ export default function DeceasedNewPage() {
               <input
                 type="text"
                 {...register('graveAddress')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
 
@@ -352,7 +356,7 @@ export default function DeceasedNewPage() {
               <input
                 type="text"
                 {...register('graveCemeteryName')}
-                className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+                className={inputStyles}
               />
             </div>
 
@@ -441,7 +445,7 @@ export default function DeceasedNewPage() {
             <textarea
               {...register('memo')}
               rows={3}
-              className="w-full rounded border px-3 py-2 focus:border-blue-500 focus:outline-none"
+              className={inputStyles}
             />
           </div>
 
@@ -450,76 +454,87 @@ export default function DeceasedNewPage() {
           </p>
 
           <div className="flex gap-3">
-            <button
+            <Button
               type="button"
               onClick={() => router.push(`/parishioner/${parishionerId}`)}
-              className="rounded border px-4 py-2 text-sm hover:bg-gray-100"
+              variant="secondary"
             >
               キャンセル
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
               disabled={isSubmitting || showMonthlyDayConfirm || showMonthlyVisitConfirm}
-              className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+              variant="primary"
             >
               {isSubmitting ? '登録中...' : '登録'}
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
 
       {/* 月参り有効化確認モーダル（月参りが無効の門徒に故人登録する場合） */}
-      {showMonthlyVisitConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
-            <p className="text-lg font-semibold text-gray-900">月参り設定の確認</p>
-            <p className="mt-2 text-sm text-gray-700">
-              現在この門徒の月参りは無効になっています。月参りを有効に変更しますか？
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowMonthlyVisitConfirm(false);
-                  setPendingData(null);
-                }}
-                disabled={isSubmitting}
-                className="rounded border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
-              >
-                キャンセル
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMonthlyVisitConfirm(false)}
-                disabled={isSubmitting}
-                className="rounded border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
-              >
-                無効のまま登録
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMonthlyVisitConfirm(true)}
-                disabled={isSubmitting}
-                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-              >
-                有効にして登録
-              </button>
-            </div>
-          </div>
+      <Modal
+        open={showMonthlyVisitConfirm}
+        onClose={() => {
+          setShowMonthlyVisitConfirm(false);
+          setPendingData(null);
+        }}
+        maxWidth="md"
+      >
+        <p className="text-lg font-semibold text-gray-900">月参り設定の確認</p>
+        <p className="mt-2 text-sm text-gray-700">
+          現在この門徒の月参りは無効になっています。月参りを有効に変更しますか？
+        </p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button
+            type="button"
+            onClick={() => {
+              setShowMonthlyVisitConfirm(false);
+              setPendingData(null);
+            }}
+            disabled={isSubmitting}
+            variant="secondary"
+          >
+            キャンセル
+          </Button>
+          <Button
+            type="button"
+            onClick={() => handleMonthlyVisitConfirm(false)}
+            disabled={isSubmitting}
+            variant="secondary"
+          >
+            無効のまま登録
+          </Button>
+          <Button
+            type="button"
+            onClick={() => handleMonthlyVisitConfirm(true)}
+            disabled={isSubmitting}
+            variant="primary"
+          >
+            有効にして登録
+          </Button>
         </div>
-      )}
+      </Modal>
 
       {/* 月参り日変更確認モーダル（PRD 4.5.5: 2人目以降の故人） */}
-      {showMonthlyDayConfirm && monthlyDayStatus && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="mx-4 w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+      <Modal
+        open={showMonthlyDayConfirm && !!monthlyDayStatus}
+        onClose={() => {
+          setShowMonthlyDayConfirm(false);
+          setPendingData(null);
+          setPendingEnableMonthlyVisit(null);
+        }}
+        maxWidth="md"
+      >
+        {monthlyDayStatus && (
+          <>
             <p className="text-lg font-semibold text-gray-900">月参り日の確認</p>
             <p className="mt-2 text-sm text-gray-700">
               現在の門徒の月参り日は毎月{monthlyDayStatus.currentMonthlyDay}日です。
               新しい故人の命日（{newDeathDay}日）に変更しますか？
             </p>
             <div className="mt-4 flex justify-end gap-2">
-              <button
+              <Button
                 type="button"
                 onClick={() => {
                   setShowMonthlyDayConfirm(false);
@@ -527,30 +542,30 @@ export default function DeceasedNewPage() {
                   setPendingEnableMonthlyVisit(null);
                 }}
                 disabled={isSubmitting}
-                className="rounded border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
+                variant="secondary"
               >
                 キャンセル
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => handleMonthlyDayConfirm(false)}
                 disabled={isSubmitting}
-                className="rounded border px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-50"
+                variant="secondary"
               >
                 変更しない（{monthlyDayStatus.currentMonthlyDay}日のまま）
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
                 onClick={() => handleMonthlyDayConfirm(true)}
                 disabled={isSubmitting}
-                className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+                variant="primary"
               >
                 {newDeathDay}日に変更する
-              </button>
+              </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </>
   );
 }

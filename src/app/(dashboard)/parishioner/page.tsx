@@ -6,6 +6,11 @@ import { useSearchParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
+import { Button } from '@/components/ui/Button';
+import { LinkButton } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
+import { Alert } from '@/components/ui/Alert';
 import { getAddressMapUrl } from '@/lib/google-maps';
 
 type Parishioner = {
@@ -74,14 +79,14 @@ function ParishionerRow({ p }: { p: Parishioner }) {
             {p.familyName}
             {p.givenName ? ` ${p.givenName}` : ''}
             {!p.isActive && (
-              <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-700">
+              <Badge color="red" className="ml-2">
                 無効
-              </span>
+              </Badge>
             )}
             {p.isShared && (
-              <span className="ml-2 rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-700">
+              <Badge color="blue" className="ml-2">
                 共有
-              </span>
+              </Badge>
             )}
           </span>
           <span className="block text-xs text-gray-400">
@@ -225,16 +230,13 @@ function ParishionerListContent() {
       <div className="mt-2 flex items-center justify-between">
         <h1 className="text-2xl font-bold">門徒一覧</h1>
         {!error && (
-          <Link
-            href="/parishioner/new"
-            className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-          >
+          <LinkButton href="/parishioner/new">
             新規登録
-          </Link>
+          </LinkButton>
         )}
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
+      <Card variant="list">
         <div className="border-b px-4 py-3 space-y-3">
           <form onSubmit={handleSearch} className="flex gap-2">
             <div className="relative w-full md:w-64">
@@ -256,12 +258,7 @@ function ParishionerListContent() {
                 </button>
               )}
             </div>
-            <button
-              type="submit"
-              className="whitespace-nowrap rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
-            >
-              検索
-            </button>
+            <Button type="submit" variant="secondary" className="whitespace-nowrap">検索</Button>
           </form>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -307,9 +304,7 @@ function ParishionerListContent() {
 
         {error && (
           <div className="p-4">
-            <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-              {error}
-            </div>
+            <Alert>{error}</Alert>
           </div>
         )}
 
@@ -368,7 +363,7 @@ function ParishionerListContent() {
             </table>
           </div>
         )}
-      </div>
+      </Card>
     </>
   );
 }

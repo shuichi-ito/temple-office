@@ -2,8 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import Link from 'next/link';
 import { useToast } from '@/components/Toast';
+import { Button, LinkButton } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
+import { Alert } from '@/components/ui/Alert';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate } from '@/lib/date-utils';
@@ -141,9 +144,9 @@ export default function DeceasedDetailPage() {
 
   if (error || !deceased) {
     return (
-      <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+      <Alert variant="error">
         {error || '故人が見つかりません'}
-      </div>
+      </Alert>
     );
   }
 
@@ -167,43 +170,21 @@ export default function DeceasedDetailPage() {
         <h1 className="text-2xl font-bold">
           故人詳細: {deceased.secularName}
           {!deceased.isActive && (
-            <span className="ml-2 align-middle rounded bg-red-100 px-2 py-0.5 text-sm font-normal text-red-700">
-              無効
-            </span>
+            <Badge color="red" className="ml-2 align-middle text-sm font-normal">無効</Badge>
           )}
         </h1>
         <div className="flex gap-2">
-          <Link
-            href={`/parishioner/${parishionerId}/deceased/${deceasedId}/edit`}
-            className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
-          >
-            編集
-          </Link>
+          <LinkButton href={`/parishioner/${parishionerId}/deceased/${deceasedId}/edit`} variant="secondary">編集</LinkButton>
           {deceased.isActive ? (
-            <button
-              onClick={handleToggleActive}
-              className="rounded border border-orange-300 bg-white px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"
-            >
-              無効化
-            </button>
+            <Button onClick={handleToggleActive} variant="orange">無効化</Button>
           ) : (
-            <button
-              onClick={handleToggleActive}
-              className="rounded border border-green-300 bg-white px-4 py-2 text-sm text-green-600 hover:bg-green-50"
-            >
-              有効化
-            </button>
+            <Button onClick={handleToggleActive} variant="green">有効化</Button>
           )}
-          <button
-            onClick={handleDelete}
-            className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-          >
-            削除
-          </button>
+          <Button onClick={handleDelete} variant="danger">削除</Button>
         </div>
       </div>
 
-      <div className="mt-4 rounded-lg bg-white p-6 shadow-sm">
+      <Card variant="detail">
         <div className="space-y-8">
         {/* 基本情報 */}
         <section>
@@ -298,12 +279,9 @@ export default function DeceasedDetailPage() {
                   return enabled.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                       {enabled.map((t) => (
-                        <span
-                          key={t.type}
-                          className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
-                        >
+                        <Badge key={t.type} color="blue">
                           {t.label}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   ) : (
@@ -316,9 +294,7 @@ export default function DeceasedDetailPage() {
               <dt className="mb-1 font-medium text-gray-500">百箇日</dt>
               <dd>
                 {deceased.performHyakkaichi ? (
-                  <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">
-                    百箇日
-                  </span>
+                  <Badge color="blue">百箇日</Badge>
                 ) : (
                   <span className="text-gray-900">設定なし</span>
                 )}
@@ -330,12 +306,9 @@ export default function DeceasedDetailPage() {
                 {enabledNenka.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {enabledNenka.map((t) => (
-                      <span
-                        key={t.value}
-                        className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
-                      >
+                      <Badge key={t.value} color="blue">
                         {t.label}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 ) : (
@@ -346,7 +319,7 @@ export default function DeceasedDetailPage() {
           </dl>
         </section>
         </div>
-      </div>
+      </Card>
 
     </>
   );

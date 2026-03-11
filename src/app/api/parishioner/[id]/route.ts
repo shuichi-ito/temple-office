@@ -7,6 +7,8 @@ import {
   getParishionerById,
   editParishioner,
   removeParishioner,
+  deactivateParishionerService,
+  activateParishionerService,
 } from '@/features/parishioner/parishioner.service';
 import {
   rescheduleMonthlyFromDate,
@@ -52,7 +54,13 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 /** PATCH /api/parishioner/[id] — 門徒更新 */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
-    const authResult = await requireAuth(canEditParishioner);
+    const body = await request.json();
+
+    // 無効化/有効化リクエスト（isActive のみの場合）→ 削除権限でチェック
+    const isDeactivateRequest = typeof body.isActive === 'boolean' && Object.keys(body).filter(k => k !== 'isActive' && k !== 'updatedAt').length === 0;
+    const permissionFn = isDeactivateRequest ? canDeleteParishioner : canEditParishioner;
+
+    const authResult = await requireAuth(permissionFn);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 
@@ -63,7 +71,13 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: '権限がありません' }, { status: 403 });
     }
 
-    const body = await request.json();
+    if (isDeactivateRequest) {
+      const parishioner = body.isActive
+        ? await activateParishionerService(id, session.user.id)
+        : await deactivateParishionerService(id, session.user.id);
+      return NextResponse.json({ message: body.isActive ? '門徒を有効化しました' : '門徒を無効化しました', parishioner });
+    }
+
     // スケジュール再生成オプション・楽観的ロック用 updatedAt・月参り開始/終了日を分離
     const { rescheduleFrom, monthlyVisitStartDate, monthlyVisitEndDate, updatedAt: clientUpdatedAt, ...updateData } = body;
     const validation = validateBody(updateData, updateParishionerSchema);

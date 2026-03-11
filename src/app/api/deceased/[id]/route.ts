@@ -67,24 +67,34 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 /** PATCH /api/deceased/[id] — 故人更新 */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
-    const authResult = await requireAuth();
+    const body = await request.json();
+
+    // 無効化/有効化リクエスト（isActive のみの場合）→ 削除権限でチェック
+    const isDeactivateRequest = typeof body.isActive === 'boolean' && Object.keys(body).filter(k => k !== 'isActive' && k !== 'updatedAt').length === 0;
+    const permissionFn = isDeactivateRequest ? canDeleteDeceased : canEditDeceased;
+
+    const authResult = await requireAuth(permissionFn);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 
     const { id } = await params;
-    const accessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, 'edit');
-    if ('error' in accessResult) {
-      return NextResponse.json({ error: accessResult.error }, { status: accessResult.status });
-    }
 
-    const body = await request.json();
-
-    // 無効化/有効化リクエスト（isActive のみの場合）
-    if (typeof body.isActive === 'boolean' && Object.keys(body).filter(k => k !== 'isActive' && k !== 'updatedAt').length === 0) {
+    if (isDeactivateRequest) {
+      // 門徒経由のアクセス権チェック（寺院所属確認）
+      const deleteAccessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, 'delete');
+      if ('error' in deleteAccessResult) {
+        return NextResponse.json({ error: deleteAccessResult.error }, { status: deleteAccessResult.status });
+      }
       const deceased = body.isActive
         ? await activateDeceasedService(id, session.user.id)
         : await deactivateDeceasedService(id, session.user.id);
       return NextResponse.json({ message: body.isActive ? '故人を有効化しました' : '故人を無効化しました', deceased });
+    }
+
+    // 通常の編集リクエスト → 門徒経由のアクセス権チェック
+    const accessResult = await checkDeceasedAccess(id, session.user.templeId, session.user.role, 'edit');
+    if ('error' in accessResult) {
+      return NextResponse.json({ error: accessResult.error }, { status: accessResult.status });
     }
 
     // regenerateSchedules / effectiveFrom / updatedAt はスキーマ外パラメータ
@@ -107,7 +117,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 /** DELETE /api/deceased/[id] — 故人論理削除（テンプレート・スケジュールも連鎖削除） */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   try {
-    const authResult = await requireAuth();
+    const authResult = await requireAuth(canDeleteDeceased);
     if (!authResult.ok) return authResult.response;
     const { session } = authResult;
 

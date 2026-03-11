@@ -4,7 +4,7 @@ import type { Session } from 'next-auth';
 import { auth } from '@/lib/auth';
 import type { ZodType, output as ZodOutput } from 'zod';
 import { getClient } from '@/lib/prisma';
-import { getDefaultPermissions, type PermissionChecker } from '@/lib/role';
+import { type PermissionChecker } from '@/lib/role';
 
 // ────────────────────────────────────────────
 // 型定義
@@ -60,8 +60,10 @@ export async function requireAuth(
   }
 
   if (permissionFn) {
+    const role = session.user.role;
+
     // 1. ロールベースチェック
-    if (!permissionFn(session.user.role)) {
+    if (!permissionFn(role)) {
       return {
         ok: false,
         response: NextResponse.json({ error: '権限がありません' }, { status: 403 }),
@@ -69,29 +71,23 @@ export async function requireAuth(
     }
 
     // 2. カスタム権限チェック（UserPermission テーブル）
-    // ロールのデフォルトが true の権限はカスタムで制限不可（ロールの最低保証）
-    // ロールのデフォルトが false の権限はカスタムで true にすれば拡張可能
+    // - 管理者: 全権限 true。カスタム権限は無視
+    // - 閲覧者: 閲覧権限のみ。カスタム権限は無視（無効）
+    // - スタッフ: カスタム権限が優先（カスタムで false にすれば制限可能）
     const { permissionKey } = permissionFn;
-    if (permissionKey) {
-      const roleDefaults = getDefaultPermissions(session.user.role);
-      const roleDefault = roleDefaults[permissionKey];
-
-      if (roleDefault) {
-        // ロールが保証する権限 → カスタム権限に関わらず許可
-      } else {
-        // ロールのデフォルトでは不許可 → カスタムで明示的に true の場合のみ許可
-        const userPermission = await getClient().userPermission.findUnique({
-          where: { userId: session.user.id },
-        });
-        if (
-          !userPermission ||
-          (userPermission as Record<string, unknown>)[permissionKey] !== true
-        ) {
-          return {
-            ok: false,
-            response: NextResponse.json({ error: '権限がありません' }, { status: 403 }),
-          };
-        }
+    if (permissionKey && role === 'staff') {
+      const userPermission = await getClient().userPermission.findUnique({
+        where: { userId: session.user.id },
+      });
+      // カスタム権限レコードがあり、該当権限が明示的に false の場合は拒否
+      if (
+        userPermission &&
+        (userPermission as Record<string, unknown>)[permissionKey] === false
+      ) {
+        return {
+          ok: false,
+          response: NextResponse.json({ error: '権限がありません' }, { status: 403 }),
+        };
       }
     }
   }

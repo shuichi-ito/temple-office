@@ -56,7 +56,7 @@ const permissionGroups = [
       { key: 'canViewParishioner' as const, label: '閲覧' },
       { key: 'canCreateParishioner' as const, label: '登録' },
       { key: 'canEditParishioner' as const, label: '編集' },
-      { key: 'canDeleteParishioner' as const, label: '削除' },
+      { key: 'canDeleteParishioner' as const, label: '削除・無効化/有効化' },
     ],
   },
   {
@@ -65,7 +65,7 @@ const permissionGroups = [
       { key: 'canViewDeceased' as const, label: '閲覧' },
       { key: 'canCreateDeceased' as const, label: '登録' },
       { key: 'canEditDeceased' as const, label: '編集' },
-      { key: 'canDeleteDeceased' as const, label: '削除' },
+      { key: 'canDeleteDeceased' as const, label: '削除・無効化/有効化' },
     ],
   },
   {

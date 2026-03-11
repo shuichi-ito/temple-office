@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 
 export type BreadcrumbItem = { label: string; href: string };
 
@@ -11,9 +12,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
           return (
             <li key={item.href} className="flex items-center gap-1">
               {i > 0 && (
-                <span className="text-gray-400" aria-hidden="true">
-                  &gt;
-                </span>
+                <ChevronRight className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
               )}
               {isLast ? (
                 <span className="text-gray-600">{item.label}</span>

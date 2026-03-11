@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Users, Calendar, JapaneseYen, Lock, Settings, Menu, X, LogOut } from 'lucide-react';
 import { logout } from '@/app/(dashboard)/actions';
 
 type DashboardHeaderProps = {
@@ -10,11 +11,11 @@ type DashboardHeaderProps = {
 };
 
 const navItems = [
-  { href: '/parishioner', label: '門徒' },
-  { href: '/schedule', label: 'スケジュール' },
-  { href: '/offering', label: 'お布施' },
-  { href: '/fiscal-year', label: '年度締め' },
-  { href: '/settings', label: '設定' },
+  { href: '/parishioner', label: '門徒', icon: Users },
+  { href: '/schedule', label: 'スケジュール', icon: Calendar },
+  { href: '/offering', label: 'お布施', icon: JapaneseYen },
+  { href: '/fiscal-year', label: '年度締め', icon: Lock },
+  { href: '/settings', label: '設定', icon: Settings },
 ];
 
 export function DashboardHeader({ userName }: DashboardHeaderProps) {
@@ -30,7 +31,7 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
   }, [menuOpen, closeMenu]);
 
   return (
-    <header className="sticky top-0 z-10 bg-blue-700 px-4 py-4 md:px-6">
+    <header className="sticky top-0 z-10 bg-gradient-to-r from-blue-700 to-blue-800 px-4 py-4 md:px-6">
       <nav className="flex items-center justify-between">
         <Link href="/" className="text-xl font-bold text-white hover:text-blue-100">
           寺院管理システム
@@ -43,12 +44,13 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-md px-3 py-1.5 transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${
                   pathname.startsWith(item.href)
                     ? 'bg-white/20 font-semibold text-white'
                     : 'text-blue-100 hover:bg-white/10 hover:text-white'
                 }`}
               >
+                <item.icon className="h-4 w-4" />
                 {item.label}
               </Link>
             ))}
@@ -67,35 +69,30 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
           aria-label="メニュー"
           aria-expanded={menuOpen}
         >
-          {menuOpen ? (
-            // 閉じるアイコン（×）
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            // ハンバーガーアイコン（≡）
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
+          {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </nav>
 
-      {/* モバイル: 展開メニュー */}
-      {menuOpen && (
-        <div className="mt-4 border-t border-white/30 pt-4 md:hidden">
+      {/* モバイル: 展開メニュー（CSS transition で滑らかに開閉） */}
+      <div
+        className={`overflow-hidden transition-all duration-200 md:hidden ${
+          menuOpen ? 'mt-4 max-h-96 opacity-100' : 'max-h-0 opacity-0'
+        }`}
+      >
+        <div className="border-t border-white/30 pt-4">
           <div className="flex flex-col gap-3 text-sm">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`rounded px-3 py-2 ${
+                className={`inline-flex items-center gap-2 rounded px-3 py-2 ${
                   pathname.startsWith(item.href)
                     ? 'bg-white/20 font-bold text-white'
                     : 'text-blue-100 hover:bg-white/10'
                 }`}
               >
+                <item.icon className="h-4 w-4" />
                 {item.label}
               </Link>
             ))}
@@ -105,7 +102,7 @@ export function DashboardHeader({ userName }: DashboardHeaderProps) {
             <LogoutButton />
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }
@@ -115,8 +112,9 @@ function LogoutButton() {
     <form action={logout}>
       <button
         type="submit"
-        className="rounded border border-white/30 px-3 py-1 text-sm text-blue-100 hover:bg-white/10 hover:text-white"
+        className="inline-flex items-center gap-1.5 rounded border border-white/30 px-3 py-1 text-sm text-blue-100 transition-colors duration-150 hover:bg-white/10 hover:text-white"
       >
+        <LogOut className="h-3.5 w-3.5" />
         ログアウト
       </button>
     </form>

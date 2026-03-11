@@ -61,8 +61,8 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     const body = await request.json();
 
-    // updateMonthlyDay, enableMonthlyVisit は createDeceasedSchema の外（追加パラメータ）
-    const { updateMonthlyDay, enableMonthlyVisit, ...deceasedData } = body;
+    // updateMonthlyDay, enableMonthlyVisit, rescheduleFrom は createDeceasedSchema の外（追加パラメータ）
+    const { updateMonthlyDay, enableMonthlyVisit, rescheduleFrom, ...deceasedData } = body;
 
     const validation = validateBody(deceasedData, createDeceasedSchema);
     if (!validation.ok) return validation.response;
@@ -73,7 +73,8 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       session.user.templeId,
       session.user.id,
       updateMonthlyDay === true,
-      enableMonthlyVisit === true
+      enableMonthlyVisit === true,
+      rescheduleFrom ? String(rescheduleFrom) : undefined
     );
     return NextResponse.json(
       { message: '故人を登録しました。スケジュールが自動生成されました。', deceased },

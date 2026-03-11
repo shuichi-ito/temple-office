@@ -7,6 +7,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { toHiragana, isKatakana } from 'wanakana';
 import { Breadcrumb } from '@/components/Breadcrumb';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
+import { toDateInputString } from '@/lib/date-utils';
 import {
   createDeceasedSchema,
   type CreateDeceasedFormData,
@@ -41,6 +42,10 @@ export default function DeceasedNewPage() {
   const [showMonthlyVisitConfirm, setShowMonthlyVisitConfirm] = useState(false);
   const [pendingData, setPendingData] = useState<CreateDeceasedFormData | null>(null);
   const [pendingEnableMonthlyVisit, setPendingEnableMonthlyVisit] = useState<boolean | null>(null);
+  // 適用開始日モーダル（月忌日変更時）
+  const [showRescheduleFromDialog, setShowRescheduleFromDialog] = useState(false);
+  const [rescheduleFrom, setRescheduleFrom] = useState('');
+  const [pendingUpdateMonthlyDay, setPendingUpdateMonthlyDay] = useState(false);
 
   const {
     register,
@@ -119,7 +124,8 @@ export default function DeceasedNewPage() {
   const submitDeceased = useCallback(async (
     data: CreateDeceasedFormData,
     updateMonthlyDay: boolean,
-    enableMonthlyVisit: boolean
+    enableMonthlyVisit: boolean,
+    rescheduleFromDate?: string,
   ) => {
     setIsSubmitting(true);
 
@@ -127,7 +133,7 @@ export default function DeceasedNewPage() {
       const res = await fetch(`/api/parishioner/${parishionerId}/deceased`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, updateMonthlyDay, enableMonthlyVisit }),
+        body: JSON.stringify({ ...data, updateMonthlyDay, enableMonthlyVisit, rescheduleFrom: rescheduleFromDate }),
       });
 
       if (!res.ok) {
@@ -196,13 +202,33 @@ export default function DeceasedNewPage() {
   // 月参り日変更確認ダイアログのハンドラ（2人目以降）
   const handleMonthlyDayConfirm = async (updateDay: boolean) => {
     setShowMonthlyDayConfirm(false);
-    if (pendingData) {
-      // 月参り有効化確認→月忌日確認の連続フローの場合はユーザーの選択を反映
+    if (!pendingData) return;
+
+    if (updateDay) {
+      // 月忌日を変更する → 適用開始日モーダルを表示
+      setPendingUpdateMonthlyDay(true);
+      setRescheduleFrom(toDateInputString());
+      setShowRescheduleFromDialog(true);
+    } else {
+      // 変更しない → そのまま登録
       const enableVisit =
         pendingEnableMonthlyVisit !== null ? pendingEnableMonthlyVisit : true;
-      await submitDeceased(pendingData, updateDay, enableVisit);
+      await submitDeceased(pendingData, false, enableVisit);
       setPendingData(null);
       setPendingEnableMonthlyVisit(null);
+    }
+  };
+
+  // 適用開始日モーダルのハンドラ
+  const handleRescheduleFromConfirm = async () => {
+    setShowRescheduleFromDialog(false);
+    if (pendingData && rescheduleFrom) {
+      const enableVisit =
+        pendingEnableMonthlyVisit !== null ? pendingEnableMonthlyVisit : true;
+      await submitDeceased(pendingData, pendingUpdateMonthlyDay, enableVisit, rescheduleFrom);
+      setPendingData(null);
+      setPendingEnableMonthlyVisit(null);
+      setPendingUpdateMonthlyDay(false);
     }
   };
 
@@ -565,6 +591,55 @@ export default function DeceasedNewPage() {
             </div>
           </>
         )}
+      </Modal>
+
+      {/* 適用開始日モーダル（月忌日変更時のスケジュール再生成開始日を指定） */}
+      <Modal
+        open={showRescheduleFromDialog}
+        onClose={() => {
+          setShowRescheduleFromDialog(false);
+          setPendingData(null);
+          setPendingEnableMonthlyVisit(null);
+          setPendingUpdateMonthlyDay(false);
+        }}
+      >
+        <h2 className="text-lg font-bold">適用開始日の指定</h2>
+        <p className="mt-2 text-sm text-gray-600">
+          月忌日の変更を適用する開始日を指定してください。指定日以降のスケジュールが新しい月忌日で再生成されます。
+        </p>
+        <div className="mt-4">
+          <label className="block text-sm font-medium text-gray-700">適用開始日</label>
+          <input
+            type="date"
+            value={rescheduleFrom}
+            onChange={(e) => setRescheduleFrom(e.target.value)}
+            className="mt-1 w-full rounded border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+          />
+        </div>
+        <div className="mt-4 flex gap-3">
+          <Button
+            type="button"
+            onClick={() => {
+              setShowRescheduleFromDialog(false);
+              setPendingData(null);
+              setPendingEnableMonthlyVisit(null);
+              setPendingUpdateMonthlyDay(false);
+            }}
+            variant="secondary"
+            className="flex-1"
+          >
+            キャンセル
+          </Button>
+          <Button
+            type="button"
+            onClick={handleRescheduleFromConfirm}
+            disabled={!rescheduleFrom || isSubmitting}
+            variant="primary"
+            className="flex-1"
+          >
+            {isSubmitting ? '登録中...' : '再生成して登録'}
+          </Button>
+        </div>
       </Modal>
     </>
   );

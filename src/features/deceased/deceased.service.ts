@@ -20,7 +20,9 @@ import {
   syncHyakkaichiSchedule,
   softDeleteUncompletedSevenDaysSchedules,
   softDeleteUncompletedHyakkaichiSchedules,
+  rescheduleMonthlyFromDate,
 } from '@/features/schedule/schedule.service';
+import { findMonthlyTemplateByParishionerId } from '@/features/schedule/schedule.repository';
 import { countOfferingsByDeceased } from '@/features/offering/offering.repository';
 import { getEnabledSevenDaysTypes, getEnabledNenkaTypes } from '@/features/schedule/schedule.types';
 
@@ -68,7 +70,8 @@ export async function registerDeceased(
   templeId: string,
   userId: string,
   updateMonthlyDay?: boolean,
-  enableMonthlyVisit?: boolean
+  enableMonthlyVisit?: boolean,
+  rescheduleFrom?: string,
 ) {
   // 故人作成 + 門徒更新 + スケジュール生成をアトミックに実行
   return withTransaction(async () => {
@@ -150,6 +153,7 @@ export async function registerDeceased(
       monthlyMemorialDay,
       monthlyVisitEnabled,
       userId,
+      rescheduleFrom,
     });
 
     return deceased;
@@ -172,6 +176,7 @@ export async function editDeceased(
     templeId?: string;
     clientUpdatedAt?: string;
     updateMonthlyDay?: boolean;
+    rescheduleFrom?: string;
   }
 ) {
   const existing = await getDeceasedById(id);
@@ -295,12 +300,28 @@ export async function editDeceased(
     }
 
     // 月参り日の更新（フロントからの指示に基づく）
-    if (options?.updateMonthlyDay && input.deathDate) {
+    if (options?.updateMonthlyDay && input.deathDate && options.templeId) {
       const newDay = new Date(input.deathDate).getUTCDate();
       await updateParishioner(existing.parishionerId, {
         monthlyMemorialDay: newDay,
         updatedBy: userId,
       });
+
+      // 月参りテンプレートのリスケジュール（適用開始日以降のスケジュールを新しい月忌日で再生成）
+      const monthlyTemplate = await findMonthlyTemplateByParishionerId(existing.parishionerId);
+      if (monthlyTemplate) {
+        const effectiveFrom = options.rescheduleFrom
+          ? new Date(options.rescheduleFrom)
+          : new Date(input.deathDate);
+        await rescheduleMonthlyFromDate(
+          monthlyTemplate.id,
+          newDay,
+          effectiveFrom,
+          options.templeId,
+          existing.parishionerId,
+          userId,
+        );
+      }
     }
 
     return updated;

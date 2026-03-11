@@ -62,6 +62,9 @@ export default function DeceasedEditPage() {
   // 月参り日変更確認モーダル
   const [showMonthlyDayConfirm, setShowMonthlyDayConfirm] = useState(false);
   const [pendingData, setPendingData] = useState<CreateDeceasedFormData | null>(null);
+  // 適用開始日モーダル（月忌日変更時）
+  const [showRescheduleFromDialog, setShowRescheduleFromDialog] = useState(false);
+  const [rescheduleFrom, setRescheduleFrom] = useState('');
 
   const {
     register,
@@ -220,9 +223,26 @@ export default function DeceasedEditPage() {
   /** 月参り日変更確認モーダルのハンドラ */
   const handleMonthlyDayConfirm = async (updateDay: boolean) => {
     setShowMonthlyDayConfirm(false);
-    if (pendingData) {
+    if (!pendingData) return;
+
+    if (updateDay) {
+      // 月忌日を変更する → 適用開始日モーダルを表示
+      setRescheduleFrom(toDateInputString());
+      setShowRescheduleFromDialog(true);
+    } else {
+      // 変更しない → そのまま送信
       const ceremonyChanged = hasCeremonyChanged(pendingData);
-      await submitData(pendingData, ceremonyChanged || true, updateDay);
+      await submitData(pendingData, ceremonyChanged || true, false);
+      setPendingData(null);
+    }
+  };
+
+  /** 適用開始日モーダルのハンドラ */
+  const handleRescheduleFromConfirm = async () => {
+    setShowRescheduleFromDialog(false);
+    if (pendingData && rescheduleFrom) {
+      const ceremonyChanged = hasCeremonyChanged(pendingData);
+      await submitData(pendingData, ceremonyChanged || true, true, rescheduleFrom);
       setPendingData(null);
     }
   };
@@ -231,7 +251,8 @@ export default function DeceasedEditPage() {
   async function submitData(
     data: CreateDeceasedFormData,
     regenerate: boolean,
-    updateMonthlyDay: boolean
+    updateMonthlyDay: boolean,
+    rescheduleFromDate?: string,
   ) {
     setIsSubmitting(true);
 
@@ -243,6 +264,9 @@ export default function DeceasedEditPage() {
       }
       if (updateMonthlyDay) {
         body.updateMonthlyDay = true;
+        if (rescheduleFromDate) {
+          body.rescheduleFrom = rescheduleFromDate;
+        }
       }
 
       const res = await fetch(`/api/deceased/${deceasedId}`, {
@@ -568,6 +592,51 @@ export default function DeceasedEditPage() {
             </div>
           </>
         )}
+      </Modal>
+
+      {/* 適用開始日モーダル（月忌日変更時のスケジュール再生成開始日を指定） */}
+      <Modal
+        open={showRescheduleFromDialog}
+        onClose={() => {
+          setShowRescheduleFromDialog(false);
+          setPendingData(null);
+        }}
+      >
+        <h2 className="text-lg font-bold">適用開始日の指定</h2>
+        <p className="mt-2 text-sm text-gray-600">
+          月忌日の変更を適用する開始日を指定してください。指定日以降のスケジュールが新しい月忌日で再生成されます。
+        </p>
+        <div className="mt-4">
+          <label className="block text-sm font-medium text-gray-700">適用開始日</label>
+          <input
+            type="date"
+            value={rescheduleFrom}
+            onChange={(e) => setRescheduleFrom(e.target.value)}
+            className="mt-1 w-full rounded border px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+          />
+        </div>
+        <div className="mt-4 flex gap-3">
+          <Button
+            type="button"
+            onClick={() => {
+              setShowRescheduleFromDialog(false);
+              setPendingData(null);
+            }}
+            variant="secondary"
+            className="flex-1"
+          >
+            キャンセル
+          </Button>
+          <Button
+            type="button"
+            onClick={handleRescheduleFromConfirm}
+            disabled={!rescheduleFrom || isSubmitting}
+            variant="primary"
+            className="flex-1"
+          >
+            {isSubmitting ? '更新中...' : '再生成して更新'}
+          </Button>
+        </div>
       </Modal>
     </>
   );

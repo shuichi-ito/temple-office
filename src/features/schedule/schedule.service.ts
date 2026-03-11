@@ -579,7 +579,9 @@ export async function getSchedules(params: ScheduleSearchParams): Promise<Schedu
 
       // 2c. 仮想スケジュール計算（門徒ごとの上限日・除外月を適用）
       // 故人がゼロ件の門徒は仮想スケジュールを生成しない（月参りの対象外）
+      // 同一門徒・同一年月の重複排除: 複数テンプレートが存在する場合、最新テンプレートのみ採用
       const allVirtual: VirtualSchedule[] = [];
+      const seenParishionerYearMonth = new Set<string>();
       for (const tmpl of templates) {
         if (!tmpl.parishionerId) continue;
         const limit = monthlyLimitMap.get(tmpl.parishionerId);
@@ -587,7 +589,14 @@ export async function getSchedules(params: ScheduleSearchParams): Promise<Schedu
         const effectiveTo = limit < to ? limit : to;
         const excludeYearMonths = excludeYearMonthsMap.get(tmpl.parishionerId);
         const virtual = computeVirtualMonthlySchedules(tmpl, from, effectiveTo, excludeYearMonths);
-        allVirtual.push(...virtual);
+        for (const vs of virtual) {
+          const y = vs.scheduledDate.getUTCFullYear();
+          const m = vs.scheduledDate.getUTCMonth();
+          const dedupKey = `${tmpl.parishionerId}-${y}-${m}`;
+          if (seenParishionerYearMonth.has(dedupKey)) continue;
+          seenParishionerYearMonth.add(dedupKey);
+          allVirtual.push(vs);
+        }
       }
 
       // 2d. DB上の月参り実レコード取得（完了済み＋例外）
@@ -970,6 +979,7 @@ export async function generateAllSchedulesForDeceased(params: {
   monthlyMemorialDay: number | null;
   monthlyVisitEnabled: boolean;
   userId: string;
+  rescheduleFrom?: string;
 }) {
   const {
     templeId,
@@ -982,6 +992,7 @@ export async function generateAllSchedulesForDeceased(params: {
     monthlyMemorialDay,
     monthlyVisitEnabled,
     userId,
+    rescheduleFrom,
   } = params;
 
   // --- 1. 七日法要（個別に有効化されたもののみ生成） ---
@@ -1081,10 +1092,12 @@ export async function generateAllSchedulesForDeceased(params: {
       });
     } else if (existingTemplate.repeatDay !== monthlyMemorialDay) {
       // 月忌日が変わった → 旧テンプレート終了 + 新テンプレート作成（2人目以降の故人登録で月忌日変更時）
+      // rescheduleFrom が指定されていればユーザー指定の適用開始日を使用、なければ命日を使用
+      const effectiveFrom = rescheduleFrom ? new Date(rescheduleFrom) : deathDate;
       await rescheduleMonthlyFromDate(
         existingTemplate.id,
         monthlyMemorialDay,
-        deathDate,
+        effectiveFrom,
         templeId,
         parishionerId,
         userId,

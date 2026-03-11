@@ -101,8 +101,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: accessResult.error }, { status: accessResult.status });
     }
 
-    // regenerateSchedules / effectiveFrom / updatedAt / updateMonthlyDay はスキーマ外パラメータ
-    const { regenerateSchedules, effectiveFrom, updatedAt: clientUpdatedAt, updateMonthlyDay, ...formData } = body;
+    // regenerateSchedules / effectiveFrom / updatedAt / updateMonthlyDay / rescheduleFrom はスキーマ外パラメータ
+    const { regenerateSchedules, effectiveFrom, updatedAt: clientUpdatedAt, updateMonthlyDay, rescheduleFrom, ...formData } = body;
     const validation = validateBody(formData, updateDeceasedSchema);
     if (!validation.ok) return validation.response;
 
@@ -112,6 +112,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       templeId: session.user.templeId,
       clientUpdatedAt,
       updateMonthlyDay: !!updateMonthlyDay,
+      rescheduleFrom: typeof rescheduleFrom === 'string' ? rescheduleFrom : undefined,
     });
     return NextResponse.json({ message: '故人情報を更新しました', deceased });
   } catch (error) {

@@ -2,13 +2,19 @@
 // 実行: npm run seed:dev
 // ※ 本番環境では実行しないこと
 
+import crypto from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
-// テスト用パスワード（全ユーザー共通）
-const TEST_PASSWORD = 'password123';
+// テスト用パスワード（実行ごとにランダム生成・15文字）
+function generateRandomPassword(length = 15): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = crypto.randomBytes(length);
+  return Array.from(bytes, (b) => chars[b % chars.length]).join('');
+}
+const TEST_PASSWORD = generateRandomPassword();
 
 // テスト寺院
 const TEST_TEMPLE = {
@@ -153,10 +159,11 @@ async function main() {
 
   console.log('開発用テストデータの投入が完了しました');
   console.log('');
-  console.log('ログイン情報:');
-  console.log('  管理者: admin@test.local / password123');
-  console.log('  スタッフ: staff@test.local / password123');
-  console.log('  閲覧者: viewer@test.local / password123');
+  console.log('ログイン情報（パスワードは全ユーザー共通）:');
+  console.log(`  パスワード: ${TEST_PASSWORD}`);
+  console.log('  管理者: admin@test.local');
+  console.log('  スタッフ: staff@test.local');
+  console.log('  閲覧者: viewer@test.local');
 }
 
 main()

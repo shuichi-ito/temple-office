@@ -272,22 +272,24 @@ function ScheduleListContent() {
               <option value="custom">その他</option>
             </select>
 
-            <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={showCompleted}
-                onChange={(e) => setShowCompleted(e.target.checked)}
-              />
-              完了済みも表示
-            </label>
-            <label className="flex items-center gap-1">
-              <input
-                type="checkbox"
-                checked={showCancelled}
-                onChange={(e) => setShowCancelled(e.target.checked)}
-              />
-              キャンセル済みも表示
-            </label>
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={showCompleted}
+                  onChange={(e) => setShowCompleted(e.target.checked)}
+                />
+                完了済みも表示
+              </label>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={showCancelled}
+                  onChange={(e) => setShowCancelled(e.target.checked)}
+                />
+                キャンセル済みも表示
+              </label>
+            </div>
           </div>
         </div>
 

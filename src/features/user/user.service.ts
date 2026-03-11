@@ -110,10 +110,12 @@ export async function editUser(
     }
   }
 
-  return updateUserInRepo(id, {
+  const updated = await updateUserInRepo(id, {
     ...input,
     updatedBy: currentUserId,
   });
+
+  return updated;
 }
 
 /** ユーザー論理削除（PRD 4.10.4） */

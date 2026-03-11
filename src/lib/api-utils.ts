@@ -4,7 +4,7 @@ import type { Session } from 'next-auth';
 import { auth } from '@/lib/auth';
 import type { ZodType, output as ZodOutput } from 'zod';
 import prisma from '@/lib/prisma';
-import type { PermissionChecker } from '@/lib/role';
+import { getDefaultPermissions, type PermissionChecker } from '@/lib/role';
 
 // ────────────────────────────────────────────
 // 型定義
@@ -54,19 +54,29 @@ export async function requireAuth(
     }
 
     // 2. カスタム権限チェック（UserPermission テーブル）
+    // ロールのデフォルトが true の権限はカスタムで制限不可（ロールの最低保証）
+    // ロールのデフォルトが false の権限はカスタムで true にすれば拡張可能
     const { permissionKey } = permissionFn;
     if (permissionKey) {
-      const userPermission = await prisma.userPermission.findUnique({
-        where: { userId: session.user.id },
-      });
-      if (
-        userPermission &&
-        (userPermission as Record<string, unknown>)[permissionKey] === false
-      ) {
-        return {
-          ok: false,
-          response: NextResponse.json({ error: '権限がありません' }, { status: 403 }),
-        };
+      const roleDefaults = getDefaultPermissions(session.user.role);
+      const roleDefault = roleDefaults[permissionKey];
+
+      if (roleDefault) {
+        // ロールが保証する権限 → カスタム権限に関わらず許可
+      } else {
+        // ロールのデフォルトでは不許可 → カスタムで明示的に true の場合のみ許可
+        const userPermission = await prisma.userPermission.findUnique({
+          where: { userId: session.user.id },
+        });
+        if (
+          !userPermission ||
+          (userPermission as Record<string, unknown>)[permissionKey] !== true
+        ) {
+          return {
+            ok: false,
+            response: NextResponse.json({ error: '権限がありません' }, { status: 403 }),
+          };
+        }
       }
     }
   }

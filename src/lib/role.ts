@@ -132,3 +132,47 @@ export const canManageTemple = createChecker('manage:temple', 'canManageTemple')
 // backup/restore は UserPermission カラムがないため permissionKey なし
 export const canExecuteBackup = createChecker('execute:backup');
 export const canRestore = createChecker('restore:backup');
+
+// ────────────────────────────────────────────
+// デフォルト権限（PRD 4.10.3）
+// ロールごとの UserPermission 初期値。
+// requireAuth のカスタム権限チェックでも参照される:
+//   ロールデフォルトが true の権限 → カスタムで制限不可（ロールの最低保証）
+//   ロールデフォルトが false の権限 → カスタムで拡張可能
+// ────────────────────────────────────────────
+
+export function getDefaultPermissions(role: string): Record<string, boolean> {
+  switch (role) {
+    case 'manager':
+      return {
+        canViewParishioner: true, canCreateParishioner: true, canEditParishioner: true, canDeleteParishioner: true,
+        canViewDeceased: true, canCreateDeceased: true, canEditDeceased: true, canDeleteDeceased: true,
+        canViewSchedule: true, canEditSchedule: true, canCancelSchedule: true, canCompleteSchedule: true,
+        canViewOffering: true, canCreateOffering: true, canEditOffering: true, canDeleteOffering: true,
+        canCloseFiscalYear: true,
+        canManageTemple: true, canManageOfferingType: true,
+        canViewUser: true, canEditUser: true,
+      };
+    case 'staff':
+      return {
+        canViewParishioner: true, canCreateParishioner: true, canEditParishioner: true, canDeleteParishioner: true,
+        canViewDeceased: true, canCreateDeceased: true, canEditDeceased: true, canDeleteDeceased: true,
+        canViewSchedule: true, canEditSchedule: true, canCancelSchedule: true, canCompleteSchedule: true,
+        canViewOffering: true, canCreateOffering: true, canEditOffering: true, canDeleteOffering: true,
+        canCloseFiscalYear: false,
+        canManageTemple: false, canManageOfferingType: false,
+        canViewUser: false, canEditUser: false,
+      };
+    case 'viewer':
+    default:
+      return {
+        canViewParishioner: true, canCreateParishioner: false, canEditParishioner: false, canDeleteParishioner: false,
+        canViewDeceased: true, canCreateDeceased: false, canEditDeceased: false, canDeleteDeceased: false,
+        canViewSchedule: true, canEditSchedule: false, canCancelSchedule: false, canCompleteSchedule: false,
+        canViewOffering: true, canCreateOffering: false, canEditOffering: false, canDeleteOffering: false,
+        canCloseFiscalYear: false,
+        canManageTemple: false, canManageOfferingType: false,
+        canViewUser: false, canEditUser: false,
+      };
+  }
+}

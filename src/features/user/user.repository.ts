@@ -1,5 +1,6 @@
 // ユーザー管理 - DB操作（Prismaクエリのみ）
 import prisma from '@/lib/prisma';
+import { getDefaultPermissions } from '@/lib/role';
 
 /** ユーザー一覧取得（所属寺院名付き） */
 export async function findUsers(params: { search?: string } = {}) {
@@ -130,41 +131,3 @@ export async function countActiveManagersByTemple(templeId: string) {
   });
 }
 
-// ─── デフォルト権限（PRD 4.10.3） ───
-
-/** 役割ごとのデフォルト権限 */
-function getDefaultPermissions(role: string): Record<string, boolean> {
-  switch (role) {
-    case 'manager':
-      return {
-        canViewParishioner: true, canCreateParishioner: true, canEditParishioner: true, canDeleteParishioner: true,
-        canViewDeceased: true, canCreateDeceased: true, canEditDeceased: true, canDeleteDeceased: true,
-        canViewSchedule: true, canEditSchedule: true, canCancelSchedule: true, canCompleteSchedule: true,
-        canViewOffering: true, canCreateOffering: true, canEditOffering: true, canDeleteOffering: true,
-        canCloseFiscalYear: true,
-        canManageTemple: true, canManageOfferingType: true,
-        canViewUser: true, canEditUser: true,
-      };
-    case 'staff':
-      return {
-        canViewParishioner: true, canCreateParishioner: true, canEditParishioner: true, canDeleteParishioner: true,
-        canViewDeceased: true, canCreateDeceased: true, canEditDeceased: true, canDeleteDeceased: true,
-        canViewSchedule: true, canEditSchedule: true, canCancelSchedule: true, canCompleteSchedule: true,
-        canViewOffering: true, canCreateOffering: true, canEditOffering: true, canDeleteOffering: true,
-        canCloseFiscalYear: false,
-        canManageTemple: false, canManageOfferingType: false,
-        canViewUser: false, canEditUser: false,
-      };
-    case 'viewer':
-    default:
-      return {
-        canViewParishioner: true, canCreateParishioner: false, canEditParishioner: false, canDeleteParishioner: false,
-        canViewDeceased: true, canCreateDeceased: false, canEditDeceased: false, canDeleteDeceased: false,
-        canViewSchedule: true, canEditSchedule: false, canCancelSchedule: false, canCompleteSchedule: false,
-        canViewOffering: true, canCreateOffering: false, canEditOffering: false, canDeleteOffering: false,
-        canCloseFiscalYear: false,
-        canManageTemple: false, canManageOfferingType: false,
-        canViewUser: false, canEditUser: false,
-      };
-  }
-}

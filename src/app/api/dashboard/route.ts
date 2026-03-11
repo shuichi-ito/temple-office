@@ -36,7 +36,9 @@ export async function GET() {
       lastMonthOfferingStats,
       monthlyUncollectedCount,
     ] = await Promise.all([
-      prisma.parishioner.count({ where: { templeId } }),
+      prisma.parishioner.count({
+        where: { OR: [{ templeId }, { isShared: true }] },
+      }),
       // 今日・明日のスケジュール（アクティブのみ、仮想月参りを含む）
       getSchedules({
         templeId,

@@ -1,5 +1,7 @@
 // 役割・権限の一元管理（PRD 6.2 ロールベース権限）
 
+import type { BadgeColor } from '@/components/ui/Badge';
+
 // ────────────────────────────────────────────
 // Role 型・定数
 // ────────────────────────────────────────────
@@ -20,6 +22,13 @@ export const ROLE_BADGE_STYLES: Record<Role, string> = {
   manager: 'bg-blue-100 text-blue-700',
   staff: 'bg-green-100 text-green-700',
   viewer: 'bg-gray-100 text-gray-700',
+};
+
+/** ロールバッジの Badge コンポーネント用カラー */
+export const ROLE_BADGE_COLORS: Record<Role, BadgeColor> = {
+  manager: 'blue',
+  staff: 'green',
+  viewer: 'gray',
 };
 
 // ────────────────────────────────────────────

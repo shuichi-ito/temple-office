@@ -5,6 +5,11 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useToast } from '@/components/Toast';
 import { Breadcrumb } from '@/components/Breadcrumb';
+import { Button } from '@/components/ui/Button';
+import { LinkButton } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
+import { Alert } from '@/components/ui/Alert';
 import { buildBreadcrumbs } from '@/lib/breadcrumb-config';
 import { formatDate, toDateInputString } from '@/lib/date-utils';
 import { getAddressMapUrl, getGraveMapUrl } from '@/lib/google-maps';
@@ -183,9 +188,7 @@ export default function ParishionerDetailPage() {
 
   if (error || !parishioner) {
     return (
-      <div className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">
-        {error || '門徒が見つかりません'}
-      </div>
+      <Alert>{error || '門徒が見つかりません'}</Alert>
     );
   }
 
@@ -199,43 +202,31 @@ export default function ParishionerDetailPage() {
         <h1 className="text-2xl font-bold">
           門徒詳細: {fullName} 様
           {!parishioner.isActive && (
-            <span className="ml-2 align-middle rounded bg-red-100 px-2 py-0.5 text-sm font-normal text-red-700">
+            <Badge color="red" className="ml-2 align-middle text-sm font-normal">
               無効
-            </span>
+            </Badge>
           )}
         </h1>
         <div className="flex gap-2">
-          <Link
-            href={`/parishioner/${id}/edit`}
-            className="rounded border bg-white px-4 py-2 text-sm hover:bg-gray-100"
-          >
+          <LinkButton href={`/parishioner/${id}/edit`} variant="secondary">
             編集
-          </Link>
+          </LinkButton>
           {parishioner.isActive ? (
-            <button
-              onClick={handleToggleActive}
-              className="rounded border border-orange-300 bg-white px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"
-            >
+            <Button variant="orange" onClick={handleToggleActive}>
               無効化
-            </button>
+            </Button>
           ) : (
-            <button
-              onClick={handleToggleActive}
-              className="rounded border border-green-300 bg-white px-4 py-2 text-sm text-green-600 hover:bg-green-50"
-            >
+            <Button variant="green" onClick={handleToggleActive}>
               有効化
-            </button>
+            </Button>
           )}
-          <button
-            onClick={handleDelete}
-            className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-          >
+          <Button variant="danger" onClick={handleDelete}>
             削除
-          </button>
+          </Button>
         </div>
       </div>
 
-      <div className="mt-4 rounded-lg bg-white p-6 shadow-sm">
+      <Card variant="detail">
         <div className="space-y-8">
         {/* 基本情報セクション */}
         <section>
@@ -306,12 +297,9 @@ export default function ParishionerDetailPage() {
         <section>
           <div className="mb-3 flex items-center justify-between border-b pb-1">
             <h2 className="text-lg font-semibold">故人</h2>
-            <Link
-              href={`/parishioner/${id}/deceased/new`}
-              className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700"
-            >
+            <LinkButton href={`/parishioner/${id}/deceased/new`} size="sm">
               故人を追加
-            </Link>
+            </LinkButton>
           </div>
           {deceasedList.length === 0 ? (
             <p className="text-sm text-gray-400">故人が登録されていません</p>
@@ -384,9 +372,9 @@ export default function ParishionerDetailPage() {
                     <span className="ml-6">{s.label}</span>
                   </span>
                   {s.isCompleted ? (
-                    <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">完了</span>
+                    <Badge color="green">完了</Badge>
                   ) : (
-                    <span className="rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700">予定</span>
+                    <Badge color="blue">予定</Badge>
                   )}
                 </div>
               ))
@@ -427,9 +415,9 @@ export default function ParishionerDetailPage() {
                       </td>
                       <td className="px-3 py-2">
                         {o.isCollected ? (
-                          <span className="rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">受領済み</span>
+                          <Badge color="green">受領済み</Badge>
                         ) : (
-                          <span className="rounded bg-orange-100 px-2 py-0.5 text-xs text-orange-700">未受領</span>
+                          <Badge color="orange">未受領</Badge>
                         )}
                       </td>
                       <td className="px-3 py-2">
@@ -453,7 +441,7 @@ export default function ParishionerDetailPage() {
           )}
         </section>
         </div>
-      </div>
+      </Card>
 
     </>
   );

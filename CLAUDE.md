@@ -152,6 +152,21 @@
 - カードの二重ネストを避ける（既に `bg-white` コンテナがある場合は追加しない）
 - 設定ページ（`settings/page.tsx`）とバックアップページは既にカードパターン実装済み — 変更不要
 
+### 共通UIコンポーネント（src/components/ui/）
+- **新規・編集ページでは以下の共通コンポーネントを使う**。既存ページは編集時に段階的に移行する
+- **Button**: `<Button variant="primary|secondary|danger|orange|green" size="sm|md">` — ボタン要素用。デフォルト: `variant="primary" size="md"`
+- **LinkButton**: `<LinkButton href="..." variant="primary|secondary" size="sm|md">` — Next.js Link をボタンスタイルで描画。Button.tsx からnamed export
+- **Badge**: `<Badge color="green|red|orange|blue|yellow|gray">` — ステータスバッジ用
+- **Card**: `<Card variant="list|detail|form">` — ページコンテンツのカードラッパー用。デフォルト: `variant="list"`
+- **FormField**: `<FormField label="ラベル" required error={errors.field?.message}>` — フォームフィールドのラベル+エラー表示用
+- **inputStyles**: `className={inputStyles}` — input/select/textarea の共通クラス文字列定数。FormField.tsx からexport
+- **Modal**: `<Modal open={showModal} onClose={...} maxWidth="sm|md">` — モーダルオーバーレイ+コンテンツ用。デフォルト: `maxWidth="sm"`
+- **Alert**: `<Alert variant="error|info">` — エラー・情報アラート用。デフォルト: `variant="error"`
+- import は `@/components/ui/Button` のように個別ファイルから行う（barrel export なし）
+- 各コンポーネントは `className` prop でスタイルを追加できる（`w-full`, `flex-1`, `mt-4` 等）
+- ロールバッジには `ROLE_BADGE_COLORS`（`@/lib/role`）と `<Badge>` を組み合わせて使う: `<Badge color={ROLE_BADGE_COLORS[role]}>`
+- 概念実証の移行例: `src/app/(dashboard)/parishioner/[id]/page.tsx`
+
 ### 詳細画面の共通UIパターン
 - 備考（memo）は基本情報セクションの `<dl>` グリッド内にインライン表示する（独立した `<section>` にしない）
 - 備考は常に表示する（条件付きレンダリング `{xxx.memo && ...}` にしない）

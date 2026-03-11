@@ -81,6 +81,11 @@ export default function OfferingNewPage() {
 
       <div className="mt-4 max-w-lg rounded-lg bg-white p-6 shadow-sm">
         <form onSubmit={handleSubmit} onKeyDown={preventEnterSubmit} className="space-y-4">
+          <p className="text-sm text-red-600">
+            スケジュールが組まれている場合は、スケジュール完了にてお布施額の登録をしてください。
+            <br />
+            スケジュールがなければ、この画面から登録してください。
+          </p>
           <div>
             <label className="mb-1 block text-sm font-medium">
               門徒 <span className="text-red-500">*</span>

@@ -702,7 +702,7 @@ export default function ScheduleDetailPage() {
             <p className="text-sm">
               {schedule.offeringAmount != null
                 ? `${schedule.offeringAmount.toLocaleString()}円`
-                : '金額未設定'}
+                : <span className="text-red-600">金額未設定</span>}
               （<Link
                 href={`/offering/${schedule.offeringId}`}
                 className="text-blue-600 hover:underline"

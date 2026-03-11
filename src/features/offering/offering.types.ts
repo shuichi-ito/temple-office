@@ -151,6 +151,7 @@ export type OfferingDetail = {
     secularName: string;
     buddhistName: string;
   } | null;
+  hasLinkedSchedule: boolean;
   createdAt: Date;
   updatedAt: Date;
 };

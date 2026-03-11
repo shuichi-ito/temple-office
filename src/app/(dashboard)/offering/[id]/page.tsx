@@ -19,6 +19,7 @@ type OfferingDetail = {
   parishioner: { id: string; familyName: string; givenName: string | null; address: string };
   offeringType: { id: string; name: string; code: string };
   deceased: { id: string; secularName: string; buddhistName: string } | null;
+  hasLinkedSchedule: boolean;
 };
 
 // お布施記録詳細画面（PRD 4.6.4）
@@ -65,7 +66,11 @@ export default function OfferingDetailPage() {
         const data = await res.json();
         throw new Error(data.error || '削除に失敗しました');
       }
-      showToast('お布施記録を削除しました');
+      const data = await res.json();
+      const message = data.action === 'reset'
+        ? '受領情報をリセットしました'
+        : 'お布施記録を削除しました';
+      showToast(message);
       router.push('/offering');
     } catch (e) {
       showToast(e instanceof Error ? e.message : '通信エラー', 'error');
@@ -93,12 +98,15 @@ export default function OfferingDetailPage() {
           >
             編集
           </Link>
-          <button
-            onClick={handleDelete}
-            className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-          >
-            削除
-          </button>
+          {/* 未受領+スケジュール紐づきありの場合は削除不可（リセット済みのため） */}
+          {!(offering.hasLinkedSchedule && !offering.isCollected) && (
+            <button
+              onClick={handleDelete}
+              className="rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+            >
+              削除
+            </button>
+          )}
         </div>
       </div>
 

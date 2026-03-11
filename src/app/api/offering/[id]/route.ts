@@ -58,9 +58,13 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const { searchParams } = new URL(request.url);
     const force = searchParams.get('force') === 'true';
 
-    await removeOffering(id, session.user.templeId, session.user.id, force);
+    const result = await removeOffering(id, session.user.templeId, session.user.id, force);
 
-    return NextResponse.json({ message: 'お布施記録を削除しました' });
+    const message = result.action === 'reset'
+      ? '受領情報をリセットしました'
+      : 'お布施記録を削除しました';
+
+    return NextResponse.json({ message, action: result.action });
   } catch (error) {
     return handleError(error, [['見つかりません', 404], ['締め済み', 403], ['確認が必要', 409]]);
   }

@@ -218,6 +218,12 @@ export async function getOfferingById(id: string): Promise<OfferingDetail> {
     throw new Error('お布施記録が見つかりません');
   }
 
+  // スケジュール紐づきの有無（削除ボタン表示制御用）
+  const linkedSchedule = await getClient().schedule.findFirst({
+    where: { offeringId: id, deletedAt: null },
+    select: { id: true },
+  });
+
   return {
     id: offering.id,
     offeringDate: offering.offeringDate,
@@ -243,6 +249,7 @@ export async function getOfferingById(id: string): Promise<OfferingDetail> {
           buddhistName: offering.deceased.buddhistName,
         }
       : null,
+    hasLinkedSchedule: !!linkedSchedule,
     createdAt: offering.createdAt,
     updatedAt: offering.updatedAt,
   };
@@ -313,13 +320,14 @@ export async function editOffering(
 /** お布施記録を削除（締め済み年度は不可。受領済みはforce必須）
  * - 紐づくスケジュールがある場合: 論理削除せず未受領（isCollected=false, amount=null）に変更
  * - 紐づくスケジュールがない場合: 論理削除
+ * @returns action: 'deleted'（論理削除）または 'reset'（未受領にリセット）
  */
 export async function removeOffering(
   id: string,
   templeId: string,
   userId: string,
   force?: boolean
-) {
+): Promise<{ action: 'deleted' | 'reset' }> {
   const offering = await findOfferingByIdFromRepo(id);
   if (!offering) {
     throw new Error('お布施記録が見つかりません');
@@ -339,13 +347,15 @@ export async function removeOffering(
   });
 
   if (linkedSchedule) {
-    return updateOfferingInRepo(id, {
+    await updateOfferingInRepo(id, {
       isCollected: false,
       amount: null,
       collectedAt: null,
       updatedBy: userId,
     });
+    return { action: 'reset' };
   }
 
-  return softDeleteOffering(id, userId);
+  await softDeleteOffering(id, userId);
+  return { action: 'deleted' };
 }

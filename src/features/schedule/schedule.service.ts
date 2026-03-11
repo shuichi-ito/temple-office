@@ -1065,9 +1065,9 @@ export async function generateAllSchedulesForDeceased(params: {
 
   // --- 4. 月参り（テンプレート作成のみ — 実スケジュールは仮想化により動的計算） ---
   if (monthlyMemorialDay && monthlyVisitEnabled) {
-    // 既にこの門徒に有効な月参りテンプレートがあればスキップ
     const existingTemplate = await findMonthlyTemplateByParishionerId(parishionerId);
     if (!existingTemplate) {
+      // テンプレートなし → 新規作成
       await createScheduleTemplate({
         templeId,
         parishionerId,
@@ -1079,6 +1079,16 @@ export async function generateAllSchedulesForDeceased(params: {
         createdBy: userId,
         updatedBy: userId,
       });
+    } else if (existingTemplate.repeatDay !== monthlyMemorialDay) {
+      // 月忌日が変わった → 旧テンプレート終了 + 新テンプレート作成（2人目以降の故人登録で月忌日変更時）
+      await rescheduleMonthlyFromDate(
+        existingTemplate.id,
+        monthlyMemorialDay,
+        deathDate,
+        templeId,
+        parishionerId,
+        userId,
+      );
     }
   }
 }

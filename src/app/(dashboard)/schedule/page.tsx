@@ -248,7 +248,7 @@ function ScheduleListContent() {
             <select
               value={parishionerId}
               onChange={(e) => setParishionerId(e.target.value)}
-              className="rounded border px-2 py-1"
+              className="w-36 rounded border px-2 py-1"
             >
               <option value="">すべての門徒</option>
               {parishioners.map((p) => (

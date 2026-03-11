@@ -169,7 +169,7 @@ function OfferingListContent() {
               <select
                 value={parishionerId}
                 onChange={(e) => setParishionerId(e.target.value)}
-                className="rounded border px-2 py-1"
+                className="w-36 rounded border px-2 py-1"
               >
                 <option value="">すべて</option>
                 {parishioners.map((p) => (
@@ -202,7 +202,7 @@ function OfferingListContent() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="rounded border px-2 py-1"
+                className="w-36 rounded border px-2 py-1"
               >
                 <option value="">すべて</option>
                 {offeringTypes.map((t) => (

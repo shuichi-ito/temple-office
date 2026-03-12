@@ -187,66 +187,55 @@ function OfferingListContent() {
 
       <div className="mt-4 overflow-hidden rounded-lg bg-white shadow-sm">
         {/* フィルタ */}
-        <div className="p-4">
-          <div className="flex flex-wrap items-end gap-3 text-sm">
-            <div>
-              <label className="mb-1 block text-xs text-gray-500">門徒</label>
-              <select
-                value={parishionerId}
-                onChange={(e) => setParishionerId(e.target.value)}
-                className="w-36 rounded border px-2 py-1"
-              >
-                <option value="">すべて</option>
-                {parishioners.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs text-gray-500">開始日</label>
-              <input
-                type="date"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-                className="rounded border px-2 py-1"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs text-gray-500">終了日</label>
-              <input
-                type="date"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-                className="rounded border px-2 py-1"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs text-gray-500">種別</label>
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-36 rounded border px-2 py-1"
-              >
-                <option value="">すべて</option>
-                {offeringTypes.map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs text-gray-500">受領状態</label>
-              <select
-                value={collectedFilter}
-                onChange={(e) => setCollectedFilter(e.target.value)}
-                className="rounded border px-2 py-1"
-              >
-                <option value="">すべて</option>
-                <option value="true">受領済み</option>
-                <option value="false">未受領</option>
-              </select>
-            </div>
+        <div className="border-b p-4">
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-medium text-gray-600">期間:</span>
+            <input
+              type="date"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+              className="rounded border px-2 py-1"
+            />
+            <span className="text-gray-500">〜</span>
+            <input
+              type="date"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              className="rounded border px-2 py-1"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <select
+              value={parishionerId}
+              onChange={(e) => setParishionerId(e.target.value)}
+              className="w-36 rounded border px-2 py-1"
+            >
+              <option value="">すべての門徒</option>
+              {parishioners.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.familyName}{p.givenName ? ` ${p.givenName}` : ''}
+                </option>
+              ))}
+            </select>
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="w-36 rounded border px-2 py-1"
+            >
+              <option value="">すべての種別</option>
+              {offeringTypes.map((t) => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </select>
+            <select
+              value={collectedFilter}
+              onChange={(e) => setCollectedFilter(e.target.value)}
+              className="rounded border px-2 py-1"
+            >
+              <option value="">すべての状態</option>
+              <option value="true">受領済み</option>
+              <option value="false">未受領</option>
+            </select>
           </div>
         </div>
 

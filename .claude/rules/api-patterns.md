@@ -1,3 +1,9 @@
+---
+paths:
+  - "src/app/api/**"
+  - "src/features/**/*.ts"
+---
+
 # APIルート・バリデーション・権限パターン
 
 ## Zod バリデーションの規約

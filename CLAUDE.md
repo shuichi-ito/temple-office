@@ -9,18 +9,6 @@
 
 ---
 
-## 実装ガイド参照先
-
-詳細パターンは実装前に必ず読むこと:
-
-- Prisma・アーキテクチャ: `agent_docs/architecture.md`
-- APIルート・バリデーション・権限: `agent_docs/api-patterns.md`
-- UIコンポーネント・スタイル: `agent_docs/ui-patterns.md`
-- 月参りスケジュール仮想化: `agent_docs/monthly-schedule.md`
-- コミット・テスト・ワークフロー: `agent_docs/workflow.md`
-
----
-
 ## **最重要ルール: git commit / git push の実行制限**
 
 > **git commit は、ユーザーが「コミットして」と明示的に指示した場合にのみ実行する。それ以外のいかなる状況でも実行してはならない。**
@@ -32,28 +20,6 @@
 - 自己判断での自動 commit・自動 push は禁止（「ついでにコミット」「問題ないのでコミット」等）
 - **変更完了時**: 変更内容 → 検証結果 → 「コミットが必要な場合はお知らせください。」
 - **コミット完了時**（push 指示なし）: コミット結果 → 「プッシュしましょうか？」
-
----
-
-## データ整合性の最重要ルール
-
-### Prisma: `getClient()` を使う（`prisma` 直接インポート禁止）
-
-- repository では必ず `import { getClient } from '@/lib/prisma'` → `getClient().model.op()` を使う
-- `import prisma from '@/lib/prisma'` は使用禁止（トランザクションへの自動参加が壊れる）
-
-### 日付はJSTタイムゾーンで計算する
-
-- 表示: `src/lib/date-utils.ts` の `formatDate()` / `formatDateTime()` を使う（`toLocaleDateString` 直接使用は禁止）
-- API側の「今日/今月」境界計算: `getJSTTodayStart()` / `getJSTMonthStart()` / `getJSTMonthEnd()` を使う
-- `new Date(year, month, date)` でのローカル境界計算は禁止（Vercel UTC環境で9時間ずれる）
-
-### 無効化と論理削除を混同しない
-
-- `isActive = false`（無効化）: 一覧に残り、再有効化可能。`deletedAt` はセットしない
-- `deletedAt` セット（論理削除）: `$extends` により一覧から消える。復元不可
-- 「無効化ボタン」の実装で `softDelete` 系関数を呼ばない
-- `isActive` を持つモデル: `Deceased`, `OfferingType`, `Parishioner`, `User`
 
 ---
 
@@ -101,4 +67,21 @@
 
 - 仕様変更を伴うコード修正を行った場合は、PRD.mdの該当箇所も必ず更新する（PRD.md はリポジトリルート直下。`./PRD.md` で参照する）
 - 環境変数・セットアップ手順・開発コマンドが変わった場合はREADME.mdも更新する
-- コミット前のドキュメント照合手順は `agent_docs/workflow.md` を参照
+- コミット前のドキュメント照合手順は `.claude/rules/workflow.md` を参照
+
+---
+
+## ルール追記のポリシー
+
+新しいルールを追加する際は内容に応じて適切な場所に記述する:
+
+- コードに依存しない制約（git操作・実装方針・プロジェクト構成）→ `CLAUDE.md` 本体
+- Prisma・日付・論理削除などDB整合性ルール → `.claude/rules/data-integrity.md`
+- APIルート・バリデーション・権限パターン → `.claude/rules/api-patterns.md`
+- UIコンポーネント・スタイル規約 → `.claude/rules/ui-patterns.md`
+- 月参り・スケジュールロジック → `.claude/rules/monthly-schedule.md`
+- Prisma・ビルド・開発環境全般 → `.claude/rules/architecture.md`
+- コミット・テスト・検証ワークフロー → `.claude/rules/workflow.md`
+- 上記に該当しない新領域 → `.claude/rules/` に新規ファイルを作成
+- 不要になったルールは削除する（コメントアウトで残さない）
+- rules/ の各ファイルが 200 行を超えたら分割を検討する

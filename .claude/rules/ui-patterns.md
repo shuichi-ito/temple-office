@@ -1,3 +1,9 @@
+---
+paths:
+  - "src/app/(dashboard)/**/*.tsx"
+  - "src/components/**/*.tsx"
+---
+
 # UIコンポーネント・スタイルパターン
 
 ## フィードバック UI の規約

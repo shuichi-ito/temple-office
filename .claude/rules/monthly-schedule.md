@@ -1,3 +1,10 @@
+---
+paths:
+  - "src/app/(dashboard)/schedule/**"
+  - "src/app/api/schedule/**"
+  - "src/features/schedule/**"
+---
+
 # 月参りスケジュール仮想化パターン
 
 ## 基本概念

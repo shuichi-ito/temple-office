@@ -48,6 +48,9 @@ next-env.d.ts
 # Claude Code
 .claude/*
 !.claude/settings.json
+!.claude/rules/
+.claude/rules/*
+!.claude/rules/*.md
 
 # IDE / Editor
 .vscode/*

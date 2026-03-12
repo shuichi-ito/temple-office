@@ -36,6 +36,16 @@ function formatAmount(amount: number | null) {
   return `${amount.toLocaleString('ja-JP')}円`;
 }
 
+// ソートアイコン（日付ヘッダー用）
+function SortIcon({ sortOrder }: { sortOrder: 'asc' | 'desc' }) {
+  return (
+    <span className="ml-1 inline-flex flex-col text-[10px] leading-none">
+      <span className={sortOrder === 'asc' ? 'text-blue-600' : 'text-gray-300'}>▲</span>
+      <span className={sortOrder === 'desc' ? 'text-blue-600' : 'text-gray-300'}>▼</span>
+    </span>
+  );
+}
+
 // お布施記録一覧の実装（useSearchParams を使うため Suspense で囲む必要がある）
 function OfferingListContent() {
   const searchParams = useSearchParams();
@@ -52,6 +62,10 @@ function OfferingListContent() {
   const [typeFilter, setTypeFilter] = useState(() => searchParams.get('offeringTypeId') ?? '');
   const [collectedFilter, setCollectedFilter] = useState(() => searchParams.get('isCollected') ?? '');
   const [parishionerId, setParishionerId] = useState(() => searchParams.get('parishionerId') ?? '');
+  const [dateSortOrder, setDateSortOrder] = useState<'asc' | 'desc'>(() => {
+    const param = searchParams.get('dateSort');
+    return param === 'asc' ? 'asc' : 'desc';
+  });
   const [fromInitialized, setFromInitialized] = useState(() => !!searchParams.get('from'));
 
   // 寺院の年度開始月から開始日をデフォルト設定
@@ -114,9 +128,10 @@ function OfferingListContent() {
     if (typeFilter) params.set('offeringTypeId', typeFilter);
     if (collectedFilter) params.set('isCollected', collectedFilter);
     if (parishionerId) params.set('parishionerId', parishionerId);
+    if (dateSortOrder === 'asc') params.set('dateSort', 'asc');
     const search = params.toString();
     window.history.replaceState(window.history.state, '', window.location.pathname + (search ? '?' + search : ''));
-  }, [from, to, typeFilter, collectedFilter, parishionerId]);
+  }, [from, to, typeFilter, collectedFilter, parishionerId, dateSortOrder]);
 
   useEffect(() => {
     fetch('/api/offering-type')
@@ -132,10 +147,20 @@ function OfferingListContent() {
       .then((data) => setParishioners(data.parishioners ?? []));
   }, []);
 
-  const totalAmount = offerings
+  // ソートトグル: desc ↔ asc
+  const toggleDateSort = () => {
+    setDateSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'));
+  };
+
+  // APIはdesc固定で返すので、ascの場合のみクライアントで並び替え
+  const sortedOfferings = dateSortOrder === 'asc'
+    ? [...offerings].sort((a, b) => a.offeringDate.localeCompare(b.offeringDate))
+    : offerings;
+
+  const totalAmount = sortedOfferings
     .filter((o) => o.isCollected && o.amount !== null)
     .reduce((sum, o) => sum + (o.amount ?? 0), 0);
-  const uncollectedCount = offerings.filter((o) => !o.isCollected).length;
+  const uncollectedCount = sortedOfferings.filter((o) => !o.isCollected).length;
 
   return (
     <>
@@ -234,11 +259,11 @@ function OfferingListContent() {
         )}
 
         {/* 集計 */}
-        {!loading && offerings.length > 0 && (
+        {!loading && sortedOfferings.length > 0 && (
           <div className="border-b px-4 py-3">
             <div className="flex gap-4 text-sm">
               <span className="text-gray-600">合計: <strong>{formatAmount(totalAmount)}</strong></span>
-              <span className="text-gray-600">件数: <strong>{offerings.length}件</strong></span>
+              <span className="text-gray-600">件数: <strong>{sortedOfferings.length}件</strong></span>
               {uncollectedCount > 0 && (
                 <span className="text-orange-600">未受領: <strong>{uncollectedCount}件</strong></span>
               )}
@@ -250,7 +275,7 @@ function OfferingListContent() {
           <div className="p-4">
             <p className="text-gray-500">読み込み中...</p>
           </div>
-        ) : error ? null : offerings.length === 0 ? (
+        ) : error ? null : sortedOfferings.length === 0 ? (
           <div className="p-4">
             <p className="text-gray-500">お布施記録がありません</p>
           </div>
@@ -259,7 +284,13 @@ function OfferingListContent() {
             <table className="w-full text-left text-sm">
               <thead className="border-b bg-gray-100">
                 <tr>
-                  <th className="px-4 py-3 font-medium">日付</th>
+                  <th
+                    className="cursor-pointer select-none px-4 py-3 font-medium"
+                    onClick={toggleDateSort}
+                  >
+                    日付
+                    <SortIcon sortOrder={dateSortOrder} />
+                  </th>
                   <th className="px-4 py-3 font-medium">門徒</th>
                   <th className="px-4 py-3 font-medium">種別</th>
                   <th className="px-4 py-3 font-medium">金額</th>
@@ -267,7 +298,7 @@ function OfferingListContent() {
                 </tr>
               </thead>
               <tbody>
-                {offerings.map((o) => (
+                {sortedOfferings.map((o) => (
                   <tr key={o.id} className="border-b hover:bg-blue-50">
                     <td className="px-4 py-3">
                       <Link href={`/offering/${o.id}`} className="text-blue-600 hover:underline">
